@@ -5,6 +5,7 @@ import { TweaksPanel, TweakSection, TweakColor, TweakSelect } from './components
 // --- TWEAKS SYSTEM ---
 const TWEAK_DEFAULTS = {
   accentColor: '#6e7b4d',
+  secondaryColor: '#d27055',
   headlineFont: 'Poppins',
   bgColor: '#f3f1e8',
 };
@@ -82,14 +83,8 @@ const Navbar = ({ tweaks, setView }) => {
         height: 64,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
-        <div 
-          onClick={() => setView('home')} 
-          style={{ 
-            fontFamily: tweaks.headlineFont, fontSize: 18, fontWeight: 700, 
-            letterSpacing: '-0.02em', color: '#0e1411', cursor: 'pointer' 
-          }}
-        >
-          NINE LIVES STUDIO
+        <div onClick={() => setView('home')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+          <img src="/images/Logo_black.svg" alt="Nine Lives Studio" style={{ height: 28 }} />
         </div>
         
         <div style={{ display: 'flex', gap: 32 }} className="nav-links">
@@ -144,7 +139,7 @@ const Hero = ({ tweaks }) => {
               fontFamily: tweaks.headlineFont, fontWeight: 700, fontSize: 'clamp(48px, 8vw, 92px)',
               color: '#0e1411', lineHeight: 0.95, letterSpacing: '-0.04em', marginBottom: 32,
             }}>
-              Where creativity lives <span style={{ fontStyle: 'italic', fontWeight: 400, color: tweaks.accentColor }}>more than once</span>
+              Where creativity lives <span style={{ fontStyle: 'italic', fontWeight: 400, color: tweaks.secondaryColor }}>more than once</span>
             </h1>
           </FadeUp>
 
@@ -396,7 +391,7 @@ const StudiosGrid = ({ tweaks }) => {
   return (
     <section id="studios" style={{ background: '#e9e7de', padding: '120px 0' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
-        <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, letterSpacing: '0.15em', color: '#5a6159', textTransform: 'uppercase', marginBottom: 12 }}>THE SPACES</p></FadeUp>
+        <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, letterSpacing: '0.15em', color: tweaks.secondaryColor, fontWeight: 600, textTransform: 'uppercase', marginBottom: 12 }}>THE SPACES</p></FadeUp>
         <FadeUp delay={0.1}><h2 style={{ fontFamily: 'Poppins', fontWeight: 700, fontStyle: 'italic', fontSize: 52, color: '#0e1411', marginBottom: 56 }}>Our Spaces.</h2></FadeUp>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }} className="studios-grid">
           {studios.map((s, i) => (
@@ -424,13 +419,13 @@ const Features = ({ tweaks }) => {
     <section id="features" style={{ background: '#f3f1e8', padding: '120px 0' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
         <div style={{ textAlign: 'center', marginBottom: 72 }}>
-          <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, color: '#5a6159', textTransform: 'uppercase' }}>WHAT'S INCLUDED</p></FadeUp>
+          <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, color: tweaks.secondaryColor, fontWeight: 600, letterSpacing: '0.15em', textTransform: 'uppercase' }}>WHAT'S INCLUDED</p></FadeUp>
           <FadeUp delay={0.1}><h2 style={{ fontFamily: 'Poppins', fontStyle: 'italic', fontSize: 48, color: '#0e1411' }}>Amenities</h2></FadeUp>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, background: '#d6d3c4', border: '1px solid #d6d3c4', borderRadius: 16, overflow: 'hidden' }} className="features-grid">
           {features.map((f, i) => (
             <div key={f.title} style={{ background: '#f3f1e8', padding: '40px 32px' }}>
-              <Icon d={f.icon} size={20} color={tweaks.accentColor} />
+              <Icon d={f.icon} size={20} color={tweaks.secondaryColor} />
               <div style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 16, marginTop: 12, marginBottom: 8 }}>{f.title}</div>
               <div style={{ fontFamily: 'Poppins', fontWeight: 300, fontSize: 14, color: '#5a6159', lineHeight: 1.7 }}>{f.desc}</div>
             </div>
@@ -442,16 +437,62 @@ const Features = ({ tweaks }) => {
   );
 };
 
-const HowToBook = ({ tweaks }) => {
-  const [formData, setFormData] = useState({
-    fullName: '', contactNumber: '', email: '', project: '', services: '', brief: ''
+const CalendarModal = ({ isOpen, onClose, tweaks }) => {
+  if (!isOpen) return null;
+
+  const dates = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    return d;
   });
+
+  return (
+    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} style={{ background: '#f3f1e8', padding: 40, borderRadius: 24, width: '100%', maxWidth: 800, maxHeight: '90vh', overflowY: 'auto', position: 'relative' }}>
+        <button onClick={onClose} style={{ position: 'absolute', top: 24, right: 24, background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', color: '#0e1411' }}>&times;</button>
+        <h3 style={{ fontFamily: 'Poppins', fontSize: 28, fontWeight: 600, marginBottom: 8 }}>Availability Calendar</h3>
+        <p style={{ fontFamily: 'Poppins', fontSize: 15, color: '#5a6159', marginBottom: 32 }}>Select a date to see available spaces. (Demo data)</p>
+        
+        <div style={{ display: 'grid', gap: 16 }}>
+          {dates.map((date, i) => {
+            const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+            return (
+              <div key={i} style={{ padding: 16, border: '1px solid #d6d3c4', borderRadius: 12, background: '#fff' }}>
+                <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 12, fontFamily: 'Poppins' }}>
+                  {date.toLocaleDateString('en-AU', { weekday: 'long', month: 'short', day: 'numeric' })}
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, fontSize: 13, fontFamily: 'Poppins' }} className="calendar-grid">
+                  <div style={{ padding: 12, background: '#e9e7de', borderRadius: 6, color: i%3===0 ? '#8b0000' : tweaks.accentColor }}>
+                    <strong style={{ color: '#0e1411' }}>Cyclorama</strong><br/>{i%3===0 ? 'Booked' : 'Available'}
+                  </div>
+                  <div style={{ padding: 12, background: '#e9e7de', borderRadius: 6, color: i%4===0 ? '#8b0000' : tweaks.accentColor }}>
+                    <strong style={{ color: '#0e1411' }}>Chroma</strong><br/>{i%4===0 ? 'Booked' : 'Available'}
+                  </div>
+                  <div style={{ padding: 12, background: '#e9e7de', borderRadius: 6, color: i%5===0 ? '#8b0000' : tweaks.accentColor }}>
+                    <strong style={{ color: '#0e1411' }}>Ecommerce</strong><br/>{i%5===0 ? 'Booked' : 'Available'}
+                  </div>
+                  <div style={{ padding: 12, background: '#e9e7de', borderRadius: 6, color: isWeekend ? '#8b0000' : tweaks.accentColor }}>
+                    <strong style={{ color: '#0e1411' }}>Concrete</strong><br/>{isWeekend ? 'Booked' : 'Available'}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </motion.div>
+      <style>{`@media (max-width: 600px) { .calendar-grid { grid-template-columns: 1fr 1fr !important; } }`}</style>
+    </div>
+  );
+};
+
+const HowToBook = ({ tweaks }) => {
+  const [isCalendarOpen, setCalendarOpen] = useState(false);
+  const [formData, setFormData] = useState({ fullName: '', contactNumber: '', email: '', project: '', services: '', brief: '' });
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setSubmitted(true);
-    // Here you would typically connect to EmailJS, Formspree, or an API.
   };
 
   const inputStyle = {
@@ -460,86 +501,114 @@ const HowToBook = ({ tweaks }) => {
     transition: 'border-color 0.3s'
   };
 
+  const steps = [
+    { n: "01", title: "Choose your space", body: "Select the studio that best fits your creative vision." },
+    { n: "02", title: "Check availability", body: "View our real-time calendar to find an open slot." },
+    { n: "03", title: "Complete booking", body: "Secure your session and join our creative community." },
+  ];
+
   return (
-    <section id="book" style={{ background: '#e9e7de', padding: '120px 0' }}>
-      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px', display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 80, alignItems: 'center' }} className="book-grid">
-        <div>
-          <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, color: '#5a6159', textTransform: 'uppercase', marginBottom: 12 }}>READY TO BOOK?</p></FadeUp>
-          <FadeUp delay={0.1}>
-            <h2 style={{ fontFamily: 'Poppins', fontStyle: 'italic', fontSize: 48, color: '#0e1411', marginBottom: 24 }}>Book your session</h2>
-          </FadeUp>
-          <FadeUp delay={0.2}>
-            <p style={{ fontFamily: 'Poppins', fontSize: 15, color: '#5a6159', marginBottom: 48 }}>
-              For studio bookings, please use the form below to complete your booking.
-            </p>
-          </FadeUp>
-
-          {submitted ? (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ background: '#f3f1e8', padding: 32, borderRadius: 16, border: '1px solid #d6d3c4' }}>
-              <h3 style={{ fontFamily: 'Poppins', fontSize: 24, color: tweaks.accentColor, marginBottom: 12 }}>Thank you!</h3>
-              <p style={{ fontFamily: 'Poppins', fontSize: 15, color: '#5a6159' }}>We've received your booking request and will be in touch shortly to confirm your session.</p>
-            </motion.div>
-          ) : (
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }} className="form-row">
+    <>
+      <section id="book" style={{ background: '#e9e7de', padding: '120px 0' }}>
+        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 80, alignItems: 'center' }} className="book-grid">
+          <div>
+            <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, color: tweaks.secondaryColor, fontWeight: 600, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 12 }}>SIMPLE PROCESS</p></FadeUp>
+            <FadeUp delay={0.1}><h2 style={{ fontFamily: 'Poppins', fontStyle: 'italic', fontSize: 48, color: '#0e1411', marginBottom: 48 }}>Ready to book?</h2></FadeUp>
+            
+            {steps.map((s, i) => (
+              <div key={s.n} style={{ display: 'flex', gap: 24, paddingBottom: 32 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: tweaks.secondaryColor }}>{s.n}</div>
                 <div>
-                  <input type="text" placeholder="Full Name" required style={inputStyle} value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})} />
-                </div>
-                <div>
-                  <input type="tel" placeholder="Contact Number" required style={inputStyle} value={formData.contactNumber} onChange={e => setFormData({...formData, contactNumber: e.target.value})} />
+                  <div style={{ fontFamily: 'Poppins', fontWeight: 600, fontSize: 18, color: '#0e1411' }}>{s.title}</div>
+                  <div style={{ fontFamily: 'Poppins', fontWeight: 300, fontSize: 15, color: '#5a6159' }}>{s.body}</div>
                 </div>
               </div>
-              
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }} className="form-row">
-                <div>
-                  <input type="email" placeholder="Email Address" required style={inputStyle} value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
-                </div>
-                <div>
-                  <input type="text" placeholder="Project Name / Company" style={inputStyle} value={formData.project} onChange={e => setFormData({...formData, project: e.target.value})} />
-                </div>
-              </div>
-
-              <div>
-                <select required style={{ ...inputStyle, cursor: 'pointer', appearance: 'none', borderRadius: 0 }} value={formData.services} onChange={e => setFormData({...formData, services: e.target.value})}>
-                  <option value="" disabled>Services Required</option>
-                  <option value="Studio 01 (Cyclorama)">Studio 01 (Cyclorama)</option>
-                  <option value="Studio 02 (Chroma)">Studio 02 (Chroma)</option>
-                  <option value="Studio 03 (Ecommerce)">Studio 03 (Ecommerce)</option>
-                  <option value="Studio 04 (Concrete Wall)">Studio 04 (Concrete Wall)</option>
-                  <option value="Full Studio Hire">Full Studio Hire</option>
-                  <option value="Other">Other (Please specify in brief)</option>
-                </select>
-              </div>
-
-              <div>
-                <textarea placeholder="Brief (Tell us about your project, dates, and times...)" required rows={4} style={{ ...inputStyle, resize: 'vertical' }} value={formData.brief} onChange={e => setFormData({...formData, brief: e.target.value})} />
-              </div>
-
+            ))}
+            
+            <div style={{ display: 'flex', gap: 16, marginTop: 16, flexWrap: 'wrap' }}>
               <motion.button 
                 whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                type="submit" 
+                onClick={() => setCalendarOpen(true)}
                 style={{ 
-                  background: tweaks.accentColor, color: '#f3f1e8', padding: '16px 40px', 
+                  background: tweaks.secondaryColor, color: '#f3f1e8', padding: '16px 40px', 
                   borderRadius: 100, border: 'none', fontWeight: 500, fontFamily: 'Poppins', 
-                  cursor: 'pointer', alignSelf: 'flex-start', marginTop: 16 
+                  cursor: 'pointer'
                 }}
               >
-                Submit Booking Request
+                Check Availability
               </motion.button>
-            </form>
-          )}
+              
+              <motion.a 
+                href="https://wa.me/61468704268" target="_blank"
+                whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                style={{ 
+                  background: 'transparent', color: '#0e1411', padding: '16px 40px', 
+                  borderRadius: 100, border: '1px solid #d6d3c4', fontWeight: 500, fontFamily: 'Poppins', 
+                  cursor: 'pointer', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                }}
+              >
+                WhatsApp Us
+              </motion.a>
+            </div>
+          </div>
+          
+          <div style={{ background: '#f3f1e8', padding: 48, borderRadius: 24, border: '1px solid #d6d3c4' }}>
+            {submitted ? (
+              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+                <h3 style={{ fontFamily: 'Poppins', fontSize: 24, color: tweaks.accentColor, marginBottom: 12 }}>Thank you!</h3>
+                <p style={{ fontFamily: 'Poppins', fontSize: 15, color: '#5a6159' }}>We've received your booking request and will be in touch shortly to confirm your session.</p>
+              </motion.div>
+            ) : (
+              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }} className="form-row">
+                  <div><input type="text" placeholder="Full Name" required style={inputStyle} value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})} /></div>
+                  <div><input type="tel" placeholder="Contact Number" required style={inputStyle} value={formData.contactNumber} onChange={e => setFormData({...formData, contactNumber: e.target.value})} /></div>
+                </div>
+                
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }} className="form-row">
+                  <div><input type="email" placeholder="Email Address" required style={inputStyle} value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} /></div>
+                  <div><input type="text" placeholder="Project / Company" style={inputStyle} value={formData.project} onChange={e => setFormData({...formData, project: e.target.value})} /></div>
+                </div>
+
+                <div>
+                  <select required style={{ ...inputStyle, cursor: 'pointer', appearance: 'none', borderRadius: 0 }} value={formData.services} onChange={e => setFormData({...formData, services: e.target.value})}>
+                    <option value="" disabled>Services Required</option>
+                    <option value="Studio 01 (Cyclorama)">Studio 01 (Cyclorama)</option>
+                    <option value="Studio 02 (Chroma)">Studio 02 (Chroma)</option>
+                    <option value="Studio 03 (Ecommerce)">Studio 03 (Ecommerce)</option>
+                    <option value="Studio 04 (Concrete Wall)">Studio 04 (Concrete Wall)</option>
+                    <option value="Full Studio Hire">Full Studio Hire</option>
+                    <option value="Other">Other (Please specify in brief)</option>
+                  </select>
+                </div>
+
+                <div><textarea placeholder="Brief (Tell us about your project, dates, and times...)" required rows={4} style={{ ...inputStyle, resize: 'vertical' }} value={formData.brief} onChange={e => setFormData({...formData, brief: e.target.value})} /></div>
+
+                <motion.button 
+                  whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                  type="submit" 
+                  style={{ 
+                    background: tweaks.accentColor, color: '#f3f1e8', padding: '16px 40px', 
+                    borderRadius: 100, border: 'none', fontWeight: 500, fontFamily: 'Poppins', 
+                    cursor: 'pointer', alignSelf: 'flex-start', marginTop: 16 
+                  }}
+                >
+                  Submit Request
+                </motion.button>
+              </form>
+            )}
+          </div>
         </div>
-        <div style={{ position: 'relative', borderRadius: 24, overflow: 'hidden', height: '100%' }}>
-          <img src="/images/hero-studio.jpg" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', minHeight: 600 }} />
-        </div>
-      </div>
-      <style>{`
-        @media (max-width: 900px) { 
-          .book-grid { grid-template-columns: 1fr !important; } 
-          .form-row { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
-    </section>
+        <style>{`
+          @media (max-width: 900px) { 
+            .book-grid { grid-template-columns: 1fr !important; } 
+            .form-row { grid-template-columns: 1fr !important; }
+          }
+        `}</style>
+      </section>
+
+      <CalendarModal isOpen={isCalendarOpen} onClose={() => setCalendarOpen(false)} tweaks={tweaks} />
+    </>
   );
 };
 
@@ -603,7 +672,7 @@ const Footer = ({ setView }) => {
   return (
     <footer style={{ background: '#0e1411', padding: '80px 32px 40px', color: '#f3f1e8' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 40 }} className="footer-grid">
-        <div><div style={{ fontWeight: 700, marginBottom: 12 }}>NINE LIVES STUDIO</div><div style={{ opacity: 0.5, fontSize: 12 }}>Epping, Melbourne</div></div>
+        <div><img src="/images/logo_white.svg" alt="Nine Lives Studio" style={{ height: 28, marginBottom: 16 }} /><div style={{ opacity: 0.5, fontSize: 12 }}>Epping, Melbourne</div></div>
         <div>
           <div style={{ fontWeight: 600, marginBottom: 16 }}>Explore</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{["Home", "Studios", "Amenities"].map(l => <a key={l} href={`#${l.toLowerCase()}`} onClick={() => setView('home')} style={{ color: 'rgba(243,241,232,0.6)', textDecoration: 'none', fontSize: 13 }}>{l}</a>)}</div>
