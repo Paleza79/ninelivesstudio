@@ -307,12 +307,16 @@ const StudioCard = ({ number, name, description, image, tags, tweaks, details })
       <motion.div
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        style={{ position: 'relative', width: '100%', height: '100%', transformStyle: 'preserve-3d' }}
+        style={{ 
+          position: 'relative', width: '100%', height: '100%', 
+          transformStyle: 'preserve-3d', willChange: 'transform' 
+        }}
       >
         {/* FRONT FACE */}
         <div style={{ 
           position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
-          borderRadius: 16, overflow: 'hidden', background: '#fff', border: '1px solid #d6d3c4' 
+          borderRadius: 16, overflow: 'hidden', background: '#fff', border: '1px solid #d6d3c4',
+          transform: 'translateZ(1px)' // Force layer and separate from back
         }}>
           <div style={{ position: 'absolute', inset: 0 }}>
             <motion.img src={image} style={{ width: '100%', height: '100%', objectFit: 'cover' }} animate={{ scale: hovered && !flipped ? 1.05 : 1 }} transition={{ duration: 0.8 }} />
@@ -338,7 +342,7 @@ const StudioCard = ({ number, name, description, image, tags, tweaks, details })
         {/* BACK FACE */}
         <div style={{ 
           position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
-          transform: 'rotateY(180deg)', borderRadius: 16, overflow: 'hidden', background: '#f3f1e8', 
+          transform: 'rotateY(180deg) translateZ(1px)', borderRadius: 16, overflow: 'hidden', background: '#f3f1e8', 
           border: '1px solid #d6d3c4', padding: 32, display: 'flex', flexDirection: 'column'
         }}>
           <div style={{ fontFamily: 'Poppins', fontSize: 10, letterSpacing: '0.15em', color: tweaks.accentColor, marginBottom: 8 }}>{number} · SPECS</div>
