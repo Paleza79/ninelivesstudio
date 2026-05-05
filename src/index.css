@@ -1,18 +1,18 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
-  background: #FAFAF8;
-  font-family: 'DM Sans', sans-serif;
-  color: #1A1A1A;
+  background: #f3f1e8;
+  font-family: 'Poppins', sans-serif;
+  color: #0e1411;
   -webkit-font-smoothing: antialiased;
 }
 :root {
-  --bg: #FAFAF8;
-  --white: #FFFFFF;
-  --ink: #1A1A1A;
-  --muted: #6B6B6B;
-  --rule: #E8E4DC;
-  --accent: #C4622D;
+  --bg: #f3f1e8;
+  --white: #ffffff;
+  --ink: #0e1411;
+  --muted: #5a6159;
+  --rule: #d6d3c4;
+  --accent: #d27055;
 }
 img { display: block; max-width: 100%; }
 a { text-decoration: none; color: inherit; }

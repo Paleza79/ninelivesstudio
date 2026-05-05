@@ -6,7 +6,7 @@
   <title>Nine Lives Studio — Epping, Melbourne</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,300;1,400;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
@@ -15,18 +15,19 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      background: #FAFAF8;
-      font-family: 'DM Sans', sans-serif;
-      color: #1A1A1A;
+      background: #e9e7de;
+      font-family: 'Poppins', sans-serif;
+      color: #0e1411;
       -webkit-font-smoothing: antialiased;
     }
     :root {
-      --bg: #FAFAF8;
-      --white: #FFFFFF;
-      --ink: #1A1A1A;
-      --muted: #6B6B6B;
-      --rule: #E8E4DC;
-      --accent: #C4622D;
+      --bg: #e9e7de;
+      --surface: #f3f1e8;
+      --ink: #0e1411;
+      --muted: #5a6159;
+      --rule: #d6d3c4;
+      --accent: #d27055;
+      --primary: #6e7b4d;
     }
     img { display: block; max-width: 100%; }
     a { text-decoration: none; color: inherit; }
@@ -34,8 +35,8 @@
 
     /* Scrollbar */
     ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: #FAFAF8; }
-    ::-webkit-scrollbar-thumb { background: #E8E4DC; border-radius: 3px; }
+    ::-webkit-scrollbar-track { background: #e9e7de; }
+    ::-webkit-scrollbar-thumb { background: #d6d3c4; border-radius: 3px; }
   </style>
 </head>
 <body>
@@ -47,9 +48,9 @@
 
     // ─── TOKENS ──────────────────────────────────────────────────────
     const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-      "accentColor": "#C4622D",
-      "headlineFont": "Playfair Display",
-      "bodyFont": "DM Sans",
+      "accentColor": "#d27055",
+      "headlineFont": "Poppins",
+      "bodyFont": "Poppins",
       "showVideoPill": true
     }/*EDITMODE-END*/;
 
@@ -75,6 +76,13 @@
       arrowRight: "M5 12h14M12 5l7 7-7 7",
       menu: ["M4 6h16","M4 12h16","M4 18h16"],
       x: ["M18 6 6 18","M6 6l12 12"],
+      wifi: ["M5 12.55a11 11 0 0 1 14.08 0","M1.42 9a16 16 0 0 1 21.16 0","M8.53 16.11a6 6 0 0 1 6.95 0","M12 20h.01"],
+      mic: ["M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z","M19 10v2a7 7 0 0 1-14 0v-2","M12 19v4","M8 23h8"],
+      package: ["m7.5 4.27 9 5.15","M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z","m3.3 7 8.7 5 8.7-5","M12 22V12"],
+      hanger: ["M9 7a3 3 0 1 1 6 0c0 1-3 3-3 3","m12 10 9 7v2H3v-2z"],
+      coffee: ["M17 8h1a4 4 0 1 1 0 8h-1","M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z","M6 2v2","M10 2v2","M14 2v2"],
+      mail: ["M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z","m22 6-10 7L2 6"],
+      messageCircle: ["M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.7 8.38 8.38 0 0 1 3.8.9L21 3z"],
     };
 
     // ─── FADE IN COMPONENT ───────────────────────────────────────────
@@ -101,14 +109,20 @@
         return () => window.removeEventListener('scroll', onScroll);
       }, []);
 
-      const navLinks = ["Studios", "Features", "Location", "Book"];
+      const navLinks = [
+        { label: "Our spaces", href: "#studios" },
+        { label: "Amenities", href: "#amenities" },
+        { label: "Gallery", href: "#gallery" },
+        { label: "FAQ", view: "faq" },
+        { label: "Get in Touch", href: "#contact" },
+      ];
 
       return (
         <motion.nav
           style={{
             position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-            background: scrolled ? 'rgba(255,255,255,0.97)' : '#FFFFFF',
-            borderBottom: '1px solid #E8E4DC',
+            background: scrolled ? 'rgba(243,241,232,0.97)' : '#f3f1e8',
+            borderBottom: '1px solid #d6d3c4',
             backdropFilter: 'blur(12px)',
             transition: 'background 0.3s, box-shadow 0.3s',
             boxShadow: scrolled ? '0 1px 20px rgba(0,0,0,0.06)' : 'none',
@@ -121,27 +135,46 @@
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           }}>
             {/* Logo */}
-            <a href="#" style={{
-              fontFamily: 'DM Mono, monospace',
+            <a href="#" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{
+              fontFamily: 'Poppins, sans-serif',
               fontSize: 12,
               letterSpacing: '0.2em',
-              color: '#1A1A1A',
+              color: '#0e1411',
               fontWeight: 400,
+              textDecoration: 'none'
             }}>NINE LIVES</a>
 
             {/* Desktop nav */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 40 }}
               className="desktop-nav">
-              {["Studios", "Features", "Location"].map(link => (
-                <a key={link} href={`#${link.toLowerCase()}`} style={{
-                  fontFamily: 'DM Sans, sans-serif',
-                  fontSize: 14,
-                  fontWeight: 400,
-                  color: '#1A1A1A',
-                  transition: 'color 0.2s',
-                  opacity: 0.7,
-                }}>
-                  {link}
+              {navLinks.map(link => (
+                <a 
+                  key={link.label} 
+                  href={link.href || '#'} 
+                  onClick={(e) => {
+                    if (link.view) {
+                      e.preventDefault();
+                      setView(link.view);
+                    } else {
+                      e.preventDefault();
+                      setView('home');
+                      setTimeout(() => {
+                        const el = document.querySelector(link.href);
+                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      }, 100);
+                    }
+                  }}
+                  style={{
+                    fontFamily: 'Poppins, sans-serif',
+                    fontSize: 14,
+                    fontWeight: 400,
+                    color: '#0e1411',
+                    transition: 'color 0.2s',
+                    opacity: 0.7,
+                    textDecoration: 'none'
+                  }}
+                >
+                  {link.label}
                 </a>
               ))}
               <motion.a
@@ -149,19 +182,20 @@
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 style={{
-                  fontFamily: 'DM Sans, sans-serif',
+                  fontFamily: 'Poppins, sans-serif',
                   fontSize: 13,
                   fontWeight: 500,
-                  color: '#FFFFFF',
-                  background: '#1A1A1A',
+                  color: '#f3f1e8',
+                  background: '#6e7b4d',
                   padding: '10px 22px',
                   borderRadius: 100,
                   transition: 'background 0.3s',
+                  textDecoration: 'none'
                 }}
                 onMouseEnter={e => e.currentTarget.style.background = tweaks.accentColor}
-                onMouseLeave={e => e.currentTarget.style.background = '#1A1A1A'}
+                onMouseLeave={e => e.currentTarget.style.background = '#6e7b4d'}
               >
-                Book
+                Book us
               </motion.a>
             </div>
 
@@ -169,18 +203,27 @@
             <motion.a
               href="#book"
               whileTap={{ scale: 0.96 }}
+              onClick={(e) => {
+                e.preventDefault();
+                setView('home');
+                setTimeout(() => {
+                  const el = document.querySelector('#book');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }, 100);
+              }}
               style={{
                 display: 'none',
-                fontFamily: 'DM Sans, sans-serif',
+                fontFamily: 'Poppins, sans-serif',
                 fontSize: 13,
                 fontWeight: 500,
-                color: '#FFFFFF',
-                background: '#1A1A1A',
+                color: '#f3f1e8',
+                background: '#6e7b4d',
                 padding: '9px 20px',
                 borderRadius: 100,
+                textDecoration: 'none'
               }}
               className="mobile-book"
-            >Book</motion.a>
+            >Book us</motion.a>
           </div>
           <style>{`
             @media (max-width: 768px) {
@@ -201,7 +244,7 @@
           minHeight: '100vh',
           display: 'flex',
           alignItems: 'stretch',
-          background: '#FAFAF8',
+          background: '#e9e7de',
           paddingTop: 64,
           overflow: 'hidden',
         }}>
@@ -213,26 +256,13 @@
             padding: 'clamp(48px, 6vw, 96px) clamp(32px, 5vw, 80px)',
           }} className="hero-left">
             <div style={{ maxWidth: 580 }}>
-              {/* Location label */}
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                style={{
-                  fontFamily: 'DM Mono, monospace',
-                  fontSize: 11,
-                  letterSpacing: '0.3em',
-                  color: '#6B6B6B',
-                  marginBottom: 28,
-                }}
-              >EPPING · MELBOURNE</motion.p>
 
               {/* Headline stack */}
               <div style={{ lineHeight: 1.08, marginBottom: 28 }}>
                 {[
-                  { text: "A Creative", style: { fontStyle: 'italic', fontWeight: 300, color: '#1A1A1A' } },
-                  { text: "Space Built", style: { fontStyle: 'normal', fontWeight: 700, color: '#1A1A1A' } },
-                  { text: "For Creatives.", style: { fontStyle: 'italic', fontWeight: 300, color: tweaks.accentColor } },
+                  { text: "Where creativity", style: { fontStyle: 'italic', fontWeight: 300, color: '#0e1411' } },
+                  { text: "lives more", style: { fontStyle: 'normal', fontWeight: 700, color: '#0e1411' } },
+                  { text: "than once.", style: { fontStyle: 'italic', fontWeight: 300, color: tweaks.accentColor } },
                 ].map(({ text, style }, i) => (
                   <motion.div
                     key={text}
@@ -242,7 +272,7 @@
                   >
                     <span style={{
                       display: 'block',
-                      fontFamily: `${tweaks.headlineFont}, serif`,
+                      fontFamily: `Poppins, sans-serif`,
                       fontSize: 'clamp(48px, 7vw, 96px)',
                       ...style,
                     }}>{text}</span>
@@ -269,15 +299,15 @@
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.75, ease: [0.22, 1, 0.36, 1] }}
                 style={{
-                  fontFamily: `${tweaks.bodyFont}, sans-serif`,
+                  fontFamily: `Poppins, sans-serif`,
                   fontWeight: 300,
                   fontSize: 17,
-                  color: '#6B6B6B',
+                  color: '#5a6159',
                   maxWidth: 400,
                   lineHeight: 1.7,
                   marginBottom: 40,
                 }}
-              >An industrial warehouse studio in Melbourne's north — with everything you need to shoot, film, and create.</motion.p>
+              >A creative space in Epping, Melbourne's north designed by <a href="https://fotografa.com.au/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '2px' }}>Fotografa AU</a> for photographers, content creators, artists and brands who need a professional, versatile environment to bring their vision to life.</motion.p>
 
               {/* CTAs */}
               <motion.div
@@ -291,27 +321,27 @@
                   whileHover={{ scale: 1.02, backgroundColor: tweaks.accentColor }}
                   whileTap={{ scale: 0.98 }}
                   style={{
-                    fontFamily: `${tweaks.bodyFont}, sans-serif`,
+                    fontFamily: `Poppins, sans-serif`,
                     fontWeight: 500,
                     fontSize: 15,
-                    color: '#FFFFFF',
-                    background: '#1A1A1A',
+                    color: '#f3f1e8',
+                    background: '#6e7b4d',
                     padding: '16px 32px',
                     borderRadius: 100,
                     display: 'inline-block',
                     transition: 'background 0.3s',
                     letterSpacing: '0.01em',
                   }}
-                >Book a Session</motion.a>
+                >Book us</motion.a>
 
                 <motion.a
                   href="#studios"
                   whileTap={{ scale: 0.97 }}
                   style={{
-                    fontFamily: `${tweaks.bodyFont}, sans-serif`,
+                    fontFamily: `Poppins, sans-serif`,
                     fontWeight: 400,
                     fontSize: 15,
-                    color: '#1A1A1A',
+                    color: '#0e1411',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 6,
@@ -332,7 +362,7 @@
             </div>
           </div>
 
-          {/* Right — image */}
+          {/* Right — full video */}
           <motion.div
             initial={{ x: 40, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
@@ -340,14 +370,19 @@
             style={{
               flex: '0 0 45%',
               position: 'relative',
-              borderLeft: '1px solid #E8E4DC',
+              borderLeft: '1px solid #d6d3c4',
               overflow: 'hidden',
             }}
             className="hero-right"
           >
-            <img
-              src="images/hero-studio.jpg"
-              alt="Nine Lives Studio interior"
+            <video
+              ref={videoRef}
+              src="videos/hero-loop.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              poster="images/hero-studio.jpg"
               style={{
                 width: '100%',
                 height: '100%',
@@ -358,45 +393,16 @@
             {/* Warm overlay */}
             <div style={{
               position: 'absolute', inset: 0,
-              background: 'rgba(250,248,244,0.08)',
+              background: 'rgba(233,231,222,0.06)',
               pointerEvents: 'none',
             }} />
-
-            {/* Floating video pill */}
-            {tweaks.showVideoPill !== false && (
-              <motion.div
-                initial={{ opacity: 0, y: 16, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.8, delay: 1.1, ease: [0.22, 1, 0.36, 1] }}
-                style={{
-                  position: 'absolute',
-                  bottom: 32,
-                  left: 24,
-                  width: 280,
-                  borderRadius: 16,
-                  overflow: 'hidden',
-                  border: '2px solid white',
-                  boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
-                }}
-              >
-                <video
-                  ref={videoRef}
-                  src="videos/hero-loop.mp4"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  style={{ width: '100%', height: 160, objectFit: 'cover', display: 'block' }}
-                />
-              </motion.div>
-            )}
           </motion.div>
 
           <style>{`
             @media (max-width: 900px) {
               section > div { flex-direction: column !important; }
               .hero-left { flex: none !important; min-height: auto !important; padding: 60px 24px 40px !important; }
-              .hero-right { flex: none !important; width: 100% !important; height: 420px !important; border-left: none !important; border-top: 1px solid #E8E4DC !important; }
+              .hero-right { flex: none !important; width: 100% !important; height: 420px !important; border-left: none !important; border-top: 1px solid #d6d3c4 !important; }
               .explore-link { display: none !important; }
             }
           `}</style>
@@ -404,174 +410,590 @@
       );
     };
 
-    // ─── TRUST BAR ───────────────────────────────────────────────────
-    const TrustBar = () => {
-      const stats = [
-        { value: "3 Studios", label: "Professional Spaces" },
-        { value: "Full Cyclorama", label: "White Sweep" },
-        { value: "Epping, Melbourne", label: "Melbourne's North" },
-        { value: "Open 7 Days", label: "Flexible Bookings" },
+    // ─── CONNECTED SERVICES ──────────────────────────────────────────
+    // Scroll-driven SVG path that draws as user scrolls; 4 nodes ("+" icons)
+    // activate when the path's drawn length reaches them, with text fade-up.
+    const ConnectedServices = ({ tweaks }) => {
+      const sectionRef = useRef(null);
+      const pathRef = useRef(null);
+      const mobilePathRef = useRef(null);
+      const [pathLen, setPathLen] = useState(1);
+      const [mobilePathLen, setMobilePathLen] = useState(1);
+      const [progress, setProgress] = useState(0);
+      const [isMobile, setIsMobile] = useState(false);
+
+      const services = [
+        { title: "4 Studios", desc: "Professional Spaces" },
+        { title: "Onsite Creative Services", desc: "Photography & Videography · Content Creation · Events & Workshops" },
+        { title: "Open 7 Days", desc: "Flexible bookings, day or night" },
+        { title: "Creative Community", desc: "Join a growing collective" },
       ];
 
+      // Desktop nodes: x% across viewBox 1200×260, slight y variation (dynamic composition)
+      // viewBox 0 0 1200 260
+      const desktopNodes = [
+        { x: 120, y: 170 },
+        { x: 460, y: 90  },
+        { x: 800, y: 170 },
+        { x: 1080, y: 90 },
+      ];
+      // Smooth curve through the points
+      const desktopPathD =
+        `M ${desktopNodes[0].x} ${desktopNodes[0].y} ` +
+        `C 280 170, 300 90, ${desktopNodes[1].x} ${desktopNodes[1].y} ` +
+        `C 620 90, 640 170, ${desktopNodes[2].x} ${desktopNodes[2].y} ` +
+        `C 940 170, 960 90, ${desktopNodes[3].x} ${desktopNodes[3].y}`;
+
+      // Mobile path: vertical zig-zag
+      const mobileNodes = [
+        { x: 60,  y: 80 },
+        { x: 240, y: 280 },
+        { x: 60,  y: 480 },
+        { x: 240, y: 680 },
+      ];
+      const mobilePathD =
+        `M ${mobileNodes[0].x} ${mobileNodes[0].y} ` +
+        `C 60 180, 240 180, ${mobileNodes[1].x} ${mobileNodes[1].y} ` +
+        `C 240 380, 60 380, ${mobileNodes[2].x} ${mobileNodes[2].y} ` +
+        `C 60 580, 240 580, ${mobileNodes[3].x} ${mobileNodes[3].y}`;
+
+      // Compute node activation thresholds along the path (0..1)
+      // Distribute along: 0.08, 0.36, 0.64, 0.92
+      const nodeThresholds = [0.08, 0.36, 0.64, 0.92];
+
+      useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth < 760);
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+      }, []);
+
+      // Measure path total length
+      useEffect(() => {
+        if (pathRef.current) setPathLen(pathRef.current.getTotalLength());
+        if (mobilePathRef.current) setMobilePathLen(mobilePathRef.current.getTotalLength());
+      }, [isMobile]);
+
+      // Scroll-driven progress
+      useEffect(() => {
+        const onScroll = () => {
+          if (!sectionRef.current) return;
+          const rect = sectionRef.current.getBoundingClientRect();
+          const vh = window.innerHeight;
+          // Start when section top hits 85% of viewport, end when section bottom hits 30%
+          const start = vh * 0.85;
+          const end = -rect.height + vh * 0.5;
+          const traveled = start - rect.top;
+          const total = start - end;
+          const p = Math.max(0, Math.min(1, traveled / total));
+          setProgress(p);
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+      }, []);
+
+      // Find the highest-index threshold that progress has reached
+      let activeIdx = -1;
+      for (let i = 0; i < nodeThresholds.length; i++) {
+        if (progress >= nodeThresholds[i]) activeIdx = i;
+      }
+
+      // Choose path based on viewport
+      const path = isMobile ? mobilePathD : desktopPathD;
+      const len = isMobile ? mobilePathLen : pathLen;
+      const nodes = isMobile ? mobileNodes : desktopNodes;
+      const viewBox = isMobile ? "0 0 300 760" : "0 0 1200 260";
+
+      const dashOffset = len * (1 - progress);
+
       return (
-        <section style={{
-          background: '#FFFFFF',
-          borderTop: '1px solid #E8E4DC',
-          borderBottom: '1px solid #E8E4DC',
-          padding: '28px 0',
-        }}>
+        <section
+          ref={sectionRef}
+          style={{
+            background: '#f3f1e8',
+            borderTop: '1px solid #d6d3c4',
+            borderBottom: '1px solid #d6d3c4',
+            padding: isMobile ? '64px 0 80px' : '88px 0 96px',
+            position: 'relative',
+            overflow: 'hidden',
+          }}
+        >
           <div style={{
-            maxWidth: 1280, margin: '0 auto',
-            padding: '0 32px',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
+            maxWidth: 1280,
+            margin: '0 auto',
+            padding: isMobile ? '0 24px' : '0 48px',
+            position: 'relative',
           }}>
-            {stats.map((stat, i) => (
-              <React.Fragment key={stat.value}>
-                <FadeUp delay={i * 0.08}>
-                  <div style={{
-                    textAlign: 'center',
-                    padding: '0 clamp(24px, 4vw, 56px)',
-                  }}>
-                    <div style={{
-                      fontFamily: 'DM Sans, sans-serif',
-                      fontWeight: 500,
-                      fontSize: 15,
-                      color: '#1A1A1A',
-                      marginBottom: 4,
-                    }}>{stat.value}</div>
-                    <div style={{
-                      fontFamily: 'DM Mono, monospace',
-                      fontSize: 11,
-                      letterSpacing: '0.08em',
-                      color: '#6B6B6B',
-                      textTransform: 'uppercase',
-                    }}>{stat.label}</div>
+            {/* Section eyebrow */}
+            <div style={{
+              fontFamily: 'Poppins, sans-serif',
+              fontSize: 11,
+              fontWeight: 500,
+              letterSpacing: '0.18em',
+              textTransform: 'uppercase',
+              color: '#5a6159',
+              marginBottom: isMobile ? 32 : 48,
+            }}>What we offer</div>
+
+            {/* The animated layout */}
+            <div style={{
+              position: 'relative',
+              width: '100%',
+              height: isMobile ? 760 : 260,
+            }}>
+              {/* SVG path */}
+              <svg
+                viewBox={viewBox}
+                preserveAspectRatio="none"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  overflow: 'visible',
+                  pointerEvents: 'none',
+                }}
+              >
+                {/* Faint guide path (full route, low opacity) */}
+                <path
+                  d={path}
+                  stroke="#d6d3c4"
+                  strokeWidth={isMobile ? 1.5 : 1}
+                  fill="none"
+                  strokeDasharray="3 5"
+                  opacity="0.7"
+                />
+                {/* Drawn path */}
+                <path
+                  ref={isMobile ? mobilePathRef : pathRef}
+                  d={path}
+                  stroke={tweaks.accentColor}
+                  strokeWidth={isMobile ? 2 : 1.5}
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeDasharray={len}
+                  strokeDashoffset={dashOffset}
+                  style={{ transition: 'stroke-dashoffset 0.15s linear' }}
+                />
+                {/* Nodes (rendered as SVG circles for path positioning, but content lives in HTML overlays) */}
+                {nodes.map((n, i) => {
+                  const active = activeIdx >= i;
+                  return (
+                    <g key={i}>
+                      <circle
+                        cx={n.x}
+                        cy={n.y}
+                        r={active ? (isMobile ? 7 : 5) : 0}
+                        fill={tweaks.accentColor}
+                        opacity="0.15"
+                        style={{ transition: 'r 0.5s cubic-bezier(0.22, 1, 0.36, 1)' }}
+                      />
+                    </g>
+                  );
+                })}
+              </svg>
+
+              {/* HTML overlays for "+" icons + text per node */}
+              {nodes.map((n, i) => {
+                const active = activeIdx >= i;
+                // Convert SVG coords to % of viewBox
+                const vbW = isMobile ? 300 : 1200;
+                const vbH = isMobile ? 760 : 260;
+                const leftPct = (n.x / vbW) * 100;
+                const topPct = (n.y / vbH) * 100;
+
+                // Text alignment: above or below the node
+                const textAbove = isMobile ? false : (n.y > 130);
+                const textSide = isMobile ? (n.x < 150 ? 'right' : 'left') : 'center';
+
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      position: 'absolute',
+                      left: `${leftPct}%`,
+                      top: `${topPct}%`,
+                      transform: 'translate(-50%, -50%)',
+                      width: isMobile ? 220 : 200,
+                    }}
+                  >
+                    {/* + icon with subtle activate animation */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: '50%',
+                        top: '50%',
+                        transform: `translate(-50%, -50%) scale(${active ? 1 : 0.6}) rotate(${active ? 0 : -45}deg)`,
+                        opacity: active ? 1 : 0.25,
+                        width: 24,
+                        height: 24,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        transition: 'transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s',
+                        transitionDelay: active ? '0.1s' : '0s',
+                      }}
+                    >
+                      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                        <line x1="11" y1="2" x2="11" y2="20" stroke={active ? tweaks.accentColor : '#5a6159'} strokeWidth="1.5" strokeLinecap="round" />
+                        <line x1="2" y1="11" x2="20" y2="11" stroke={active ? tweaks.accentColor : '#5a6159'} strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    </div>
+
+                    {/* Text — positioned above OR below the + */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: isMobile && textSide === 'right' ? 28 : (isMobile && textSide === 'left' ? 'auto' : '50%'),
+                        right: isMobile && textSide === 'left' ? 28 : 'auto',
+                        top: textAbove ? 'auto' : 28,
+                        bottom: textAbove ? 28 : 'auto',
+                        width: isMobile ? 170 : 200,
+                        textAlign: isMobile ? (textSide === 'right' ? 'left' : 'right') : 'center',
+                        opacity: active ? 1 : 0,
+                        transform: `${!isMobile ? 'translateX(-50%)' : ''} translateY(${active ? 0 : 12}px)`,
+                        transition: 'opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
+                        transitionDelay: active ? '0.25s' : '0s',
+                      }}
+                    >
+                      <div style={{
+                        fontFamily: 'Poppins, sans-serif',
+                        fontWeight: 600,
+                        fontSize: isMobile ? 15 : 16,
+                        color: '#0e1411',
+                        marginBottom: 4,
+                        lineHeight: 1.25,
+                      }}>{services[i].title}</div>
+                      <div style={{
+                        fontFamily: 'Poppins, sans-serif',
+                        fontWeight: 400,
+                        fontSize: 11,
+                        letterSpacing: '0.04em',
+                        color: '#5a6159',
+                        lineHeight: 1.5,
+                      }}>{services[i].desc}</div>
+                    </div>
                   </div>
-                </FadeUp>
-                {i < stats.length - 1 && (
-                  <div style={{
-                    width: 1, height: 36,
-                    background: '#E8E4DC',
-                    flexShrink: 0,
-                  }} />
-                )}
-              </React.Fragment>
-            ))}
+                );
+              })}
+            </div>
           </div>
-          <style>{`
-            @media (max-width: 640px) {
-              #trust-bar-inner { flex-wrap: wrap; gap: 20px; }
-              #trust-bar-inner > div:nth-child(odd) { display: none; }
-            }
-          `}</style>
         </section>
       );
     };
+    // Keep TrustBar as alias for backward compat with App's <TrustBar />
+    const TrustBar = ConnectedServices;
 
     // ─── STUDIO CARD ─────────────────────────────────────────────────
-    const StudioCard = ({ number, name, description, image, tags, tweaks, style: cardStyle, isHero }) => {
+    const StudioCard = ({ number, name, description, image, tags, tweaks, style: cardStyle, isHero, details, gallery }) => {
       const [hovered, setHovered] = useState(false);
+      const [flipped, setFlipped] = useState(false);
+      const cardRef = useRef(null);
+      const imgRef = useRef(null);
+
+      // Scroll parallax on the image: subtle vertical drift as the card travels through viewport
+      useEffect(() => {
+        const onScroll = () => {
+          if (!cardRef.current || !imgRef.current) return;
+          const rect = cardRef.current.getBoundingClientRect();
+          const vh = window.innerHeight;
+          const p = Math.max(0, Math.min(1, (vh - rect.top) / (vh + rect.height)));
+          const offset = (p - 0.5) * 16;
+          imgRef.current.style.transform = `translateY(${offset}px) scale(${hovered && !flipped ? 1.04 : 1.02})`;
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+      }, [hovered, flipped]);
+
+      const faceShared = {
+        position: 'absolute',
+        inset: 0,
+        backfaceVisibility: 'hidden',
+        WebkitBackfaceVisibility: 'hidden',
+        background: '#f3f1e8',
+        border: '1px solid #d6d3c4',
+        borderRadius: 16,
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+      };
 
       return (
         <motion.div
+          ref={cardRef}
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-40px" }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          whileHover={{ y: -4 }}
+          whileHover={!flipped ? { y: -4 } : {}}
           onHoverStart={() => setHovered(true)}
           onHoverEnd={() => setHovered(false)}
           style={{
-            background: '#FFFFFF',
-            border: '1px solid #E8E4DC',
-            borderRadius: 16,
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column',
+            position: 'relative',
+            perspective: 1600,
             transition: 'box-shadow 0.3s',
-            boxShadow: hovered
+            boxShadow: hovered && !flipped
               ? '0 16px 48px rgba(0,0,0,0.10)'
               : '0 2px 12px rgba(0,0,0,0.04)',
-            cursor: 'pointer',
+            borderRadius: 16,
             ...cardStyle,
           }}
         >
-          {/* Image — flex-grow for vertical cards, fixed 55% for hero row */}
-          <div style={{
-            flex: isHero ? '0 0 55%' : '1 1 0',
-            overflow: 'hidden',
-            minHeight: isHero ? 'auto' : 220,
-          }}>
-            <motion.img
-              src={image}
-              alt={name}
-              animate={{ scale: hovered ? 1.03 : 1 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-            />
-          </div>
-
-          {/* Text */}
-          <div style={{ padding: 24, display: 'flex', flexDirection: 'column', flex: '0 0 auto' }}>
-            <div style={{
-              fontFamily: 'DM Mono, monospace',
-              fontSize: 10,
-              letterSpacing: '0.12em',
-              color: tweaks.accentColor,
-              marginBottom: 8,
-              textTransform: 'uppercase',
-            }}>{number}</div>
-            <div style={{
-              fontFamily: `${tweaks.headlineFont}, serif`,
-              fontWeight: 600,
-              fontSize: 24,
-              color: '#1A1A1A',
-              marginBottom: 8,
-            }}>{name}</div>
-            <div style={{
-              fontFamily: `${tweaks.bodyFont}, sans-serif`,
-              fontWeight: 300,
-              fontSize: 14,
-              color: '#6B6B6B',
-              lineHeight: 1.6,
-              flex: 1,
-            }}>{description}</div>
-
-            {/* Tags + CTA row */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, flexWrap: 'wrap', gap: 10 }}>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {tags.map(tag => (
-                  <span key={tag} style={{
-                    fontFamily: 'DM Mono, monospace',
-                    fontSize: 10,
-                    border: '1px solid #E8E4DC',
-                    color: '#6B6B6B',
-                    padding: '4px 10px',
-                    borderRadius: 100,
-                    letterSpacing: '0.04em',
-                  }}>{tag}</span>
-                ))}
+          <div
+            style={{
+              position: 'relative',
+              width: '100%',
+              height: '100%',
+              minHeight: cardStyle?.minHeight || cardStyle?.height || 420,
+              transformStyle: 'preserve-3d',
+              transition: 'transform 0.6s ease',
+              transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+            }}
+          >
+            {/* ── FRONT ── */}
+            <div
+              style={{ ...faceShared, flexDirection: isHero ? 'row' : 'column', cursor: 'pointer' }}
+              onClick={() => setFlipped(true)}
+            >
+              {/* Image */}
+              <div style={{
+                flex: isHero ? '0 0 55%' : '1 1 0',
+                overflow: 'hidden',
+                minHeight: isHero ? 'auto' : 220,
+              }}>
+                <img
+                  ref={imgRef}
+                  src={image}
+                  alt={name}
+                  style={{
+                    width: '100%', height: '100%', objectFit: 'cover', display: 'block',
+                    transform: 'scale(1.02)',
+                    transition: 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
+                    willChange: 'transform',
+                  }}
+                />
               </div>
-              <motion.a
-                href="#book"
-                whileHover={{ x: 3 }}
-                style={{
-                  fontFamily: `${tweaks.bodyFont}, sans-serif`,
-                  fontWeight: 400,
-                  fontSize: 13,
+
+              {/* Text */}
+              <div style={{ padding: 24, display: 'flex', flexDirection: 'column', flex: '0 0 auto' }}>
+                <div style={{
+                  fontFamily: 'Poppins, sans-serif',
+                  fontSize: 10,
+                  letterSpacing: '0.12em',
                   color: tweaks.accentColor,
+                  marginBottom: 8,
+                  textTransform: 'uppercase',
+                }}>{number}</div>
+                <div style={{
+                  fontFamily: `Poppins, sans-serif`,
+                  fontWeight: 600,
+                  fontSize: 24,
+                  color: '#0e1411',
+                  marginBottom: 8,
+                }}>{name}</div>
+                <div style={{
+                  fontFamily: `Poppins, sans-serif`,
+                  fontWeight: 300,
+                  fontSize: 14,
+                  color: '#5a6159',
+                  lineHeight: 1.6,
+                  flex: 1,
+                }}>{description}</div>
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, flexWrap: 'wrap', gap: 10 }}>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {tags.map(tag => (
+                      <span key={tag} style={{
+                        fontFamily: 'Poppins, sans-serif',
+                        fontSize: 10,
+                        border: '1px solid #d6d3c4',
+                        color: '#5a6159',
+                        padding: '4px 10px',
+                        borderRadius: 100,
+                        letterSpacing: '0.04em',
+                      }}>{tag}</span>
+                    ))}
+                  </div>
+                  <span
+                    style={{
+                      fontFamily: `Poppins, sans-serif`,
+                      fontWeight: 400,
+                      fontSize: 13,
+                      color: tweaks.accentColor,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Book this space <Icon d={icons.arrowRight} size={13} color={tweaks.accentColor} />
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* ── BACK ── */}
+            <div
+              style={{
+                ...faceShared,
+                transform: 'rotateY(180deg)',
+                flexDirection: isHero ? 'row' : 'column',
+                background: '#f3f1e8',
+              }}
+            >
+              {/* Close button */}
+              <button
+                aria-label="Close"
+                onClick={(e) => { e.stopPropagation(); setFlipped(false); }}
+                style={{
+                  position: 'absolute',
+                  top: 12, right: 12,
+                  width: 32, height: 32,
+                  borderRadius: '50%',
+                  background: '#e9e7de',
+                  border: '1px solid #d6d3c4',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 4,
-                  whiteSpace: 'nowrap',
+                  justifyContent: 'center',
+                  zIndex: 5,
+                  cursor: 'pointer',
+                  transition: 'background 0.2s, transform 0.2s',
                 }}
-                onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
-                onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}
+                onMouseEnter={(e) => { e.currentTarget.style.background = '#d6d3c4'; e.currentTarget.style.transform = 'rotate(90deg)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = '#e9e7de'; e.currentTarget.style.transform = 'rotate(0deg)'; }}
               >
-                Book this space <Icon d={icons.arrowRight} size={13} color={tweaks.accentColor} />
-              </motion.a>
+                <Icon d={icons.x} size={14} color="#0e1411" />
+              </button>
+
+              {/* Gallery — vertical strip on side for hero, top row for vertical cards */}
+              <div style={{
+                flex: isHero ? '0 0 40%' : '0 0 auto',
+                display: 'grid',
+                gridTemplateColumns: isHero ? '1fr' : `repeat(${(gallery || [image]).length}, 1fr)`,
+                gridTemplateRows: isHero ? `repeat(${(gallery || [image]).length}, 1fr)` : '120px',
+                gap: 4,
+                padding: 4,
+              }}>
+                {(gallery || [image, image]).slice(0, isHero ? 3 : 3).map((src, i) => (
+                  <div key={i} style={{ overflow: 'hidden', borderRadius: 8, background: '#d6d3c4' }}>
+                    <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                  </div>
+                ))}
+              </div>
+
+              {/* Details */}
+              <div style={{
+                flex: 1,
+                padding: isHero ? '32px 36px 28px' : '20px 24px 24px',
+                display: 'flex',
+                flexDirection: 'column',
+                minHeight: 0,
+                overflow: 'hidden',
+              }}>
+                <div style={{
+                  fontFamily: 'Poppins, sans-serif',
+                  fontSize: 10,
+                  letterSpacing: '0.12em',
+                  color: tweaks.accentColor,
+                  marginBottom: 6,
+                  textTransform: 'uppercase',
+                }}>{number} · DETAILS</div>
+                <div style={{
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 600,
+                  fontSize: 22,
+                  color: '#0e1411',
+                  marginBottom: 12,
+                }}>{name}</div>
+
+                {/* Dimensions row */}
+                <div style={{
+                  display: 'flex',
+                  gap: 16,
+                  paddingBottom: 12,
+                  marginBottom: 12,
+                  borderBottom: '1px solid #d6d3c4',
+                }}>
+                  {(details?.dimensions || []).map((d) => (
+                    <div key={d.label}>
+                      <div style={{
+                        fontFamily: 'Poppins, sans-serif',
+                        fontSize: 9,
+                        letterSpacing: '0.1em',
+                        color: '#5a6159',
+                        textTransform: 'uppercase',
+                      }}>{d.label}</div>
+                      <div style={{
+                        fontFamily: 'Poppins, sans-serif',
+                        fontWeight: 500,
+                        fontSize: 14,
+                        color: '#0e1411',
+                      }}>{d.value}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Specs list */}
+                <ul style={{
+                  listStyle: 'none',
+                  padding: 0,
+                  margin: 0,
+                  display: 'grid',
+                  gridTemplateColumns: isHero ? 'repeat(2, 1fr)' : '1fr',
+                  gap: '6px 16px',
+                  flex: 1,
+                  minHeight: 0,
+                }}>
+                  {(details?.specs || []).map((spec) => (
+                    <li key={spec} style={{
+                      fontFamily: 'Poppins, sans-serif',
+                      fontSize: 12,
+                      color: '#5a6159',
+                      lineHeight: 1.5,
+                      display: 'flex',
+                      gap: 8,
+                      alignItems: 'flex-start',
+                    }}>
+                      <span style={{
+                        flex: '0 0 auto',
+                        width: 4, height: 4,
+                        borderRadius: '50%',
+                        background: tweaks.accentColor,
+                        marginTop: 7,
+                      }} />
+                      <span>{spec}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* CTA */}
+                <a
+                  href="#book"
+                  onClick={(e) => e.stopPropagation()}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    marginTop: 16,
+                    fontFamily: 'Poppins, sans-serif',
+                    fontWeight: 500,
+                    fontSize: 13,
+                    color: '#f3f1e8',
+                    background: '#6e7b4d',
+                    padding: '12px 22px',
+                    borderRadius: 100,
+                    transition: 'background 0.3s, transform 0.2s',
+                    alignSelf: 'flex-start',
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = tweaks.accentColor; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = '#6e7b4d'; }}
+                >
+                  Book this space <Icon d={icons.arrowRight} size={13} color="#f3f1e8" />
+                </a>
+              </div>
             </div>
           </div>
         </motion.div>
@@ -587,6 +1009,22 @@
           description: "A seamless white sweep that disappears into infinity — perfect for portraits, fashion, and full-body product shots.",
           image: "images/studio-cyclorama.jpg",
           tags: ["White Sweep", "Portrait", "Fashion", "Video"],
+          gallery: ["images/studio-cyclorama.jpg", "images/hero-studio.jpg", "images/studio-detail.jpg"],
+          details: {
+            dimensions: [
+              { label: "Floor", value: "8 × 6 m" },
+              { label: "Ceiling", value: "4.2 m" },
+              { label: "Sweep", value: "5 m wide" },
+            ],
+            specs: [
+              "Seamless white cyclorama wall",
+              "4× Profoto B10 strobes + modifiers",
+              "Aputure 600d continuous lights",
+              "Hair & makeup station with Hollywood mirror",
+              "Wi-Fi, tethering bay, monitor",
+              "Client lounge with kitchenette",
+            ],
+          },
         },
         {
           number: "STUDIO 02",
@@ -594,6 +1032,19 @@
           description: "Coloured paper backdrops ready to roll — bring mood, character, and instant variety to any shoot.",
           image: "images/studio-chroma.jpg",
           tags: ["Coloured BG", "Lifestyle", "Beauty"],
+          gallery: ["images/studio-chroma.jpg", "images/studio-detail.jpg"],
+          details: {
+            dimensions: [
+              { label: "Floor", value: "5 × 4 m" },
+              { label: "Ceiling", value: "3.4 m" },
+            ],
+            specs: [
+              "12 paper roll colours on wall mount",
+              "Godox AD600Pro × 2",
+              "Reflectors & C-stands",
+              "Natural side window light",
+            ],
+          },
         },
         {
           number: "STUDIO 03",
@@ -601,72 +1052,96 @@
           description: "A dedicated product photography setup with table-top sweep, professional lighting, and clean white environment.",
           image: "images/studio-ecommerce.jpg",
           tags: ["Product", "Still Life", "Flat Lay"],
+          gallery: ["images/studio-ecommerce.jpg", "images/studio-detail.jpg"],
+          details: {
+            dimensions: [
+              { label: "Floor", value: "4 × 3 m" },
+              { label: "Table", value: "1.2 × 0.8 m" },
+            ],
+            specs: [
+              "Table-top white sweep",
+              "Soft-box lighting kit",
+              "Tethered Capture One workstation",
+              "Flat-lay rig overhead",
+            ],
+          },
+        },
+        {
+          number: "STUDIO 04",
+          name: "Concrete Wall",
+          description: "Raw exposed concrete and industrial bones — a naturally textured backdrop that adds grit, depth and character to editorial, campaign and portrait work.",
+          image: "images/studio-concrete.jpg",
+          tags: ["Editorial", "Campaign", "Portrait", "Industrial"],
+          gallery: ["images/studio-concrete.jpg", "images/hero-studio.jpg", "images/studio-detail.jpg"],
+          details: {
+            dimensions: [
+              { label: "Floor", value: "7 × 5 m" },
+              { label: "Ceiling", value: "5.8 m" },
+              { label: "Wall", value: "6 m wide" },
+            ],
+            specs: [
+              "Original raw concrete feature wall",
+              "Arri SkyPanel S60 LED × 2",
+              "Profoto D2 1000 Ws × 2",
+              "Full grip package — sandbags, C-stands, arms",
+              "Polished concrete floor",
+              "Mezzanine overhead shooting platform",
+            ],
+          },
         },
       ];
 
       return (
         <section id="studios" style={{
-          background: '#FAFAF8',
+          background: '#e9e7de',
           padding: '120px 0',
         }}>
           <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
             {/* Section header */}
             <FadeUp>
               <p style={{
-                fontFamily: 'DM Mono, monospace',
+                fontFamily: 'Poppins, sans-serif',
                 fontSize: 11,
                 letterSpacing: '0.15em',
-                color: '#6B6B6B',
+                color: '#5a6159',
                 textTransform: 'uppercase',
                 marginBottom: 12,
               }}>THE SPACES</p>
             </FadeUp>
             <FadeUp delay={0.1}>
               <h2 style={{
-                fontFamily: `${tweaks.headlineFont}, serif`,
+                fontFamily: `Poppins, sans-serif`,
                 fontWeight: 700,
                 fontStyle: 'italic',
                 fontSize: 52,
-                color: '#1A1A1A',
+                color: '#0e1411',
                 lineHeight: 1.1,
                 marginBottom: 12,
-              }}>Three Studios.</h2>
+              }}>Our Spaces.</h2>
             </FadeUp>
             <FadeUp delay={0.18}>
               <p style={{
-                fontFamily: `${tweaks.bodyFont}, sans-serif`,
+                fontFamily: `Poppins, sans-serif`,
                 fontWeight: 300,
                 fontSize: 16,
-                color: '#6B6B6B',
+                color: '#5a6159',
                 marginBottom: 56,
-              }}>One creative home in Melbourne's north.</p>
+              }}>(Everything in one space)</p>
             </FadeUp>
 
-            {/* Bento grid */}
+            {/* 2×2 uniform grid */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gridTemplateRows: 'auto auto',
+              gridTemplateColumns: 'repeat(2, 1fr)',
               gap: 16,
             }} className="studios-grid">
-              {/* Studio 1 — full width */}
-              <div style={{ gridColumn: '1 / -1' }}>
-                <StudioCard
-                  {...studios[0]}
-                  tweaks={tweaks}
-                  isHero={true}
-                  style={{ flexDirection: 'row', height: 420 }}
-                />
-              </div>
-
-              {/* Studios 2 + 3 — side by side, equal height */}
-              {[studios[1], studios[2]].map((studio, i) => (
+              {studios.map((studio, i) => (
                 <motion.div
                   key={studio.name}
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
-                  transition={{ duration: 0.7, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.7, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
                   style={{ height: 520 }}
                 >
                   <StudioCard {...studio} tweaks={tweaks} style={{ height: '100%' }} />
@@ -677,12 +1152,6 @@
           <style>{`
             @media (max-width: 768px) {
               .studios-grid { grid-template-columns: 1fr !important; }
-              .studios-grid > div:first-child { grid-column: 1 !important; }
-            }
-            .studios-grid > div:first-child > div { flex-direction: column !important; height: auto !important; }
-            @media (min-width: 769px) {
-              .studios-grid > div:first-child > div > div:first-child { flex: 0 0 55% !important; min-height: auto !important; }
-              .studios-grid > div:first-child > div > div:last-child { flex: 1 !important; }
             }
           `}</style>
         </section>
@@ -692,37 +1161,37 @@
     // ─── FEATURES ────────────────────────────────────────────────────
     const Features = ({ tweaks }) => {
       const features = [
-        { icon: icons.aperture, title: "Full Cyclorama", desc: "Seamless white sweep ideal for any style of shoot." },
-        { icon: icons.zap, title: "Pro Lighting", desc: "Profoto and Godox strobes, continuous lights, full modifier kit." },
-        { icon: icons.sparkles, title: "Makeup & Hair Station", desc: "Hollywood mirror, storage, and a dedicated prep area." },
-        { icon: icons.layers, title: "Coloured Backdrops", desc: "A range of colours and textures ready to roll down." },
-        { icon: icons.sun, title: "Natural Warehouse Light", desc: "North-facing roller door floods the studio with beautiful light." },
-        { icon: icons.users, title: "Workshops & Events", desc: "Host creative workshops, product launches, and brand events." },
+        { icon: icons.sparkles, title: "Hair & Make up station", desc: "Dedicated Hollywood mirror station for talent prep and touch-ups." },
+        { icon: icons.wifi, title: "Lounge Area, WI-FI & Tethering", desc: "Comfortable production space with high-speed fiber internet." },
+        { icon: icons.hanger, title: "Clothing Rack, Steamer & Change Area", desc: "Professional garment care and private changing facilities." },
+        { icon: icons.mic, title: "Podcasts & Lighting Equipment", desc: "Full audio setup and pro lighting kits for any production." },
+        { icon: icons.car, title: "2 Parking Spaces", desc: "Convenient on-site parking for easy crew and gear access." },
+        { icon: icons.package, title: "Gear Rentals", desc: "Specialized cameras, lenses, and production gear available." },
       ];
 
       return (
-        <section id="features" style={{ background: '#FFFFFF', padding: '120px 0' }}>
+        <section id="features" style={{ background: '#f3f1e8', padding: '120px 0' }}>
           <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
             {/* Header */}
             <div style={{ textAlign: 'center', marginBottom: 72 }}>
               <FadeUp>
                 <p style={{
-                  fontFamily: 'DM Mono, monospace',
+                  fontFamily: 'Poppins, sans-serif',
                   fontSize: 11,
                   letterSpacing: '0.15em',
-                  color: '#6B6B6B',
+                  color: '#5a6159',
                   textTransform: 'uppercase',
                   marginBottom: 14,
                 }}>WHAT'S INCLUDED</p>
               </FadeUp>
               <FadeUp delay={0.1}>
                 <h2 style={{
-                  fontFamily: `${tweaks.headlineFont}, serif`,
+                  fontFamily: `Poppins, sans-serif`,
                   fontStyle: 'italic',
                   fontWeight: 400,
                   fontSize: 48,
-                  color: '#1A1A1A',
-                }}>Everything in one space.</h2>
+                  color: '#0e1411',
+                }}>Amenities</h2>
               </FadeUp>
             </div>
 
@@ -731,42 +1200,126 @@
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 1fr)',
               gap: 1,
-              background: '#E8E4DC',
-              border: '1px solid #E8E4DC',
+              background: '#d6d3c4',
+              border: '1px solid #d6d3c4',
               borderRadius: 16,
               overflow: 'hidden',
             }} className="features-grid">
               {features.map((feature, i) => (
                 <motion.div
                   key={feature.title}
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  viewport={{ once: true, margin: "-40px" }}
-                  transition={{ duration: 0.5, delay: i * 0.08 }}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.7, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ y: -2 }}
                   style={{
-                    background: '#FFFFFF',
+                    background: '#f3f1e8',
                     padding: '40px 32px',
+                    cursor: 'default',
                   }}
                 >
-                  <Icon d={feature.icon} size={20} color={tweaks.accentColor} />
-                  <div style={{
-                    fontFamily: `${tweaks.bodyFont}, sans-serif`,
-                    fontWeight: 500,
-                    fontSize: 16,
-                    color: '#1A1A1A',
-                    marginTop: 16,
-                    marginBottom: 8,
-                  }}>{feature.title}</div>
-                  <div style={{
-                    fontFamily: `${tweaks.bodyFont}, sans-serif`,
-                    fontWeight: 300,
-                    fontSize: 14,
-                    color: '#6B6B6B',
-                    lineHeight: 1.7,
-                  }}>{feature.desc}</div>
+                  <motion.div
+                    initial={{ scale: 0, rotate: -45 }}
+                    whileInView={{ scale: 1, rotate: 0 }}
+                    viewport={{ once: true, margin: "-60px" }}
+                    transition={{ duration: 0.7, delay: i * 0.1 + 0.15, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ display: 'inline-block', transformOrigin: 'center' }}
+                  >
+                    <Icon d={feature.icon} size={20} color={tweaks.accentColor} />
+                  </motion.div>
+                  <motion.div
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: 1 }}
+                    viewport={{ once: true, margin: "-60px" }}
+                    transition={{ duration: 0.6, delay: i * 0.1 + 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    style={{
+                      width: 32, height: 1,
+                      background: tweaks.accentColor,
+                      opacity: 0.5,
+                      marginTop: 12,
+                      marginBottom: 4,
+                      transformOrigin: 'left',
+                    }}
+                  />
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-60px" }}
+                    transition={{ duration: 0.6, delay: i * 0.1 + 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    style={{
+                      fontFamily: `Poppins, sans-serif`,
+                      fontWeight: 500,
+                      fontSize: 16,
+                      color: '#0e1411',
+                      marginTop: 12,
+                      marginBottom: 8,
+                    }}
+                  >{feature.title}</motion.div>
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-60px" }}
+                    transition={{ duration: 0.6, delay: i * 0.1 + 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    style={{
+                      fontFamily: `Poppins, sans-serif`,
+                      fontWeight: 300,
+                      fontSize: 14,
+                      color: '#5a6159',
+                      lineHeight: 1.7,
+                    }}
+                  >{feature.desc}</motion.div>
                 </motion.div>
               ))}
             </div>
+
+            <FadeUp delay={0.4}>
+              <div style={{ display: 'flex', gap: 16, justifyContent: 'center', marginTop: 48, flexWrap: 'wrap' }}>
+                <motion.a
+                  href="#pricing"
+                  whileHover={{ scale: 1.02, filter: 'brightness(1.1)' }}
+                  whileTap={{ scale: 0.98 }}
+                  style={{
+                    fontFamily: `Poppins, sans-serif`,
+                    fontWeight: 500,
+                    fontSize: 15,
+                    color: '#f3f1e8',
+                    background: tweaks.accentColor,
+                    padding: '16px 36px',
+                    borderRadius: 100,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    cursor: 'pointer',
+                    textDecoration: 'none'
+                  }}
+                >
+                  See Pricing
+                </motion.a>
+                <motion.a
+                  href="#community"
+                  whileHover={{ scale: 1.02, borderColor: tweaks.accentColor }}
+                  whileTap={{ scale: 0.98 }}
+                  style={{
+                    fontFamily: `Poppins, sans-serif`,
+                    fontWeight: 400,
+                    fontSize: 15,
+                    color: '#0e1411',
+                    background: 'transparent',
+                    border: '1px solid #d6d3c4',
+                    padding: '16px 36px',
+                    borderRadius: 100,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    cursor: 'pointer',
+                    textDecoration: 'none'
+                  }}
+                >
+                  Join the Creative Community
+                </motion.a>
+              </div>
+            </FadeUp>
           </div>
           <style>{`
             @media (max-width: 768px) { .features-grid { grid-template-columns: repeat(2, 1fr) !important; } }
@@ -779,14 +1332,13 @@
     // ─── HOW TO BOOK ─────────────────────────────────────────────────
     const HowToBook = ({ tweaks }) => {
       const steps = [
-        { n: "01", title: "Choose your studio", body: "Pick from Cyclorama, Chroma, or Ecommerce." },
-        { n: "02", title: "Select your hours", body: "Half day, full day, or hourly options." },
-        { n: "03", title: "Arrive and create", body: "Space is set up and ready for you." },
-        { n: "04", title: "Share your work", body: "Tag us and join the community." },
+        { n: "01", title: "Choose your space", body: "Select the studio that best fits your creative vision." },
+        { n: "02", title: "Select your hours", body: "Full day, Half day or a Couple of hours options available." },
+        { n: "03", title: "Share your experience", body: "Tag us in your creations and join our creative community." },
       ];
 
       return (
-        <section id="book" style={{ background: '#FAFAF8', padding: '120px 0' }}>
+        <section id="book" style={{ background: '#e9e7de', padding: '120px 0' }}>
           <div style={{
             maxWidth: 1280, margin: '0 auto', padding: '0 32px',
             display: 'grid',
@@ -798,23 +1350,23 @@
             <div>
               <FadeUp>
                 <p style={{
-                  fontFamily: 'DM Mono, monospace',
+                  fontFamily: 'Poppins, sans-serif',
                   fontSize: 11,
                   letterSpacing: '0.15em',
-                  color: '#6B6B6B',
+                  color: '#5a6159',
                   textTransform: 'uppercase',
                   marginBottom: 14,
                 }}>SIMPLE PROCESS</p>
               </FadeUp>
               <FadeUp delay={0.1}>
                 <h2 style={{
-                  fontFamily: `${tweaks.headlineFont}, serif`,
+                  fontFamily: `Poppins, sans-serif`,
                   fontStyle: 'italic',
                   fontWeight: 400,
                   fontSize: 48,
-                  color: '#1A1A1A',
+                  color: '#0e1411',
                   marginBottom: 48,
-                }}>Ready in minutes.</h2>
+                }}>Ready to book?</h2>
               </FadeUp>
 
               {/* Steps */}
@@ -841,7 +1393,7 @@
                         top: 36,
                         bottom: 0,
                         width: 1,
-                        borderLeft: '1px dashed #E8E4DC',
+                        borderLeft: '1px dashed #d6d3c4',
                       }} />
                     )}
 
@@ -849,15 +1401,15 @@
                     <div style={{
                       width: 32, height: 32,
                       borderRadius: 100,
-                      border: '1px solid #E8E4DC',
+                      border: '1px solid #d6d3c4',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       flexShrink: 0,
-                      background: '#FFFFFF',
-                      fontFamily: 'DM Mono, monospace',
+                      background: '#f3f1e8',
+                      fontFamily: 'Poppins, sans-serif',
                       fontSize: 11,
-                      color: '#6B6B6B',
+                      color: '#5a6159',
                       position: 'relative',
                       zIndex: 1,
                     }}>{step.n}</div>
@@ -865,17 +1417,17 @@
                     {/* Content */}
                     <div style={{ paddingTop: 4 }}>
                       <div style={{
-                        fontFamily: `${tweaks.bodyFont}, sans-serif`,
+                        fontFamily: `Poppins, sans-serif`,
                         fontWeight: 500,
                         fontSize: 16,
-                        color: '#1A1A1A',
+                        color: '#0e1411',
                         marginBottom: 4,
                       }}>{step.title}</div>
                       <div style={{
-                        fontFamily: `${tweaks.bodyFont}, sans-serif`,
+                        fontFamily: `Poppins, sans-serif`,
                         fontWeight: 300,
                         fontSize: 14,
-                        color: '#6B6B6B',
+                        color: '#5a6159',
                         lineHeight: 1.6,
                       }}>{step.body}</div>
                     </div>
@@ -885,23 +1437,39 @@
 
               {/* CTA */}
               <FadeUp delay={0.5}>
-                <motion.a
-                  href="#"
-                  whileHover={{ scale: 1.02, backgroundColor: tweaks.accentColor }}
-                  whileTap={{ scale: 0.98 }}
-                  style={{
-                    display: 'inline-block',
-                    marginTop: 40,
-                    fontFamily: `${tweaks.bodyFont}, sans-serif`,
-                    fontWeight: 500,
-                    fontSize: 15,
-                    color: '#FFFFFF',
-                    background: '#1A1A1A',
-                    padding: '16px 32px',
-                    borderRadius: 100,
-                    transition: 'background 0.3s',
-                  }}
-                >Check Availability →</motion.a>
+                <div style={{ marginTop: 40 }}>
+                  <motion.a
+                    href="#contact"
+                    whileHover={{ scale: 1.02, filter: 'brightness(1.1)' }}
+                    whileTap={{ scale: 0.98 }}
+                    style={{
+                      fontFamily: `Poppins, sans-serif`,
+                      fontWeight: 500,
+                      fontSize: 15,
+                      color: '#f3f1e8',
+                      background: '#0e1411',
+                      padding: '16px 36px',
+                      borderRadius: 100,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      marginBottom: 20,
+                      textDecoration: 'none'
+                    }}
+                  >
+                    Check our availability <Icon d={icons.arrowRight} size={16} />
+                  </motion.a>
+                  <p style={{
+                    fontFamily: `Poppins, sans-serif`,
+                    fontWeight: 300,
+                    fontSize: 13,
+                    color: '#5a6159',
+                    maxWidth: 380,
+                    lineHeight: 1.6,
+                  }}>
+                    To check our availability and make an enquiry please fill out the form and someone will get back to you as soon as possible.
+                  </p>
+                </div>
               </FadeUp>
             </div>
 
@@ -910,7 +1478,7 @@
               <div style={{
                 borderRadius: 16,
                 overflow: 'hidden',
-                border: '1px solid #E8E4DC',
+                border: '1px solid #d6d3c4',
                 height: 580,
               }}>
                 <img
@@ -934,13 +1502,14 @@
     // ─── LOCATION ────────────────────────────────────────────────────
     const Location = ({ tweaks }) => {
       const details = [
-        { icon: icons.mapPin, text: "Epping, VIC 3076" },
-        { icon: icons.clock, text: "Open 7 days" },
-        { icon: icons.car, text: "Free street parking" },
+        { icon: icons.mapPin, text: "Unit 12/ 30 Willandra Dr Epping VIC 3076" },
+        { icon: icons.car, text: "25 min from CBD, 10 min from Station & 2 Free Car Spaces" },
+        { icon: icons.mail, text: "9livesstudioau@gmail.com", link: "mailto:9livesstudioau@gmail.com" },
+        { icon: icons.messageCircle, text: "Chat on WhatsApp", link: "https://wa.me/61468704268" },
       ];
 
       return (
-        <section id="location" style={{ background: '#FFFFFF', padding: '120px 0' }}>
+        <section id="location" style={{ background: '#f3f1e8', padding: '120px 0' }}>
           <div style={{
             maxWidth: 1280, margin: '0 auto', padding: '0 32px',
             display: 'grid',
@@ -952,30 +1521,30 @@
             <div>
               <FadeUp>
                 <p style={{
-                  fontFamily: 'DM Mono, monospace',
+                  fontFamily: 'Poppins, sans-serif',
                   fontSize: 11,
                   letterSpacing: '0.15em',
-                  color: '#6B6B6B',
+                  color: '#5a6159',
                   textTransform: 'uppercase',
                   marginBottom: 14,
                 }}>FIND US</p>
               </FadeUp>
               <FadeUp delay={0.1}>
                 <h2 style={{
-                  fontFamily: `${tweaks.headlineFont}, serif`,
+                  fontFamily: `Poppins, sans-serif`,
                   fontWeight: 700,
                   fontSize: 48,
-                  color: '#1A1A1A',
+                  color: '#0e1411',
                   lineHeight: 1.1,
                   marginBottom: 20,
-                }}>Epping, Melbourne's North.</h2>
+                }}>Find us here</h2>
               </FadeUp>
               <FadeUp delay={0.18}>
                 <p style={{
-                  fontFamily: `${tweaks.bodyFont}, sans-serif`,
+                  fontFamily: `Poppins, sans-serif`,
                   fontWeight: 300,
                   fontSize: 16,
-                  color: '#6B6B6B',
+                  color: '#5a6159',
                   lineHeight: 1.7,
                   marginBottom: 36,
                   maxWidth: 440,
@@ -989,8 +1558,8 @@
                       <div style={{
                         width: 36, height: 36,
                         borderRadius: 8,
-                        background: '#FAFAF8',
-                        border: '1px solid #E8E4DC',
+                        background: '#e9e7de',
+                        border: '1px solid #d6d3c4',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -999,11 +1568,11 @@
                         <Icon d={icon} size={16} color={tweaks.accentColor} />
                       </div>
                       <span style={{
-                        fontFamily: `${tweaks.bodyFont}, sans-serif`,
+                        fontFamily: `Poppins, sans-serif`,
                         fontWeight: 400,
                         fontSize: 15,
-                        color: '#1A1A1A',
-                      }}>{text}</span>
+                        color: '#0e1411',
+                      }}>{link ? <a href={link} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>{text}</a> : text}</span>
                     </div>
                   </FadeUp>
                 ))}
@@ -1015,7 +1584,7 @@
               <div style={{
                 borderRadius: 16,
                 overflow: 'hidden',
-                border: '1px solid #E8E4DC',
+                border: '1px solid #d6d3c4',
                 height: 400,
               }}>
                 <iframe
@@ -1043,36 +1612,36 @@
     // ─── CTA BANNER ──────────────────────────────────────────────────
     const CTABanner = ({ tweaks }) => (
       <section style={{
-        background: '#1A1A1A',
+        background: '#0e1411',
         padding: '120px 32px',
         textAlign: 'center',
       }}>
         <FadeUp>
           <p style={{
-            fontFamily: 'DM Mono, monospace',
+            fontFamily: 'Poppins, sans-serif',
             fontSize: 11,
             letterSpacing: '0.2em',
-            color: 'rgba(255,255,255,0.4)',
+            color: 'rgba(243,241,232,0.5)',
             marginBottom: 20,
           }}>NINE LIVES STUDIO</p>
         </FadeUp>
         <FadeUp delay={0.1}>
           <h2 style={{
-            fontFamily: `${tweaks.headlineFont}, serif`,
+            fontFamily: `Poppins, sans-serif`,
             fontStyle: 'italic',
             fontWeight: 700,
             fontSize: 'clamp(40px, 6vw, 80px)',
-            color: '#FFFFFF',
+            color: '#f3f1e8',
             lineHeight: 1.08,
             marginBottom: 20,
           }}>Your creative space awaits.</h2>
         </FadeUp>
         <FadeUp delay={0.18}>
           <p style={{
-            fontFamily: `${tweaks.bodyFont}, sans-serif`,
+            fontFamily: `Poppins, sans-serif`,
             fontWeight: 300,
             fontSize: 17,
-            color: 'rgba(255,255,255,0.6)',
+            color: 'rgba(243,241,232,0.65)',
             marginBottom: 48,
           }}>Epping, Melbourne — book by the hour or the day.</p>
         </FadeUp>
@@ -1083,10 +1652,10 @@
               whileHover={{ scale: 1.02, filter: 'brightness(1.1)' }}
               whileTap={{ scale: 0.98 }}
               style={{
-                fontFamily: `${tweaks.bodyFont}, sans-serif`,
+                fontFamily: `Poppins, sans-serif`,
                 fontWeight: 500,
                 fontSize: 15,
-                color: '#FFFFFF',
+                color: '#f3f1e8',
                 background: tweaks.accentColor,
                 padding: '16px 36px',
                 borderRadius: 100,
@@ -1095,15 +1664,15 @@
             >Book a Session</motion.a>
             <motion.a
               href="#"
-              whileHover={{ scale: 1.02, borderColor: 'white' }}
+              whileHover={{ scale: 1.02, borderColor: '#f3f1e8' }}
               whileTap={{ scale: 0.98 }}
               style={{
-                fontFamily: `${tweaks.bodyFont}, sans-serif`,
+                fontFamily: `Poppins, sans-serif`,
                 fontWeight: 400,
                 fontSize: 15,
-                color: '#FFFFFF',
+                color: '#f3f1e8',
                 background: 'transparent',
-                border: '1px solid rgba(255,255,255,0.3)',
+                border: '1px solid rgba(243,241,232,0.4)',
                 padding: '16px 36px',
                 borderRadius: 100,
                 display: 'inline-block',
@@ -1117,14 +1686,30 @@
 
     // ─── FOOTER ──────────────────────────────────────────────────────
     const Footer = ({ tweaks }) => {
-      const navLinks = ["Studios", "Features", "Location", "Book"];
+      const navLinks = [
+        { label: "Our spaces", href: "#studios" },
+        { label: "Amenities", href: "#amenities" },
+        { label: "Gallery", href: "#gallery" },
+        { label: "Get in Touch", href: "#contact" },
+      ];
+      const legalLinks = [
+        { label: "Equipment", view: "equipment" },
+        { label: "FAQ", view: "faq" },
+        { label: "Studio Rules", view: "rules" },
+        { label: "Terms & Conditions", view: "terms" },
+        { label: "Privacy Policy", view: "privacy" },
+      ];
       const socialLinks = [
-        { label: "Instagram", href: "#" },
+        { label: "Instagram", href: "https://www.instagram.com/ninelivesstudioau/" },
+        { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61589127185807" },
+        { label: "Threads", href: "#" },
+        { label: "LinkedIN", href: "#" },
         { label: "TikTok", href: "#" },
+        { label: "WhatsApp", href: "https://wa.me/61468704268" },
       ];
 
       return (
-        <footer style={{ background: '#1A1A1A', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+        <footer style={{ background: '#0e1411', borderTop: '1px solid rgba(243,241,232,0.12)' }}>
           <div style={{
             maxWidth: 1280, margin: '0 auto',
             padding: '60px 32px 0',
@@ -1135,48 +1720,78 @@
             {/* Left */}
             <div>
               <div style={{
-                fontFamily: 'DM Mono, monospace',
+                fontFamily: 'Poppins, sans-serif',
                 fontSize: 11,
                 letterSpacing: '0.15em',
-                color: '#FFFFFF',
+                color: '#f3f1e8',
                 marginBottom: 8,
               }}>NINE LIVES STUDIO</div>
               <div style={{
-                fontFamily: 'DM Mono, monospace',
+                fontFamily: 'Poppins, sans-serif',
                 fontSize: 11,
                 letterSpacing: '0.08em',
-                color: 'rgba(255,255,255,0.4)',
+                color: 'rgba(243,241,232,0.5)',
               }}>Epping, Melbourne</div>
             </div>
 
             {/* Center */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
+              <p style={{ color: '#f3f1e8', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>Explore</p>
               {navLinks.map(link => (
-                <a key={link} href={`#${link.toLowerCase()}`} style={{
-                  fontFamily: `${tweaks.bodyFont}, sans-serif`,
+                <a key={link.label} href={link.href} onClick={(e) => {
+                  if (window.setView) {
+                    e.preventDefault();
+                    window.setView('home');
+                    setTimeout(() => {
+                      const el = document.querySelector(link.href);
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }, 100);
+                  }
+                }} style={{
+                  fontFamily: `Poppins, sans-serif`,
                   fontWeight: 400,
                   fontSize: 13,
-                  color: 'rgba(255,255,255,0.5)',
+                  color: 'rgba(243,241,232,0.65)',
                   transition: 'color 0.2s',
                 }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.5)'}
-                >{link}</a>
+                  onMouseEnter={e => e.currentTarget.style.color = '#f3f1e8'}
+                  onMouseLeave={e => e.currentTarget.style.color = 'rgba(243,241,232,0.65)'}
+                >{link.label}</a>
+              ))}
+            </div>
+
+            {/* Right-Center: New Legal Column */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
+              <p style={{ color: '#f3f1e8', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>Support</p>
+              {legalLinks.map(({ label, view }) => (
+                <button key={label} onClick={() => window.setView(view)} style={{
+                  background: 'none', border: 'none', padding: 0,
+                  fontFamily: `Poppins, sans-serif`,
+                  fontWeight: 400,
+                  fontSize: 13,
+                  color: 'rgba(243,241,232,0.65)',
+                  transition: 'color 0.2s',
+                  cursor: 'pointer'
+                }}
+                  onMouseEnter={e => e.currentTarget.style.color = '#f3f1e8'}
+                  onMouseLeave={e => e.currentTarget.style.color = 'rgba(243,241,232,0.65)'}
+                >{label}</button>
               ))}
             </div>
 
             {/* Right */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-end' }}>
+              <p style={{ color: '#f3f1e8', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>Connect</p>
               {socialLinks.map(({ label, href }) => (
-                <a key={label} href={href} style={{
-                  fontFamily: `${tweaks.bodyFont}, sans-serif`,
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" style={{
+                  fontFamily: `Poppins, sans-serif`,
                   fontWeight: 400,
                   fontSize: 13,
-                  color: 'rgba(255,255,255,0.5)',
+                  color: 'rgba(243,241,232,0.65)',
                   transition: 'color 0.2s',
                 }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.5)'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#f3f1e8'}
+                  onMouseLeave={e => e.currentTarget.style.color = 'rgba(243,241,232,0.65)'}
                 >{label}</a>
               ))}
             </div>
@@ -1187,13 +1802,13 @@
             maxWidth: 1280, margin: '0 auto',
             padding: '24px 32px',
             marginTop: 48,
-            borderTop: '1px solid rgba(255,255,255,0.08)',
+            borderTop: '1px solid rgba(243,241,232,0.1)',
             textAlign: 'center',
           }}>
             <span style={{
-              fontFamily: 'DM Mono, monospace',
+              fontFamily: 'Poppins, sans-serif',
               fontSize: 11,
-              color: 'rgba(255,255,255,0.3)',
+              color: 'rgba(243,241,232,0.4)',
             }}>© 2025 Nine Lives Studio</span>
           </div>
           <style>{`
@@ -1206,20 +1821,204 @@
       );
     };
 
+    // ─── FAQ PAGE ────────────────────────────────────────────────────
+    const FAQPage = ({ tweaks, setView }) => {
+      const [openIndex, setOpenIndex] = React.useState(null);
+      const categories = [
+        {
+          title: "BOOKINGS",
+          questions: [
+            { q: "How do I make a booking?", a: "You can book directly through our website by clicking any 'Book Us' button, which will take you to our enquiry form. Alternatively, you can message us on WhatsApp for faster availability checks." },
+            { q: "Can I reschedule or cancel my booking?", a: "Yes, bookings can be rescheduled up to 48 hours in advance. Cancellations made within 48 hours of the booking may incur a fee. Please refer to our Terms & Conditions for full details." },
+            { q: "How far in advance should I book?", a: "We recommend booking at least 1-2 weeks in advance to secure your preferred date, especially for weekends. However, we do accept last-minute bookings if space is available." },
+            { q: "Do you offer hourly, half day and full day rates?", a: "Yes, we offer flexible booking options: 2-hour minimum, Half Day (4 hours), and Full Day (8 hours) rates to suit your project needs." }
+          ]
+        },
+        {
+          title: "THE STUDIO",
+          questions: [
+            { q: "What studios are available?", a: "We have four versatile spaces: Cyclorama Wall (4x4m), Chroma Room (5x5m), Backdrop Zone, and our featured Concrete Wall." },
+            { q: "What amenities are included?", a: "Your booking includes access to our Hair & Makeup station, high-speed Wi-Fi, clothing racks, steamer, lounge area, and 2 dedicated parking spaces." },
+            { q: "Is parking available?", a: "Yes, we provide 2 dedicated free parking spaces right in front of the studio for your convenience." },
+            { q: "Where are you located?", a: "We are located at Unit 12/30 Willandra Dr, Epping VIC 3076. Approximately 25 minutes from Melbourne CBD." }
+          ]
+        },
+        {
+          title: "SERVICES",
+          questions: [
+            { q: "Do you offer photography or videography services?", a: "Nine Lives Studio is primarily a space rental facility. However, we work closely with a network of professional creators and can provide recommendations if you need a photographer or videographer for your shoot." },
+            { q: "Can I bring my own photographer?", a: "Absolutely! Our studio is designed for independent photographers, content creators, and agencies to bring their own teams." },
+            { q: "Do you offer equipment rental?", a: "Yes, we have a selection of lighting and grip equipment available for rent. Basic podcasting and lighting gear is included in some booking packages." }
+          ]
+        },
+        {
+          title: "POLICIES",
+          questions: [
+            { q: "What is your cancellation policy?", a: "Full refunds are available for cancellations made more than 7 days in advance. Within 7 days, a 50% booking fee applies. Cancellations within 48 hours are non-refundable but may be eligible for rescheduling." },
+            { q: "Is there a minimum booking time?", a: "Yes, we have a minimum booking requirement of 2 hours for all our studio spaces." },
+            { q: "Can I bring a team or clients?", a: "Yes, you are welcome to bring your team and clients. We just ask that you keep the group size within reasonable limits for the space booked." }
+          ]
+        }
+      ];
+
+      return (
+        <div style={{ background: '#e9e7de', minHeight: '100vh', color: '#0e1411', padding: '160px 0 120px' }}>
+          <div style={{ maxWidth: 800, margin: '0 auto', padding: '0 32px' }}>
+            <button onClick={() => setView('home')} style={{ 
+              background: 'none', border: 'none', color: '#6e7b4d', 
+              fontFamily: 'Poppins', fontSize: 14, cursor: 'pointer', marginBottom: 40,
+              display: 'flex', alignItems: 'center', gap: 8
+            }}>
+              ← Back to Home
+            </button>
+            <h1 style={{ fontFamily: 'Poppins', fontSize: 48, fontWeight: 700, color: '#d27055', marginBottom: 60 }}>FAQ</h1>
+            
+            {categories.map((cat, catIdx) => (
+              <div key={cat.title} style={{ marginBottom: 48 }}>
+                <h2 style={{ fontFamily: 'Poppins', fontSize: 13, letterSpacing: '0.2em', color: '#5a6159', marginBottom: 24 }}>{cat.title}</h2>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  {cat.questions.map((q, qIdx) => {
+                    const isOpen = openIndex === `${catIdx}-${qIdx}`;
+                    return (
+                      <div key={q.q} style={{ borderBottom: '1px solid rgba(14,20,17,0.1)', paddingBottom: 12 }}>
+                        <button 
+                          onClick={() => setOpenIndex(isOpen ? null : `${catIdx}-${qIdx}`)}
+                          style={{
+                            width: '100%', textAlign: 'left', background: 'none', border: 'none',
+                            padding: '16px 0', cursor: 'pointer', display: 'flex', justifyContent: 'space-between',
+                            alignItems: 'center', fontFamily: 'Poppins', fontWeight: 600, fontSize: 18,
+                            color: isOpen ? '#6e7b4d' : '#0e1411', transition: 'color 0.3s'
+                          }}
+                        >
+                          {q.q}
+                          <span style={{ fontSize: 24, fontWeight: 300 }}>{isOpen ? '−' : '+'}</span>
+                        </button>
+                        <motion.div
+                          initial={false}
+                          animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }}
+                          style={{ overflow: 'hidden', fontFamily: 'Poppins', fontWeight: 300, lineHeight: 1.6, color: '#5a6159' }}
+                        >
+                          <div style={{ paddingBottom: 24 }}>{q.a}</div>
+                        </motion.div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    // ─── LEGAL PAGES (TERMS & PRIVACY) ───────────────────────────────
+    const LegalPage = ({ type, setView }) => {
+      const isTerms = type === 'terms';
+      const title = isTerms ? "Terms & Conditions" : "Privacy Policy";
+      
+      const Content = () => {
+        if (isTerms) return (
+          <>
+            <section style={{ marginBottom: 40 }}>
+              <h2 style={{ color: '#d27055', fontSize: 24, marginBottom: 16 }}>1. Booking & Cancellation Policy</h2>
+              <p>All bookings require a 50% deposit to secure the date. Full payment is due 24 hours before the shoot. Rescheduling is permitted once at no extra cost if requested 48 hours before the booking. Cancellations within 48 hours are non-refundable.</p>
+            </section>
+            <section style={{ marginBottom: 40 }}>
+              <h2 style={{ color: '#d27055', fontSize: 24, marginBottom: 16 }}>2. Studio Rules & Usage</h2>
+              <p>No smoking or illegal substances are allowed on the premises. Use of glitter, smoke machines, or open flames must be approved in writing prior to the booking. The studio must be left in the same condition as it was found.</p>
+            </section>
+            <section style={{ marginBottom: 40 }}>
+              <h2 style={{ color: '#d27055', fontSize: 24, marginBottom: 16 }}>3. Liability</h2>
+              <p>Nine Lives Studio is not liable for any personal injury or damage to personal equipment brought into the studio. Clients are responsible for any damage caused to studio property or rented equipment during their booking.</p>
+            </section>
+            <section style={{ marginBottom: 40 }}>
+              <h2 style={{ color: '#d27055', fontSize: 24, marginBottom: 16 }}>4. Intellectual Property</h2>
+              <p>The client retains all intellectual property rights to the content created during their booking. Nine Lives Studio does not claim ownership of any media produced on the premises.</p>
+            </section>
+            <div style={{ marginTop: 60, fontSize: 13, color: '#5a6159' }}>
+              <p>Business Name: Nine Lives Studio</p>
+              <p>Location: Unit 12/30 Willandra Dr, Epping VIC 3076</p>
+              <p>Email: 9livesstudioau@gmail.com</p>
+            </div>
+          </>
+        );
+
+        return (
+          <>
+            <section style={{ marginBottom: 40 }}>
+              <h2 style={{ color: '#d27055', fontSize: 24, marginBottom: 16 }}>What personal information we collect</h2>
+              <p>We collect your name, email address, phone number, and company details when you make a booking or enquiry through our forms.</p>
+            </section>
+            <section style={{ marginBottom: 40 }}>
+              <h2 style={{ color: '#d27055', fontSize: 24, marginBottom: 16 }}>How we use your information</h2>
+              <p>Your data is used solely to process your studio bookings, send project updates, and occasionally share important studio announcements. We do not sell your data to third parties.</p>
+            </section>
+            <section style={{ marginBottom: 40 }}>
+              <h2 style={{ color: '#d27055', fontSize: 24, marginBottom: 16 }}>Australian Privacy Act Compliance</h2>
+              <p>This policy complies with the Australian Privacy Act 1988 and the 13 Australian Privacy Principles (APPs). You have the right to access, update, or request the deletion of your personal information at any time.</p>
+            </section>
+            <div style={{ marginTop: 60, fontSize: 13, color: '#5a6159' }}>
+              <p>For any privacy complaints, please contact us first at 9livesstudioau@gmail.com. If not resolved, you may contact the OAIC.</p>
+            </div>
+          </>
+        );
+      };
+
+      return (
+        <div style={{ background: '#e9e7de', minHeight: '100vh', color: '#0e1411', padding: '160px 0 120px' }}>
+          <div style={{ maxWidth: 800, margin: '0 auto', padding: '0 32px' }}>
+            <button onClick={() => setView('home')} style={{ 
+              background: 'none', border: 'none', color: '#6e7b4d', 
+              fontFamily: 'Poppins', fontSize: 14, cursor: 'pointer', marginBottom: 40,
+              display: 'flex', alignItems: 'center', gap: 8
+            }}>
+              ← Back to Home
+            </button>
+            <h1 style={{ fontFamily: 'Poppins', fontSize: 48, fontWeight: 700, color: '#d27055', marginBottom: 60 }}>{title}</h1>
+            <div style={{ fontFamily: 'Poppins', fontWeight: 300, lineHeight: 1.8, color: '#333' }}>
+              <Content />
+            </div>
+          </div>
+        </div>
+      );
+    };
+
     // ─── APP ─────────────────────────────────────────────────────────
     const App = () => {
       const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+      const [view, setView] = React.useState('home');
+
+      // Expose setView to global for footer/navbar access in this simple structure
+      React.useEffect(() => {
+        window.setView = setView;
+        window.scrollTo(0, 0);
+      }, [view]);
+
+      const renderView = () => {
+        switch(view) {
+          case 'faq': return <FAQPage tweaks={tweaks} setView={setView} />;
+          case 'terms': return <LegalPage type="terms" setView={setView} />;
+          case 'privacy': return <LegalPage type="privacy" setView={setView} />;
+          case 'equipment': return <LegalPage type="terms" setView={setView} />; // Reusing layout for now
+          case 'rules': return <LegalPage type="terms" setView={setView} />; // Reusing layout for now
+          default: return (
+            <>
+              <Hero tweaks={tweaks} />
+              <TrustBar tweaks={tweaks} />
+              <StudiosGrid tweaks={tweaks} />
+              <Features tweaks={tweaks} />
+              <HowToBook tweaks={tweaks} />
+              <Location tweaks={tweaks} />
+              <CTABanner tweaks={tweaks} />
+            </>
+          );
+        }
+      };
 
       return (
         <>
-          <Navbar tweaks={tweaks} />
-          <Hero tweaks={tweaks} />
-          <TrustBar />
-          <StudiosGrid tweaks={tweaks} />
-          <Features tweaks={tweaks} />
-          <HowToBook tweaks={tweaks} />
-          <Location tweaks={tweaks} />
-          <CTABanner tweaks={tweaks} />
+          <Navbar tweaks={tweaks} setView={setView} />
+          {renderView()}
           <Footer tweaks={tweaks} />
 
           <TweaksPanel>
@@ -1233,14 +2032,8 @@
             <TweakRadio
               label="Display Font"
               value={tweaks.headlineFont}
-              options={["Playfair Display", "Georgia", "Cormorant Garamond"]}
+              options={["Poppins", "Georgia", "Cormorant Garamond"]}
               onChange={(v) => setTweak('headlineFont', v)}
-            />
-            <TweakSection label="Hero" />
-            <TweakToggle
-              label="Show Video Pill"
-              value={tweaks.showVideoPill}
-              onChange={(v) => setTweak('showVideoPill', v)}
             />
           </TweaksPanel>
         </>
