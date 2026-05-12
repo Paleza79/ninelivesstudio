@@ -505,9 +505,25 @@ const HowToBook = ({ tweaks }) => {
   const [formData, setFormData] = useState({ fullName: '', contactNumber: '', email: '', project: '', services: '', brief: '' });
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    
+    try {
+      const response = await fetch("https://formspree.io/f/mkoyyodl", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        setSubmitted(true);
+        setFormData({ fullName: '', contactNumber: '', email: '', project: '', services: '', brief: '' });
+      } else {
+        alert("Oops! There was a problem submitting your form. Please try again.");
+      }
+    } catch (error) {
+      alert("Oops! There was a problem submitting your form. Please try again.");
+    }
   };
 
   const inputStyle = {
