@@ -617,13 +617,13 @@ const HowToBook = ({ tweaks }) => {
                 <div>
                   <select required style={{ ...inputStyle, cursor: 'pointer', appearance: 'none', borderRadius: 0 }} value={formData.services} onChange={e => setFormData({...formData, services: e.target.value})}>
                     <option value="" disabled>Services Required</option>
-                    <option value="Studio 1">Studio 1</option>
-                    <option value="Studio 2">Studio 2</option>
-                    <option value="Studio 3">Studio 3</option>
-                    <option value="Full Studio">Full Studio</option>
-                    <option value="Upstairs Room">Upstairs Room</option>
-                    <option value="Workshops and Events">Workshops and Events</option>
-                    <option value="Creative Community">Creative Community</option>
+                    <option value="Studio Hire">Studio Hire — Lifestyle area with natural light &amp; props</option>
+                    <option value="Cyclorama Only">Cyclorama Only — Seamless white wall</option>
+                    <option value="Full Studio">Full Studio — Exclusive access (Cyclorama + Lifestyle)</option>
+                    <option value="Green Chroma Room">Green Chroma Room — Green screen for video &amp; streaming</option>
+                    <option value="Upstairs Room">Upstairs Room — Private room for podcasts &amp; workshops</option>
+                    <option value="Coloured Backdrops">Coloured Backdrops Add-on</option>
+                    <option value="Other">Other / Not sure yet</option>
                   </select>
                 </div>
 
