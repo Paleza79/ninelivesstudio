@@ -99,7 +99,7 @@ function DetailPanel({ booking, spaces, onClose, onUpdate }) {
     setDeleting(false);
   };
 
-  const rows = [
+  const infoRows = [
     ['Reference', booking.reference_code],
     ['Space', space?.name],
     ['Date', booking.booking_date],
@@ -112,20 +112,66 @@ function DetailPanel({ booking, spaces, onClose, onUpdate }) {
     ['Shoot Type', booking.shoot_type],
     ['Type', booking.is_admin_block ? 'Admin Block' : booking.booking_type],
     ['Status', booking.status],
-    ['Total', booking.total_price ? `${formatCurrency(booking.total_price)} (excl. GST)` : booking.is_admin_block ? 'N/A' : 'Walk-in'],
   ].filter(([,v]) => v);
+
+  const pricingRows = [
+    ['Base Price', booking.base_price ? formatCurrency(booking.base_price) : null],
+    ['Weekend Surcharge', booking.surcharge_weekend > 0 ? formatCurrency(booking.surcharge_weekend) : null],
+    ['After-hours Surcharge', booking.surcharge_afterhours > 0 ? formatCurrency(booking.surcharge_afterhours) : null],
+    ['Public Holiday', booking.surcharge_holiday > 0 ? formatCurrency(booking.surcharge_holiday) : null],
+    ['Backdrop Add-on', booking.addon_backdrop ? formatCurrency(booking.addon_backdrop_price || 0) + (booking.addon_backdrop_color ? ` (${booking.addon_backdrop_color})` : '') : null],
+  ].filter(([,v]) => v);
+
+  const addonRows = [
+    booking.addon_gear_requested ? ['🎛 Gear Rentals', booking.addon_gear_notes || 'Requested — no notes'] : null,
+    booking.addon_styling_requested ? ['💄 Styling / Catering', booking.addon_styling_notes || 'Requested — no notes'] : null,
+  ].filter(Boolean);
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <div style={{ background: '#fff', borderRadius: 20, padding: 36, width: '100%', maxWidth: 540, maxHeight: '90vh', overflowY: 'auto', position: 'relative' }}>
         <button onClick={onClose} style={{ position: 'absolute', top: 20, right: 20, background: 'none', border: 'none', fontSize: 24, cursor: 'pointer' }}>✕</button>
         <h3 style={{ fontFamily: 'Poppins', fontSize: 20, fontWeight: 500, marginBottom: 24 }}>Booking Detail</h3>
-        {rows.map(([k, v]) => (
+
+        {/* Info rows */}
+        {infoRows.map(([k, v]) => (
           <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: '1px solid var(--rule)', fontSize: 14 }}>
             <span style={{ color: 'var(--ink-muted)' }}>{k}</span>
             <span style={{ fontWeight: 500, textAlign: 'right', maxWidth: '60%' }}>{v}</span>
           </div>
         ))}
+
+        {/* Pricing section */}
+        {pricingRows.length > 0 && (
+          <div style={{ marginTop: 20 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-muted)', marginBottom: 8 }}>Pricing</div>
+            {pricingRows.map(([k, v]) => (
+              <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--rule)', fontSize: 14 }}>
+                <span style={{ color: 'var(--ink-muted)' }}>{k}</span>
+                <span style={{ fontWeight: 500 }}>{v}</span>
+              </div>
+            ))}
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0 0', marginTop: 4, borderTop: '2px solid var(--ink)', fontSize: 15, fontWeight: 600 }}>
+              <span>Total</span>
+              <span style={{ color: 'var(--terracotta)' }}>
+                {booking.total_price ? `${formatCurrency(booking.total_price)} excl. GST` : booking.is_admin_block ? 'N/A' : 'Walk-in'}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Add-ons section */}
+        {addonRows.length > 0 && (
+          <div style={{ marginTop: 20, padding: 16, background: '#FEF3C7', borderRadius: 12, border: '1px solid #fde68a' }}>
+            <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#92400E', marginBottom: 10 }}>⚡ Add-on Requests</div>
+            {addonRows.map(([k, v]) => (
+              <div key={k} style={{ marginBottom: 8 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#78350f' }}>{k}</div>
+                <div style={{ fontSize: 13, color: '#92400E', marginTop: 2 }}>{v}</div>
+              </div>
+            ))}
+          </div>
+        )}
         {booking.admin_block_reason && (
           <div style={{ marginTop: 12, padding: 12, background: 'var(--bg-alt)', borderRadius: 8, fontSize: 13 }}>
             <strong>Block reason:</strong> {booking.admin_block_reason}{booking.admin_block_note ? ` — ${booking.admin_block_note}` : ''}
