@@ -1,0 +1,456 @@
+import React, { useState, useEffect } from 'react';
+import { supabase } from '../lib/supabase';
+import { formatTime, formatDate, formatCurrency, generateReferenceCode, calculatePrice, calculateSurcharges, SHOOT_TYPES } from '../lib/booking';
+import { getSpaces } from '../lib/availability';
+import '../booking.css';
+
+const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'ninelives2026';
+
+// ── Auth Guard ───────────────────────────────────────────────────────────────
+function LoginScreen({ onLogin }) {
+  const [pw, setPw] = useState('');
+  const [err, setErr] = useState('');
+  const submit = e => {
+    e.preventDefault();
+    if (pw === ADMIN_PASSWORD) onLogin();
+    else setErr('Incorrect password.');
+  };
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ width: 360, padding: 40, background: '#fff', borderRadius: 20, border: '1px solid var(--rule)', boxShadow: 'var(--shadow-md)' }}>
+        <img src="/images/Logo_black.svg" alt="Nine Lives Studio" style={{ height: 28, marginBottom: 32 }} />
+        <h2 style={{ fontFamily: 'Poppins', fontSize: 22, fontWeight: 500, marginBottom: 24 }}>Admin Panel</h2>
+        <form onSubmit={submit}>
+          <div className="bs-field" style={{ marginBottom: 20 }}>
+            <label className="bs-label-field">Password</label>
+            <input type="password" className="bs-input" value={pw} onChange={e => setPw(e.target.value)} autoFocus />
+          </div>
+          {err && <p style={{ color: 'var(--red-full)', fontSize: 13, marginBottom: 12 }}>{err}</p>}
+          <button className="btn-primary full-width" type="submit">Sign In</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ── Booking Row ──────────────────────────────────────────────────────────────
+function BookingRow({ b, spaces, onSelect }) {
+  const space = spaces.find(s => s.id === b.space_id);
+  const typeCls = b.booking_type === 'online' ? 'badge-confirmed' : b.is_admin_block ? 'badge-block' : 'badge-walkin';
+  const typeLabel = b.is_admin_block ? 'Block' : b.booking_type === 'online' ? 'Online' : 'Walk-in';
+  return (
+    <tr onClick={() => onSelect(b)} style={{ cursor: 'pointer', borderBottom: '1px solid var(--rule)' }}
+      onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-alt)'}
+      onMouseLeave={e => e.currentTarget.style.background = ''}>
+      <td style={{ padding: '12px 16px', fontSize: 14 }}>{b.booking_date}</td>
+      <td style={{ padding: '12px 8px', fontSize: 13 }}>{b.start_time?.slice(0,5)}–{b.end_time?.slice(0,5)}</td>
+      <td style={{ padding: '12px 8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: space?.color_hex }} />
+          <span style={{ fontSize: 13 }}>{space?.name}</span>
+        </div>
+      </td>
+      <td style={{ padding: '12px 8px', fontSize: 13 }}>{b.client_name || '—'}</td>
+      <td style={{ padding: '12px 8px', fontSize: 13 }}>{b.shoot_type || '—'}</td>
+      <td style={{ padding: '12px 8px', fontSize: 13 }}>{b.duration_hours}h</td>
+      <td style={{ padding: '12px 8px', fontSize: 13 }}>{b.total_price ? formatCurrency(b.total_price) : '—'}</td>
+      <td style={{ padding: '12px 8px' }}><span className={`badge ${typeCls}`}>{typeLabel}</span></td>
+      <td style={{ padding: '12px 8px' }}><span className={`badge ${b.status === 'confirmed' ? 'badge-available' : 'badge-full'}`}>{b.status}</span></td>
+    </tr>
+  );
+}
+
+// ── Booking Detail Panel ─────────────────────────────────────────────────────
+function DetailPanel({ booking, spaces, onClose, onUpdate }) {
+  const [cancelling, setCancelling] = useState(false);
+  if (!booking) return null;
+  const space = spaces.find(s => s.id === booking.space_id);
+
+  const cancel = async () => {
+    if (!confirm('Cancel this booking?')) return;
+    setCancelling(true);
+    await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', booking.id);
+    onUpdate();
+    onClose();
+    setCancelling(false);
+  };
+
+  const rows = [
+    ['Reference', booking.reference_code],
+    ['Space', space?.name],
+    ['Date', booking.booking_date],
+    ['Time', `${booking.start_time?.slice(0,5)} – ${booking.end_time?.slice(0,5)}`],
+    ['Duration', `${booking.duration_hours}h`],
+    ['Client', booking.client_name],
+    ['Email', booking.client_email],
+    ['Phone', booking.client_phone],
+    ['Company', booking.company_name],
+    ['Shoot Type', booking.shoot_type],
+    ['Type', booking.is_admin_block ? 'Admin Block' : booking.booking_type],
+    ['Status', booking.status],
+    ['Total', booking.total_price ? `${formatCurrency(booking.total_price)} (excl. GST)` : booking.is_admin_block ? 'N/A' : 'Walk-in'],
+  ].filter(([,v]) => v);
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <div style={{ background: '#fff', borderRadius: 20, padding: 36, width: '100%', maxWidth: 540, maxHeight: '90vh', overflowY: 'auto', position: 'relative' }}>
+        <button onClick={onClose} style={{ position: 'absolute', top: 20, right: 20, background: 'none', border: 'none', fontSize: 24, cursor: 'pointer' }}>✕</button>
+        <h3 style={{ fontFamily: 'Poppins', fontSize: 20, fontWeight: 500, marginBottom: 24 }}>Booking Detail</h3>
+        {rows.map(([k, v]) => (
+          <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: '1px solid var(--rule)', fontSize: 14 }}>
+            <span style={{ color: 'var(--ink-muted)' }}>{k}</span>
+            <span style={{ fontWeight: 500, textAlign: 'right', maxWidth: '60%' }}>{v}</span>
+          </div>
+        ))}
+        {booking.admin_block_reason && (
+          <div style={{ marginTop: 12, padding: 12, background: 'var(--bg-alt)', borderRadius: 8, fontSize: 13 }}>
+            <strong>Block reason:</strong> {booking.admin_block_reason}{booking.admin_block_note ? ` — ${booking.admin_block_note}` : ''}
+          </div>
+        )}
+        {booking.status !== 'cancelled' && (
+          <button className="btn-primary" style={{ marginTop: 24, background: 'var(--red-full)', width: '100%' }}
+            onClick={cancel} disabled={cancelling}>
+            {cancelling ? 'Cancelling…' : 'Cancel Booking'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── New Walk-in Form ─────────────────────────────────────────────────────────
+function WalkinForm({ spaces, onClose, onSaved }) {
+  const [form, setForm] = useState({ spaceId: '', date: '', startHour: '', duration: 2, name: '', phone: '', email: '', shootType: '' });
+  const [saving, setSaving] = useState(false);
+  const upd = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
+
+  const save = async e => {
+    e.preventDefault();
+    setSaving(true);
+    const space = spaces.find(s => s.id === form.spaceId);
+    const sh = Number(form.startHour);
+    const eh = sh + Number(form.duration);
+    const surcharges = calculateSurcharges(form.date, sh, eh);
+    const base = calculatePrice(space, Number(form.duration));
+    try {
+      await supabase.from('bookings').insert({
+        reference_code: generateReferenceCode(),
+        space_id: form.spaceId,
+        client_name: form.name, client_phone: form.phone || null, client_email: form.email || null,
+        shoot_type: form.shootType || null,
+        booking_date: form.date,
+        start_time: `${String(sh).padStart(2,'0')}:00:00`,
+        end_time: `${String(eh).padStart(2,'0')}:00:00`,
+        duration_hours: form.duration,
+        base_price: base,
+        surcharge_weekend: surcharges.weekend, surcharge_afterhours: surcharges.afterhours, surcharge_holiday: surcharges.holiday,
+        total_price: base + surcharges.total,
+        booking_type: 'walkin', status: 'confirmed',
+      });
+      onSaved(); onClose();
+    } catch (err) { alert(err.message); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <div style={{ background: '#fff', borderRadius: 20, padding: 36, width: '100%', maxWidth: 520, maxHeight: '90vh', overflowY: 'auto', position: 'relative' }}>
+        <button onClick={onClose} style={{ position: 'absolute', top: 20, right: 20, background: 'none', border: 'none', fontSize: 24, cursor: 'pointer' }}>✕</button>
+        <h3 style={{ fontFamily: 'Poppins', fontSize: 20, fontWeight: 500, marginBottom: 24 }}>Add Walk-in Booking</h3>
+        <form onSubmit={save}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div className="bs-field">
+              <label className="bs-label-field">Space *</label>
+              <select className="bs-select" required value={form.spaceId} onChange={upd('spaceId')}>
+                <option value="">Select space…</option>
+                {spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div className="bs-field">
+                <label className="bs-label-field">Date *</label>
+                <input type="date" className="bs-input" required value={form.date} onChange={upd('date')} />
+              </div>
+              <div className="bs-field">
+                <label className="bs-label-field">Start Hour *</label>
+                <select className="bs-select" required value={form.startHour} onChange={upd('startHour')}>
+                  <option value="">Hour…</option>
+                  {Array.from({length:13},(_,i)=>8+i).map(h => <option key={h} value={h}>{formatTime(h)}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="bs-field">
+              <label className="bs-label-field">Duration (hours) *</label>
+              <select className="bs-select" value={form.duration} onChange={upd('duration')}>
+                {[2,3,4,5,6,7,8].map(d => <option key={d} value={d}>{d}h</option>)}
+              </select>
+            </div>
+            <div className="bs-field">
+              <label className="bs-label-field">Client Name *</label>
+              <input className="bs-input" required value={form.name} onChange={upd('name')} placeholder="Jane Smith" />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div className="bs-field">
+                <label className="bs-label-field">Phone</label>
+                <input className="bs-input" value={form.phone} onChange={upd('phone')} />
+              </div>
+              <div className="bs-field">
+                <label className="bs-label-field">Email</label>
+                <input type="email" className="bs-input" value={form.email} onChange={upd('email')} />
+              </div>
+            </div>
+            <div className="bs-field">
+              <label className="bs-label-field">Shoot Type</label>
+              <select className="bs-select" value={form.shootType} onChange={upd('shootType')}>
+                <option value="">Optional…</option>
+                {SHOOT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </div>
+          </div>
+          <button className="btn-primary full-width" style={{ marginTop: 24 }} type="submit" disabled={saving}>
+            {saving ? 'Saving…' : 'Add Walk-in Booking'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ── Block Space Form ─────────────────────────────────────────────────────────
+function BlockForm({ spaces, onClose, onSaved }) {
+  const [form, setForm] = useState({ spaceId: '', date: '', startHour: '', duration: 2, reason: 'maintenance', note: '' });
+  const [saving, setSaving] = useState(false);
+  const upd = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
+
+  const save = async e => {
+    e.preventDefault();
+    setSaving(true);
+    const sh = Number(form.startHour);
+    const eh = sh + Number(form.duration);
+    const space = spaces.find(s => s.id === form.spaceId);
+    try {
+      const inserts = [{
+        reference_code: generateReferenceCode(),
+        space_id: form.spaceId,
+        booking_date: form.date,
+        start_time: `${String(sh).padStart(2,'0')}:00:00`,
+        end_time: `${String(eh).padStart(2,'0')}:00:00`,
+        duration_hours: form.duration,
+        base_price: 0, total_price: 0,
+        booking_type: 'admin_block', status: 'confirmed',
+        is_admin_block: true,
+        admin_block_reason: form.reason,
+        admin_block_note: form.note || null,
+      }];
+      // If full-studio, add blocks for studio-hire and cyclorama
+      if (space?.slug === 'full-studio') {
+        ['studio-hire','cyclorama'].forEach(slug => {
+          const s = spaces.find(x => x.slug === slug);
+          if (s) inserts.push({ ...inserts[0], reference_code: generateReferenceCode(), space_id: s.id });
+        });
+      }
+      await supabase.from('bookings').insert(inserts);
+      onSaved(); onClose();
+    } catch (err) { alert(err.message); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <div style={{ background: '#fff', borderRadius: 20, padding: 36, width: '100%', maxWidth: 480, position: 'relative' }}>
+        <button onClick={onClose} style={{ position: 'absolute', top: 20, right: 20, background: 'none', border: 'none', fontSize: 24, cursor: 'pointer' }}>✕</button>
+        <h3 style={{ fontFamily: 'Poppins', fontSize: 20, fontWeight: 500, marginBottom: 24 }}>Block a Space</h3>
+        <form onSubmit={save}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div className="bs-field">
+              <label className="bs-label-field">Space *</label>
+              <select className="bs-select" required value={form.spaceId} onChange={upd('spaceId')}>
+                <option value="">Select…</option>
+                {spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div className="bs-field">
+                <label className="bs-label-field">Date *</label>
+                <input type="date" className="bs-input" required value={form.date} onChange={upd('date')} />
+              </div>
+              <div className="bs-field">
+                <label className="bs-label-field">Start *</label>
+                <select className="bs-select" required value={form.startHour} onChange={upd('startHour')}>
+                  <option value="">Hour…</option>
+                  {Array.from({length:13},(_,i)=>8+i).map(h => <option key={h} value={h}>{formatTime(h)}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="bs-field">
+              <label className="bs-label-field">Duration (hours) *</label>
+              <select className="bs-select" value={form.duration} onChange={upd('duration')}>
+                {[1,2,3,4,5,6,7,8,9,10,11,12,13].map(d => <option key={d} value={d}>{d}h</option>)}
+              </select>
+            </div>
+            <div className="bs-field">
+              <label className="bs-label-field">Reason *</label>
+              <select className="bs-select" required value={form.reason} onChange={upd('reason')}>
+                <option value="maintenance">Maintenance</option>
+                <option value="private_event">Private Event</option>
+                <option value="staff_use">Staff Use</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div className="bs-field">
+              <label className="bs-label-field">Note (optional)</label>
+              <input className="bs-input" value={form.note} onChange={upd('note')} />
+            </div>
+          </div>
+          <button className="btn-primary full-width" style={{ marginTop: 24 }} type="submit" disabled={saving}>
+            {saving ? 'Saving…' : 'Block Space'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ── Main Admin Panel ─────────────────────────────────────────────────────────
+export default function AdminPage() {
+  const [authed, setAuthed] = useState(() => sessionStorage.getItem('nl_admin') === '1');
+  const [spaces, setSpaces] = useState([]);
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState(null);
+  const [showWalkin, setShowWalkin] = useState(false);
+  const [showBlock, setShowBlock] = useState(false);
+  const [filterSpace, setFilterSpace] = useState('');
+  const [filterStatus, setFilterStatus] = useState('');
+  const [filterType, setFilterType] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+
+  const login = () => { sessionStorage.setItem('nl_admin','1'); setAuthed(true); };
+  const logout = () => { sessionStorage.removeItem('nl_admin'); setAuthed(false); };
+
+  const load = async () => {
+    setLoading(true);
+    const [sp, bk] = await Promise.all([
+      getSpaces(),
+      supabase.from('bookings').select('*').order('booking_date', { ascending: false }).order('start_time').then(r => r.data || []),
+    ]);
+    setSpaces(sp);
+    setBookings(bk);
+    setLoading(false);
+  };
+
+  useEffect(() => { if (authed) load(); }, [authed]);
+
+  if (!authed) return <LoginScreen onLogin={login} />;
+
+  const filtered = bookings.filter(b => {
+    if (filterSpace && b.space_id !== filterSpace) return false;
+    if (filterStatus && b.status !== filterStatus) return false;
+    if (filterType && b.booking_type !== filterType) return false;
+    if (dateFrom && b.booking_date < dateFrom) return false;
+    if (dateTo && b.booking_date > dateTo) return false;
+    return true;
+  });
+
+  const stats = {
+    today: bookings.filter(b => b.booking_date === new Date().toISOString().slice(0,10) && b.status !== 'cancelled').length,
+    thisMonth: bookings.filter(b => b.booking_date?.slice(0,7) === new Date().toISOString().slice(0,7) && b.status !== 'cancelled' && !b.is_admin_block).length,
+    revenue: bookings.filter(b => b.status === 'confirmed' && !b.is_admin_block).reduce((s,b) => s + (Number(b.total_price)||0), 0),
+  };
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', fontFamily: 'Poppins, sans-serif' }}>
+      {/* Top bar */}
+      <div style={{ background: 'var(--ink)', color: '#f3f1e8', padding: '0 32px', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 100 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <img src="/images/logo_white.svg" alt="Nine Lives Studio" style={{ height: 22 }} />
+          <span style={{ fontSize: 13, opacity: 0.6, borderLeft: '1px solid rgba(255,255,255,0.2)', paddingLeft: 16 }}>Admin Panel</span>
+        </div>
+        <div style={{ display: 'flex', gap: 12 }}>
+          <button onClick={() => setShowWalkin(true)} className="btn-secondary" style={{ fontSize: 13, padding: '8px 16px', borderColor: 'rgba(255,255,255,0.3)', color: '#f3f1e8' }}>+ Walk-in</button>
+          <button onClick={() => setShowBlock(true)} className="btn-secondary" style={{ fontSize: 13, padding: '8px 16px', borderColor: 'rgba(255,255,255,0.3)', color: '#f3f1e8' }}>Block Space</button>
+          <button onClick={logout} className="btn-ghost" style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>Sign out</button>
+        </div>
+      </div>
+
+      <div className="bs-container" style={{ paddingTop: 40, paddingBottom: 80 }}>
+        {/* Stats */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 40 }}>
+          {[
+            ['Bookings Today', stats.today],
+            ['Bookings This Month', stats.thisMonth],
+            ['Revenue This Month', formatCurrency(stats.revenue) + ' excl. GST'],
+          ].map(([label, val]) => (
+            <div key={label} className="bs-card" style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 28, fontWeight: 500, marginBottom: 4 }}>{val}</div>
+              <div className="bs-small">{label}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Filters */}
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 24, alignItems: 'center' }}>
+          <select className="bs-select" style={{ width: 160 }} value={filterSpace} onChange={e => setFilterSpace(e.target.value)}>
+            <option value="">All Spaces</option>
+            {spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+          <select className="bs-select" style={{ width: 140 }} value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+            <option value="">All Statuses</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <select className="bs-select" style={{ width: 140 }} value={filterType} onChange={e => setFilterType(e.target.value)}>
+            <option value="">All Types</option>
+            <option value="online">Online</option>
+            <option value="walkin">Walk-in</option>
+            <option value="admin_block">Block</option>
+          </select>
+          <input type="date" className="bs-input" style={{ width: 150 }} placeholder="From" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
+          <input type="date" className="bs-input" style={{ width: 150 }} placeholder="To" value={dateTo} onChange={e => setDateTo(e.target.value)} />
+          <button className="btn-ghost" onClick={() => { setFilterSpace(''); setFilterStatus(''); setFilterType(''); setDateFrom(''); setDateTo(''); }}>Clear</button>
+        </div>
+
+        {/* Table */}
+        <div style={{ background: '#fff', border: '1px solid var(--rule)', borderRadius: 16, overflow: 'hidden' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '20px 24px', borderBottom: '1px solid var(--rule)' }}>
+            <h3 style={{ fontWeight: 500, fontSize: 16 }}>Bookings ({filtered.length})</h3>
+            <button className="btn-ghost" onClick={load}>↻ Refresh</button>
+          </div>
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: 48, color: 'var(--ink-muted)' }}>Loading…</div>
+          ) : filtered.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: 48, color: 'var(--ink-muted)' }}>No bookings match the current filter.</div>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ background: 'var(--bg-alt)' }}>
+                    {['Date','Time','Space','Client','Shoot Type','Duration','Total','Type','Status'].map(h => (
+                      <th key={h} style={{ padding: '10px 8px', textAlign: 'left', fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map(b => <BookingRow key={b.id} b={b} spaces={spaces} onSelect={setSelected} />)}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {/* Legend */}
+          <div style={{ padding: '16px 24px', borderTop: '1px solid var(--rule)' }}>
+            <div className="legend">
+              <div className="legend-item"><span className="badge badge-confirmed">Online</span></div>
+              <div className="legend-item"><span className="badge badge-walkin">Walk-in</span></div>
+              <div className="legend-item"><span className="badge badge-block">Block</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {selected && <DetailPanel booking={selected} spaces={spaces} onClose={() => setSelected(null)} onUpdate={load} />}
+      {showWalkin && <WalkinForm spaces={spaces} onClose={() => setShowWalkin(false)} onSaved={load} />}
+      {showBlock && <BlockForm spaces={spaces} onClose={() => setShowBlock(false)} onSaved={load} />}
+    </div>
+  );
+}

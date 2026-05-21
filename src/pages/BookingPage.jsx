@@ -1,0 +1,443 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
+import { calculatePrice, calculateSurcharges, calculateBackdropPrice, generateReferenceCode, formatTime, formatDate, formatCurrency, SHOOT_TYPES, BACKDROP_COLOURS } from '../lib/booking';
+import { getSpaces, checkSlotAvailability } from '../lib/availability';
+import '../booking.css';
+
+const STEPS = ['Space','Date & Time','Add-ons','Your Details','Review & Pay'];
+
+// ── Step 1: Choose Space ─────────────────────────────────────────────────────
+function Step1({ spaces, selected, onSelect }) {
+  return (
+    <div>
+      <h2 className="bs-h2" style={{marginBottom:8}}>Choose your space</h2>
+      <p className="bs-body" style={{marginBottom:32}}>Select the studio that fits your creative vision.</p>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:16}}>
+        {spaces.map(s => (
+          <div key={s.id} className={`bs-card${selected?.id===s.id?' selected':''}`}
+            style={{cursor:'pointer'}} onClick={()=>onSelect(s)}>
+            <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:12}}>
+              <div className="space-dot" style={{background:s.color_hex}} />
+              <span style={{fontWeight:500,fontSize:16}}>{s.name}</span>
+            </div>
+            <p className="bs-small" style={{marginBottom:16,lineHeight:1.6}}>{s.description}</p>
+            <div style={{fontWeight:500,color:'var(--terracotta)'}}>from {formatCurrency(s.price_2h)} for 2h</div>
+            <p className="bs-gst-note">excl. GST</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Step 2: Date & Time ──────────────────────────────────────────────────────
+function Step2({ space, spaces, date, setDate, startHour, setStartHour, duration, setDuration, pricing, setPricing }) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const [conflict, setConflict] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const HOURS = Array.from({length:13},(_,i)=>8+i);
+  const DURATIONS = [2,4,8];
+
+  useEffect(() => {
+    if (!date || startHour === null) return;
+    const endHour = startHour + duration;
+    const surcharges = calculateSurcharges(date, startHour, endHour);
+    const base = calculatePrice(space, duration);
+    setPricing({ base, surcharges, endHour });
+    setChecking(true);
+    const start = `${String(startHour).padStart(2,'0')}:00`;
+    const end = `${String(endHour).padStart(2,'0')}:00`;
+    checkSlotAvailability(space.id, space.slug, date, start, end, spaces)
+      .then(r => setConflict(!r.available))
+      .finally(() => setChecking(false));
+  }, [date, startHour, duration]);
+
+  return (
+    <div>
+      <h2 className="bs-h2" style={{marginBottom:8}}>Date & Time</h2>
+      <p className="bs-body" style={{marginBottom:32}}>Pick your session date and time for <strong>{space.name}</strong>.</p>
+      <div className="bs-field" style={{marginBottom:20}}>
+        <label className="bs-label-field">Date</label>
+        <input type="date" className="bs-input"
+          min={today.toISOString().slice(0,10)}
+          value={date||''}
+          onChange={e=>setDate(e.target.value)} />
+      </div>
+      <div className="bs-field" style={{marginBottom:20}}>
+        <label className="bs-label-field">Start Time</label>
+        <select className="bs-select" value={startHour??''} onChange={e=>setStartHour(Number(e.target.value))}>
+          <option value="">Select start time</option>
+          {HOURS.map(h=><option key={h} value={h}>{formatTime(h)}</option>)}
+        </select>
+      </div>
+      <div className="bs-field" style={{marginBottom:20}}>
+        <label className="bs-label-field">Duration</label>
+        <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+          {DURATIONS.map(d=>(
+            <button key={d} onClick={()=>setDuration(d)}
+              className={duration===d?'btn-primary':'btn-secondary'}
+              style={{padding:'10px 24px'}}>
+              {d}h — {formatCurrency(calculatePrice(space,d))}
+            </button>
+          ))}
+        </div>
+        <p className="bs-gst-note" style={{marginTop:6}}>All prices exclude GST · Minimum 2 hours</p>
+      </div>
+      {pricing && date && startHour !== null && (
+        <div style={{background:'var(--bg-alt)',borderRadius:'var(--radius-md)',padding:20,marginTop:8}}>
+          <div style={{display:'flex',justifyContent:'space-between',marginBottom:8}}>
+            <span className="bs-small">Session ({duration}h)</span>
+            <span style={{fontWeight:500}}>{formatCurrency(pricing.base)}</span>
+          </div>
+          {pricing.surcharges.weekend>0&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+            <span className="bs-small">Weekend surcharge</span><span className="bs-small">+{formatCurrency(50)}</span></div>}
+          {pricing.surcharges.afterhours>0&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+            <span className="bs-small">After-hours surcharge (from 6 PM)</span><span className="bs-small">+{formatCurrency(50)}</span></div>}
+          {pricing.surcharges.holiday>0&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+            <span className="bs-small">Public holiday surcharge</span><span className="bs-small">+{formatCurrency(50)}</span></div>}
+          {conflict&&<p style={{color:'var(--red-full)',fontSize:13,marginTop:8}}>⚠ This slot is already booked. Please choose another time.</p>}
+          {checking&&<p className="bs-small" style={{marginTop:8}}>Checking availability…</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Step 3: Add-ons ──────────────────────────────────────────────────────────
+function Step3({ space, duration, addons, setAddons }) {
+  const canBackdrop = ['full-studio','studio-hire'].includes(space.slug);
+  const backdropPrice = calculateBackdropPrice(duration);
+
+  return (
+    <div>
+      <h2 className="bs-h2" style={{marginBottom:8}}>Add-ons</h2>
+      <p className="bs-body" style={{marginBottom:32}}>Enhance your session with optional extras.</p>
+      {canBackdrop && (
+        <div className="bs-card" style={{marginBottom:16}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+            <div>
+              <div style={{fontWeight:500,fontSize:15}}>Coloured Backdrop</div>
+              <p className="bs-small">+{formatCurrency(80)}/hr · Total: {formatCurrency(backdropPrice)}</p>
+              <p style={{fontSize:11,color:'var(--ink-muted)',marginTop:4}}>Damage to backdrop paper: $50/metre</p>
+            </div>
+            <input type="checkbox" checked={addons.backdrop} style={{width:20,height:20,cursor:'pointer'}}
+              onChange={e=>setAddons(a=>({...a,backdrop:e.target.checked,backdropColor:''}))} />
+          </div>
+          {addons.backdrop && (
+            <div>
+              <p className="bs-small" style={{marginBottom:10}}>Select colour:</p>
+              <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+                {BACKDROP_COLOURS.map(c=>(
+                  <div key={c.id} onClick={()=>setAddons(a=>({...a,backdropColor:c.id}))}
+                    title={c.label}
+                    style={{width:36,height:36,borderRadius:'50%',background:c.hex,cursor:'pointer',
+                      border:`3px solid ${addons.backdropColor===c.id?'var(--terracotta)':'var(--rule)'}`,
+                      outline:c.hex==='#FFFFFF'?'1px solid #ccc':'none'}} />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      <div className="bs-card" style={{marginBottom:16}}>
+        <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:12}}>
+          <div style={{flex:1}}>
+            <div style={{fontWeight:500,fontSize:15,marginBottom:4}}>Gear Rentals</div>
+            <p className="bs-small">Tell us what gear you need — we'll follow up with a quote.</p>
+            {addons.gear && <textarea className="bs-textarea" style={{marginTop:10}}
+              placeholder="List the gear you need…" value={addons.gearNotes}
+              onChange={e=>setAddons(a=>({...a,gearNotes:e.target.value}))} />}
+          </div>
+          <input type="checkbox" checked={addons.gear} style={{width:20,height:20,cursor:'pointer',marginTop:2}}
+            onChange={e=>setAddons(a=>({...a,gear:e.target.checked}))} />
+        </div>
+      </div>
+      <div className="bs-card">
+        <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:12}}>
+          <div style={{flex:1}}>
+            <div style={{fontWeight:500,fontSize:15,marginBottom:4}}>Makeup, Styling & Catering</div>
+            <p className="bs-small">Let us know what you have in mind — we'll follow up with a quote.</p>
+            {addons.styling && <textarea className="bs-textarea" style={{marginTop:10}}
+              placeholder="Describe what you need…" value={addons.stylingNotes}
+              onChange={e=>setAddons(a=>({...a,stylingNotes:e.target.value}))} />}
+          </div>
+          <input type="checkbox" checked={addons.styling} style={{width:20,height:20,cursor:'pointer',marginTop:2}}
+            onChange={e=>setAddons(a=>({...a,styling:e.target.checked}))} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Step 4: Client Details ───────────────────────────────────────────────────
+function Step4({ details, setDetails }) {
+  const upd = k => e => setDetails(d=>({...d,[k]:e.target.value}));
+  return (
+    <div>
+      <h2 className="bs-h2" style={{marginBottom:8}}>Your Details</h2>
+      <p className="bs-body" style={{marginBottom:32}}>We'll use these to confirm your booking.</p>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20}} className="details-grid">
+        <div className="bs-field">
+          <label className="bs-label-field">Full Name *</label>
+          <input className="bs-input" placeholder="Jane Smith" required value={details.name} onChange={upd('name')} />
+        </div>
+        <div className="bs-field">
+          <label className="bs-label-field">Phone *</label>
+          <input className="bs-input" placeholder="+61 4XX XXX XXX" required value={details.phone} onChange={upd('phone')} />
+        </div>
+        <div className="bs-field">
+          <label className="bs-label-field">Email *</label>
+          <input className="bs-input" type="email" placeholder="jane@example.com" required value={details.email} onChange={upd('email')} />
+        </div>
+        <div className="bs-field">
+          <label className="bs-label-field">Company / Brand (optional)</label>
+          <input className="bs-input" placeholder="Acme Studio" value={details.company} onChange={upd('company')} />
+        </div>
+        <div className="bs-field" style={{gridColumn:'1/-1'}}>
+          <label className="bs-label-field">Shoot Type *</label>
+          <select className="bs-select" value={details.shootType} onChange={upd('shootType')}>
+            <option value="">Select shoot type…</option>
+            {SHOOT_TYPES.map(t=><option key={t} value={t}>{t}</option>)}
+          </select>
+        </div>
+      </div>
+      <style>{`@media(max-width:600px){.details-grid{grid-template-columns:1fr!important}}`}</style>
+    </div>
+  );
+}
+
+// ── Step 5: Review & Pay ─────────────────────────────────────────────────────
+function Step5({ space, date, startHour, duration, addons, details, pricing, onConfirm, submitting }) {
+  const endHour = startHour + duration;
+  const backdropPrice = addons.backdrop ? calculateBackdropPrice(duration) : 0;
+  const surchargeTotal = pricing?.surcharges?.total || 0;
+  const total = (pricing?.base || 0) + surchargeTotal + backdropPrice;
+  const backdropColour = BACKDROP_COLOURS.find(c=>c.id===addons.backdropColor);
+
+  return (
+    <div>
+      <h2 className="bs-h2" style={{marginBottom:8}}>Review & Confirm</h2>
+      <p className="bs-body" style={{marginBottom:32}}>Check your booking details before confirming.</p>
+      <div className="bs-card" style={{marginBottom:24}}>
+        <p className="bs-label" style={{marginBottom:16}}>Booking Summary</p>
+        {[
+          ['Space', space.name],
+          ['Date', formatDate(date)],
+          ['Time', `${formatTime(startHour)} – ${formatTime(endHour)}`],
+          ['Duration', `${duration} hours`],
+          ['Client', details.name],
+          ['Email', details.email],
+          ['Phone', details.phone],
+          details.company && ['Company', details.company],
+          ['Shoot Type', details.shootType],
+        ].filter(Boolean).map(([k,v])=>(
+          <div key={k} style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--rule)'}}>
+            <span className="bs-small">{k}</span>
+            <span style={{fontSize:14,fontWeight:500}}>{v}</span>
+          </div>
+        ))}
+      </div>
+      <div className="bs-card" style={{marginBottom:24}}>
+        <p className="bs-label" style={{marginBottom:16}}>Pricing</p>
+        <div style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--rule)'}}>
+          <span className="bs-small">Base price ({duration}h)</span>
+          <span style={{fontWeight:500}}>{formatCurrency(pricing?.base||0)}</span>
+        </div>
+        {addons.backdrop&&<div style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--rule)'}}>
+          <span className="bs-small">Coloured Backdrop ({backdropColour?.label||''}) ×{duration}h</span>
+          <span style={{fontWeight:500}}>{formatCurrency(backdropPrice)}</span>
+        </div>}
+        {pricing?.surcharges?.weekend>0&&<div style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--rule)'}}>
+          <span className="bs-small">Weekend surcharge</span><span style={{fontWeight:500}}>{formatCurrency(50)}</span></div>}
+        {pricing?.surcharges?.afterhours>0&&<div style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--rule)'}}>
+          <span className="bs-small">After-hours surcharge</span><span style={{fontWeight:500}}>{formatCurrency(50)}</span></div>}
+        {pricing?.surcharges?.holiday>0&&<div style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--rule)'}}>
+          <span className="bs-small">Public holiday surcharge</span><span style={{fontWeight:500}}>{formatCurrency(50)}</span></div>}
+        <div style={{display:'flex',justifyContent:'space-between',padding:'16px 0 0',marginTop:8,borderTop:'2px solid var(--ink)'}}>
+          <span style={{fontWeight:500,fontSize:18}}>Total</span>
+          <span style={{fontWeight:500,fontSize:22,color:'var(--terracotta)'}}>{formatCurrency(total)}</span>
+        </div>
+        <p className="bs-gst-note" style={{marginTop:4}}>All prices exclude GST</p>
+      </div>
+      <div style={{background:'#FEF3C7',borderRadius:'var(--radius-md)',padding:16,marginBottom:24,fontSize:13,color:'#92400E'}}>
+        💳 Payment is processed securely. No card data is stored on our servers.
+      </div>
+      <button className="btn-primary full-width" onClick={onConfirm} disabled={submitting} style={{fontSize:16,padding:'16px'}}>
+        {submitting ? 'Processing…' : `Confirm Booking — ${formatCurrency(total)}`}
+      </button>
+      <p className="bs-gst-note" style={{textAlign:'center',marginTop:8}}>All prices exclude GST</p>
+    </div>
+  );
+}
+
+// ── Confirmation ─────────────────────────────────────────────────────────────
+function Confirmation({ booking, space }) {
+  const navigate = useNavigate();
+  return (
+    <div style={{textAlign:'center',maxWidth:560,margin:'0 auto',padding:'80px 0'}}>
+      <div style={{fontSize:64,marginBottom:16}}>🎉</div>
+      <h1 className="bs-h1" style={{marginBottom:12,color:'var(--terracotta)'}}>You're booked!</h1>
+      <p className="bs-body" style={{marginBottom:8}}>Booking reference: <strong>{booking.reference_code}</strong></p>
+      <p className="bs-body" style={{marginBottom:32}}>A confirmation email has been sent to <strong>{booking.client_email}</strong></p>
+      <div className="bs-card" style={{textAlign:'left',marginBottom:32}}>
+        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16}}>
+          <div className="space-dot" style={{background:space.color_hex}} />
+          <span style={{fontWeight:500}}>{space.name}</span>
+        </div>
+        <p className="bs-small">{formatDate(booking.booking_date)}</p>
+        <p className="bs-small">{formatTime(parseInt(booking.start_time))} – {formatTime(parseInt(booking.end_time))}</p>
+      </div>
+      <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap'}}>
+        <a href="https://wa.me/61468704268" target="_blank" rel="noopener noreferrer" className="btn-primary">WhatsApp Us</a>
+        <button className="btn-secondary" onClick={()=>navigate('/')}>Back to Home</button>
+      </div>
+    </div>
+  );
+}
+
+// ── Main Booking Page ────────────────────────────────────────────────────────
+export default function BookingPage() {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [step, setStep] = useState(1);
+  const [spaces, setSpaces] = useState([]);
+  const [space, setSpace] = useState(null);
+  const [date, setDate] = useState('');
+  const [startHour, setStartHour] = useState(null);
+  const [duration, setDuration] = useState(2);
+  const [addons, setAddons] = useState({backdrop:false,backdropColor:'',gear:false,gearNotes:'',styling:false,stylingNotes:''});
+  const [details, setDetails] = useState({name:'',email:'',phone:'',company:'',shootType:''});
+  const [pricing, setPricing] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [confirmed, setConfirmed] = useState(null);
+
+  useEffect(()=>{
+    getSpaces().then(s=>{
+      setSpaces(s);
+      const slug=params.get('space');
+      if(slug){const found=s.find(x=>x.slug===slug);if(found){setSpace(found);setStep(2);}}
+      const d=params.get('date');
+      if(d)setDate(d);
+    });
+  },[]);
+
+  const canNext = ()=>{
+    if(step===1)return !!space;
+    if(step===2)return date&&startHour!==null&&(startHour+duration)<=21;
+    if(step===3)return true;
+    if(step===4)return details.name&&details.email&&details.phone&&details.shootType;
+    return true;
+  };
+
+  const handleConfirm = async()=>{
+    setSubmitting(true);
+    try{
+      const endHour=startHour+duration;
+      const backdropPrice=addons.backdrop?calculateBackdropPrice(duration):0;
+      const surcharges=pricing?.surcharges||{weekend:0,afterhours:0,holiday:0,total:0};
+      const total=(pricing?.base||0)+surcharges.total+backdropPrice;
+      const ref=generateReferenceCode();
+      const {data,error}=await supabase.from('bookings').insert({
+        reference_code:ref,space_id:space.id,
+        client_name:details.name,client_email:details.email,client_phone:details.phone,
+        company_name:details.company||null,shoot_type:details.shootType,
+        booking_date:date,
+        start_time:`${String(startHour).padStart(2,'0')}:00:00`,
+        end_time:`${String(endHour).padStart(2,'0')}:00:00`,
+        duration_hours:duration,
+        base_price:pricing?.base||0,
+        surcharge_weekend:surcharges.weekend,surcharge_afterhours:surcharges.afterhours,surcharge_holiday:surcharges.holiday,
+        addon_backdrop:addons.backdrop,addon_backdrop_color:addons.backdropColor||null,addon_backdrop_price:backdropPrice,
+        addon_gear_requested:addons.gear,addon_gear_notes:addons.gearNotes||null,
+        addon_styling_requested:addons.styling,addon_styling_notes:addons.stylingNotes||null,
+        total_price:total,booking_type:'online',status:'confirmed',
+      }).select().single();
+      if(error)throw error;
+      setConfirmed(data);
+    }catch(e){
+      alert('Booking failed: '+e.message);
+    }finally{setSubmitting(false);}
+  };
+
+  if(confirmed)return(
+    <div className="bs-page">
+      <nav className="bs-nav"><img src="/images/Logo_black.svg" alt="Nine Lives Studio" className="bs-nav-logo" onClick={()=>navigate('/')} /></nav>
+      <div className="bs-container-sm"><Confirmation booking={confirmed} space={space} /></div>
+    </div>
+  );
+
+  const total=(()=>{
+    const b=pricing?.base||0;
+    const s=pricing?.surcharges?.total||0;
+    const bp=addons.backdrop?calculateBackdropPrice(duration):0;
+    return b+s+bp;
+  })();
+
+  return(
+    <div className="bs-page">
+      <nav className="bs-nav">
+        <img src="/images/Logo_black.svg" alt="Nine Lives Studio" className="bs-nav-logo" onClick={()=>navigate('/')} />
+        <button className="btn-ghost" onClick={()=>navigate('/availability')}>View Availability</button>
+      </nav>
+      <div className="bs-container" style={{paddingTop:40,paddingBottom:80}}>
+        {/* Step progress */}
+        <div style={{maxWidth:700,margin:'0 auto 40px'}}>
+          <div className="step-progress">
+            {STEPS.map((label,i)=>{
+              const n=i+1;
+              const s=n<step?'done':n===step?'active':'pending';
+              return(
+                <div key={n} className="step-item">
+                  <div className="step-wrapper">
+                    <div className={`step-circle ${s}`}>{s==='done'?'✓':n}</div>
+                    <div className={`step-label ${n===step?'active':''}`}>{label}</div>
+                  </div>
+                  {i<STEPS.length-1&&<div className="step-connector" />}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {/* Content + Sidebar */}
+        <div style={{display:'grid',gridTemplateColumns:'1fr 320px',gap:48,alignItems:'start'}} className="booking-layout">
+          <div>
+            {step===1&&<Step1 spaces={spaces} selected={space} onSelect={s=>{setSpace(s);setStep(2);}} />}
+            {step===2&&space&&<Step2 space={space} spaces={spaces} date={date} setDate={setDate}
+              startHour={startHour} setStartHour={setStartHour} duration={duration} setDuration={setDuration}
+              pricing={pricing} setPricing={setPricing} />}
+            {step===3&&space&&<Step3 space={space} duration={duration} addons={addons} setAddons={setAddons} />}
+            {step===4&&<Step4 details={details} setDetails={setDetails} />}
+            {step===5&&space&&<Step5 space={space} date={date} startHour={startHour} duration={duration}
+              addons={addons} details={details} pricing={pricing} onConfirm={handleConfirm} submitting={submitting} />}
+            {/* Nav buttons */}
+            <div style={{display:'flex',gap:16,marginTop:32}}>
+              {step>1&&step<5&&<button className="btn-secondary" onClick={()=>setStep(s=>s-1)}>← Back</button>}
+              {step<5&&<button className="btn-primary" disabled={!canNext()}
+                onClick={()=>setStep(s=>s+1)}>
+                {step===4?'Review Booking':'Continue →'}
+              </button>}
+            </div>
+          </div>
+          {/* Sidebar */}
+          {space&&(
+            <div className="booking-summary-desktop">
+              <div className="booking-summary">
+                <p style={{fontSize:11,letterSpacing:'0.12em',textTransform:'uppercase',opacity:0.6,marginBottom:12}}>Booking Summary</p>
+                <div className="summary-row"><span style={{opacity:0.7}}>Space</span><span style={{fontWeight:500}}>{space.name}</span></div>
+                {date&&<div className="summary-row"><span style={{opacity:0.7}}>Date</span><span>{new Date(date+'T00:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})}</span></div>}
+                {startHour!==null&&<div className="summary-row"><span style={{opacity:0.7}}>Time</span><span>{formatTime(startHour)}–{formatTime(startHour+duration)}</span></div>}
+                <div className="summary-row"><span style={{opacity:0.7}}>Duration</span><span>{duration}h</span></div>
+                {pricing&&<div className="summary-row"><span style={{opacity:0.7}}>Base</span><span>{formatCurrency(pricing.base)}</span></div>}
+                {addons.backdrop&&<div className="summary-row"><span style={{opacity:0.7}}>Backdrop</span><span>+{formatCurrency(calculateBackdropPrice(duration))}</span></div>}
+                {pricing?.surcharges?.total>0&&<div className="summary-row"><span style={{opacity:0.7}}>Surcharges</span><span>+{formatCurrency(pricing.surcharges.total)}</span></div>}
+                {pricing&&<div className="summary-total"><span>Total</span><span style={{color:'#f59e0b'}}>{formatCurrency(total)}</span></div>}
+                <p style={{fontSize:11,opacity:0.5,marginTop:8}}>All prices exclude GST</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

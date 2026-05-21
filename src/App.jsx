@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { TweaksPanel, TweakSection, TweakColor, TweakSelect } from './components/Tweaks';
 
 // --- TWEAKS SYSTEM ---
@@ -291,7 +292,7 @@ const ConnectedServices = ({ tweaks }) => {
               <div style={{ position: 'absolute', left: '50%', top: '50%', transform: `translate(-50%, -50%) scale(${activeIdx >= i ? 1 : 0.6})`, opacity: activeIdx >= i ? 1 : 0.25, width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.6s' }}>
                 <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><line x1="11" y1="2" x2="11" y2="20" stroke={activeIdx >= i ? tweaks.accentColor : '#5a6159'} strokeWidth="1.5" /><line x1="2" y1="11" x2="20" y2="11" stroke={activeIdx >= i ? tweaks.accentColor : '#5a6159'} strokeWidth="1.5" /></svg>
               </div>
-              <div style={{ position: 'absolute', left: isMobile ? (n.x < 150 ? 28 : 'auto') : '50%', right: isMobile && n.x >= 150 ? 28 : 'auto', top: isMobile || n.y <= 130 ? 28 : 'auto', bottom: !isMobile && n.y > 130 ? 28 : 'auto', width: isMobile ? 170 : 200, textAlign: isMobile ? (n.x < 150 ? 'left' : 'right') : 'center', opacity: activeIdx >= i ? 1 : 0, transform: `${!isMobile ? 'translateX(-50%)' : ''} translateY(${activeIdx >= i ? 0 : 12}px)`, transition: 'all 0.7s' }}>
+              <div style={{ position: 'absolute', left: isMobile ? (n.x < 150 ? 'calc(50% + 20px)' : 'auto') : '50%', right: isMobile && n.x >= 150 ? 'calc(50% + 20px)' : 'auto', top: isMobile ? -20 : (n.y <= 130 ? 28 : 'auto'), bottom: !isMobile && n.y > 130 ? 28 : 'auto', width: isMobile ? 160 : 200, textAlign: isMobile ? 'left' : 'center', opacity: activeIdx >= i ? 1 : 0, transform: `${!isMobile ? 'translateX(-50%)' : ''} translateY(${activeIdx >= i ? 0 : 12}px)`, transition: 'all 0.7s', background: isMobile ? '#f3f1e8' : 'transparent', padding: isMobile ? '8px' : 0, borderRadius: 8, zIndex: 10 }}>
                 <div style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 13, color: '#C56C5A', marginBottom: 4 }}>{services[i].title}</div>
                 <div style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 13, color: '#5a6159' }}>{services[i].desc}</div>
               </div>
@@ -559,7 +560,7 @@ const HowToBook = ({ tweaks }) => {
             <div style={{ display: 'flex', gap: 16, marginTop: 16, flexWrap: 'wrap' }}>
               <motion.button 
                 whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                onClick={() => setCalendarOpen(true)}
+                onClick={() => window.location.href = '/availability'}
                 style={{ 
                   background: tweaks.secondaryColor, color: '#f3f1e8', padding: '16px 40px', 
                   borderRadius: 100, border: 'none', fontWeight: 500, fontFamily: 'Poppins', 
@@ -693,7 +694,7 @@ const CTABanner = ({ tweaks }) => (
   <section style={{ background: '#0e1411', padding: '120px 32px', textAlign: 'center' }}>
     <FadeUp><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 'clamp(40px, 6vw, 80px)', color: '#f3f1e8', marginBottom: 20 }}>Your creative space awaits.</h2></FadeUp>
     <FadeUp delay={0.1}><p style={{ fontFamily: 'Poppins', fontWeight: 400, fontSize: 17, color: 'rgba(243,241,232,0.65)', marginBottom: 48 }}>Epping, Melbourne — book by the hour or the day.</p></FadeUp>
-    <motion.a href="https://wa.me/61468704268" style={{ background: tweaks.accentColor, color: '#f3f1e8', padding: '16px 40px', borderRadius: 100, textDecoration: 'none', fontWeight: 500 }}>Book a Session</motion.a>
+    <motion.a href="/book" style={{ background: tweaks.accentColor, color: '#f3f1e8', padding: '16px 40px', borderRadius: 100, textDecoration: 'none', fontWeight: 500 }}>Book a Session</motion.a>
   </section>
 );
 
