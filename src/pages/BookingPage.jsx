@@ -271,23 +271,59 @@ function Step5({ space, date, startHour, duration, addons, details, pricing, onC
   );
 }
 
+// ── Google Calendar URL builder ──────────────────────────────────────────────
+function buildGoogleCalendarUrl(booking, spaceName) {
+  const date = booking.booking_date.replace(/-/g, '');
+  const [sh] = booking.start_time.split(':').map(Number);
+  const [eh] = booking.end_time.split(':').map(Number);
+  const start = `${date}T${String(sh).padStart(2,'0')}0000`;
+  const end   = `${date}T${String(eh).padStart(2,'0')}0000`;
+  const text  = encodeURIComponent(`Nine Lives Studio — ${spaceName}`);
+  const loc   = encodeURIComponent('Unit 12/30 Willandra Dr, Epping VIC 3076');
+  const detail= encodeURIComponent(`Booking ref: ${booking.reference_code}\nNine Lives Studio\nninelivesstudio.com.au`);
+  return `https://calendar.google.com/calendar/r/eventedit?text=${text}&dates=${start}/${end}&details=${detail}&location=${loc}`;
+}
+
 // ── Confirmation ─────────────────────────────────────────────────────────────
 function Confirmation({ booking, space }) {
   const navigate = useNavigate();
+  const calUrl = buildGoogleCalendarUrl(booking, space.name);
   return (
     <div style={{textAlign:'center',maxWidth:560,margin:'0 auto',padding:'80px 0'}}>
       <div style={{fontSize:64,marginBottom:16}}>🎉</div>
       <h1 className="bs-h1" style={{marginBottom:12,color:'var(--terracotta)'}}>You're booked!</h1>
       <p className="bs-body" style={{marginBottom:8}}>Booking reference: <strong>{booking.reference_code}</strong></p>
       <p className="bs-body" style={{marginBottom:32}}>A confirmation email has been sent to <strong>{booking.client_email}</strong></p>
-      <div className="bs-card" style={{textAlign:'left',marginBottom:32}}>
-        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16}}>
+      <div className="bs-card" style={{textAlign:'left',marginBottom:24}}>
+        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:12}}>
           <div className="space-dot" style={{background:space.color_hex}} />
           <span style={{fontWeight:500}}>{space.name}</span>
         </div>
         <p className="bs-small">{formatDate(booking.booking_date)}</p>
         <p className="bs-small">{formatTime(parseInt(booking.start_time))} – {formatTime(parseInt(booking.end_time))}</p>
       </div>
+      {/* Add to Calendar */}
+      <a
+        href={calUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          display:'flex',alignItems:'center',justifyContent:'center',gap:10,
+          background:'#fff',border:'1.5px solid var(--rule)',borderRadius:'var(--radius-pill)',
+          padding:'12px 24px',marginBottom:24,textDecoration:'none',color:'var(--ink)',
+          fontFamily:'var(--font)',fontWeight:500,fontSize:14,
+          transition:'border-color 0.2s,box-shadow 0.2s',
+        }}
+        onMouseEnter={e=>{e.currentTarget.style.borderColor='#4285F4';e.currentTarget.style.boxShadow='0 0 0 3px rgba(66,133,244,0.12)';}}
+        onMouseLeave={e=>{e.currentTarget.style.borderColor='var(--rule)';e.currentTarget.style.boxShadow='none';}}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="4" width="18" height="18" rx="2" stroke="#4285F4" strokeWidth="2"/>
+          <path d="M16 2v4M8 2v4M3 10h18" stroke="#4285F4" strokeWidth="2" strokeLinecap="round"/>
+          <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01" stroke="#4285F4" strokeWidth="2" strokeLinecap="round"/>
+        </svg>
+        Add to Google Calendar
+      </a>
       <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap'}}>
         <a href="https://wa.me/61468704268" target="_blank" rel="noopener noreferrer" className="btn-primary">WhatsApp Us</a>
         <button className="btn-secondary" onClick={()=>navigate('/')}>Back to Home</button>

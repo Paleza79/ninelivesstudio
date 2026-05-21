@@ -42,20 +42,20 @@ function BookingRow({ b, spaces, onSelect }) {
     <tr onClick={() => onSelect(b)} style={{ cursor: 'pointer', borderBottom: '1px solid var(--rule)' }}
       onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-alt)'}
       onMouseLeave={e => e.currentTarget.style.background = ''}>
-      <td style={{ padding: '12px 16px', fontSize: 14 }}>{b.booking_date}</td>
-      <td style={{ padding: '12px 8px', fontSize: 13 }}>{b.start_time?.slice(0,5)}–{b.end_time?.slice(0,5)}</td>
-      <td style={{ padding: '12px 8px' }}>
+      <td data-label="Date" style={{ padding: '12px 16px', fontSize: 14 }}>{b.booking_date}</td>
+      <td data-label="Time" style={{ padding: '12px 8px', fontSize: 13 }}>{b.start_time?.slice(0,5)}–{b.end_time?.slice(0,5)}</td>
+      <td data-label="Space" style={{ padding: '12px 8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <div style={{ width: 8, height: 8, borderRadius: '50%', background: space?.color_hex }} />
           <span style={{ fontSize: 13 }}>{space?.name}</span>
         </div>
       </td>
-      <td style={{ padding: '12px 8px', fontSize: 13 }}>{b.client_name || '—'}</td>
-      <td style={{ padding: '12px 8px', fontSize: 13 }}>{b.shoot_type || '—'}</td>
-      <td style={{ padding: '12px 8px', fontSize: 13 }}>{b.duration_hours}h</td>
-      <td style={{ padding: '12px 8px', fontSize: 13 }}>{b.total_price ? formatCurrency(b.total_price) : '—'}</td>
-      <td style={{ padding: '12px 8px' }}><span className={`badge ${typeCls}`}>{typeLabel}</span></td>
-      <td style={{ padding: '12px 8px' }}><span className={`badge ${b.status === 'confirmed' ? 'badge-available' : 'badge-full'}`}>{b.status}</span></td>
+      <td data-label="Client" style={{ padding: '12px 8px', fontSize: 13 }}>{b.client_name || '—'}</td>
+      <td data-label="Shoot" style={{ padding: '12px 8px', fontSize: 13 }}>{b.shoot_type || '—'}</td>
+      <td data-label="Duration" style={{ padding: '12px 8px', fontSize: 13 }}>{b.duration_hours}h</td>
+      <td data-label="Total" style={{ padding: '12px 8px', fontSize: 13 }}>{b.total_price ? formatCurrency(b.total_price) : '—'}</td>
+      <td data-label="Type" style={{ padding: '12px 8px' }}><span className={`badge ${typeCls}`}>{typeLabel}</span></td>
+      <td data-label="Status" style={{ padding: '12px 8px' }}><span className={`badge ${b.status === 'confirmed' ? 'badge-available' : 'badge-full'}`}>{b.status}</span></td>
     </tr>
   );
 }
@@ -376,7 +376,7 @@ export default function AdminPage() {
 
       <div className="bs-container" style={{ paddingTop: 40, paddingBottom: 80 }}>
         {/* Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 40 }}>
+        <div className="admin-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 40 }}>
           {[
             ['Bookings Today', stats.today],
             ['Bookings This Month', stats.thisMonth],
@@ -390,7 +390,7 @@ export default function AdminPage() {
         </div>
 
         {/* Filters */}
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 24, alignItems: 'center' }}>
+        <div className="admin-filters" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 24, alignItems: 'center' }}>
           <select className="bs-select" style={{ width: 160 }} value={filterSpace} onChange={e => setFilterSpace(e.target.value)}>
             <option value="">All Spaces</option>
             {spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -423,7 +423,7 @@ export default function AdminPage() {
             <div style={{ textAlign: 'center', padding: 48, color: 'var(--ink-muted)' }}>No bookings match the current filter.</div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ background: 'var(--bg-alt)' }}>
                     {['Date','Time','Space','Client','Shoot Type','Duration','Total','Type','Status'].map(h => (
