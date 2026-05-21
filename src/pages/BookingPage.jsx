@@ -354,6 +354,22 @@ export default function BookingPage() {
         total_price:total,booking_type:'online',status:'confirmed',
       }).select().single();
       if(error)throw error;
+
+      // Send confirmation emails via Edge Function
+      try {
+        await fetch('https://ecrrwozzlrciyvldogtc.supabase.co/functions/v1/send-booking-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...data,
+            space_name: space.name,
+            space_color: space.color_hex,
+          }),
+        });
+      } catch(emailErr) {
+        console.warn('Email send failed (non-blocking):', emailErr);
+      }
+
       setConfirmed(data);
     }catch(e){
       alert('Booking failed: '+e.message);
