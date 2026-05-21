@@ -63,16 +63,26 @@ function BookingRow({ b, spaces, onSelect }) {
 // ── Booking Detail Panel ─────────────────────────────────────────────────────
 function DetailPanel({ booking, spaces, onClose, onUpdate }) {
   const [cancelling, setCancelling] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   if (!booking) return null;
   const space = spaces.find(s => s.id === booking.space_id);
 
   const cancel = async () => {
-    if (!confirm('Cancel this booking?')) return;
+    if (!confirm('Cancel this booking? It will remain in the list as cancelled.')) return;
     setCancelling(true);
     await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', booking.id);
     onUpdate();
     onClose();
     setCancelling(false);
+  };
+
+  const deleteBooking = async () => {
+    if (!confirm('Permanently DELETE this booking? This cannot be undone.')) return;
+    setDeleting(true);
+    await supabase.from('bookings').delete().eq('id', booking.id);
+    onUpdate();
+    onClose();
+    setDeleting(false);
   };
 
   const rows = [
@@ -108,11 +118,25 @@ function DetailPanel({ booking, spaces, onClose, onUpdate }) {
           </div>
         )}
         {booking.status !== 'cancelled' && (
-          <button className="btn-primary" style={{ marginTop: 24, background: 'var(--red-full)', width: '100%' }}
+          <button className="btn-primary" style={{ marginTop: 24, background: '#c0392b', width: '100%' }}
             onClick={cancel} disabled={cancelling}>
             {cancelling ? 'Cancelling…' : 'Cancel Booking'}
           </button>
         )}
+        <button
+          onClick={deleteBooking}
+          disabled={deleting}
+          style={{
+            marginTop: 10, width: '100%', padding: '12px', borderRadius: 'var(--radius-pill)',
+            border: '1.5px solid #c0392b', background: 'transparent',
+            color: '#c0392b', fontFamily: 'var(--font)', fontWeight: 500, fontSize: 14,
+            cursor: 'pointer', transition: 'background 0.2s, color 0.2s',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = '#c0392b'; e.currentTarget.style.color = '#fff'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#c0392b'; }}
+        >
+          {deleting ? 'Deleting…' : '🗑 Delete Permanently'}
+        </button>
       </div>
     </div>
   );
