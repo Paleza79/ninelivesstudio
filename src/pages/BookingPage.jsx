@@ -391,9 +391,9 @@ export default function BookingPage() {
       }).select().single();
       if(error)throw error;
 
-      // Send confirmation emails via Edge Function
+      // Send confirmation emails + create Google Calendar event
       try {
-        await fetch('https://ecrrwozzlrciyvldogtc.supabase.co/functions/v1/send-booking-email', {
+        const fnRes = await fetch('https://ecrrwozzlrciyvldogtc.supabase.co/functions/v1/send-booking-email', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -402,8 +402,13 @@ export default function BookingPage() {
             space_color: space.color_hex,
           }),
         });
+        const fnData = await fnRes.json();
+        // Save calendar event ID so admin can delete it from Calendar later
+        if (fnData?.calendar_event_id && data?.id) {
+          await supabase.from('bookings').update({ calendar_event_id: fnData.calendar_event_id }).eq('id', data.id);
+        }
       } catch(emailErr) {
-        console.warn('Email send failed (non-blocking):', emailErr);
+        console.warn('Email/calendar failed (non-blocking):', emailErr);
       }
 
       setConfirmed(data);

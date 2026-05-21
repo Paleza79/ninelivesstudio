@@ -67,9 +67,22 @@ function DetailPanel({ booking, spaces, onClose, onUpdate }) {
   if (!booking) return null;
   const space = spaces.find(s => s.id === booking.space_id);
 
+  // Remove event from Google Calendar if we have an event ID
+  const syncCalendarRemove = async (calEventId) => {
+    if (!calEventId) return;
+    try {
+      await fetch('https://ecrrwozzlrciyvldogtc.supabase.co/functions/v1/send-booking-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', calendar_event_id: calEventId }),
+      });
+    } catch (e) { console.warn('Calendar sync failed:', e); }
+  };
+
   const cancel = async () => {
     if (!confirm('Cancel this booking? It will remain in the list as cancelled.')) return;
     setCancelling(true);
+    await syncCalendarRemove(booking.calendar_event_id);
     await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', booking.id);
     onUpdate();
     onClose();
@@ -79,6 +92,7 @@ function DetailPanel({ booking, spaces, onClose, onUpdate }) {
   const deleteBooking = async () => {
     if (!confirm('Permanently DELETE this booking? This cannot be undone.')) return;
     setDeleting(true);
+    await syncCalendarRemove(booking.calendar_event_id);
     await supabase.from('bookings').delete().eq('id', booking.id);
     onUpdate();
     onClose();
