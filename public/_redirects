@@ -1,0 +1,9 @@
+/*
+  Catch-all redirect for React Router client-side routing
+*/
+/* index.html  200 */
+
+/availability   /index.html   200
+/book           /index.html   200
+/admin          /index.html   200
+/book/*         /index.html   200
