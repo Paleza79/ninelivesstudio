@@ -308,6 +308,17 @@ body {
   .admin-stats .bs-card { padding: 14px 10px !important; }
   .admin-stats .bs-card > div:first-child { font-size: 20px !important; }
   .admin-stats .bs-small { font-size: 10px !important; }
+  /* Show cards, hide table */
+  .admin-cards-mobile { display: block !important; }
+  .admin-table-desktop { display: none !important; }
+}
+
+@media (min-width: 769px) {
+  .booking-summary-mobile { display: none !important; }
+  .admin-nav-mobile { display: none !important; }
+  /* Hide cards, show table */
+  .admin-cards-mobile { display: none !important; }
+  .admin-table-desktop { display: block !important; }
 }
 
 @media (max-width: 480px) {

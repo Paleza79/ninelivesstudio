@@ -33,13 +33,59 @@ function LoginScreen({ onLogin }) {
   );
 }
 
-// ── Booking Row ──────────────────────────────────────────────────────────────
+// ── Booking Row (desktop table) + Mobile Card ───────────────────────────────
+// Mobile card: compact single-line per booking
+function BookingCard({ b, spaces, onSelect }) {
+  const space = spaces.find(s => s.id === b.space_id);
+  const typeCls = b.booking_type === 'online' ? 'badge-confirmed' : b.is_admin_block ? 'badge-block' : 'badge-walkin';
+  const typeLabel = b.is_admin_block ? 'Block' : b.booking_type === 'online' ? 'Online' : 'Walk-in';
+  const statusCls = b.status === 'confirmed' ? 'badge-available' : b.status === 'pending' ? 'badge-partial' : 'badge-full';
+  return (
+    <div
+      className="admin-mobile-card"
+      onClick={() => onSelect(b)}
+      style={{
+        background: '#fff', border: '1.5px solid var(--rule)', borderRadius: 14,
+        padding: '14px 16px', marginBottom: 10, cursor: 'pointer',
+        transition: 'box-shadow 0.15s, border-color 0.15s',
+        borderLeft: `4px solid ${space?.color_hex || 'var(--rule)'}`,
+      }}
+      onTouchStart={e => e.currentTarget.style.boxShadow = 'var(--shadow-md)'}
+      onTouchEnd={e => e.currentTarget.style.boxShadow = ''}
+    >
+      {/* Row 1: date+time and badges */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+        <div>
+          <span style={{ fontSize: 14, fontWeight: 600 }}>{b.booking_date}</span>
+          <span style={{ fontSize: 12, color: 'var(--ink-muted)', marginLeft: 8 }}>
+            {b.start_time?.slice(0,5)}–{b.end_time?.slice(0,5)}
+          </span>
+        </div>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <span className={`badge ${typeCls}`}>{typeLabel}</span>
+          <span className={`badge ${statusCls}`}>{b.status}</span>
+        </div>
+      </div>
+      {/* Row 2: space dot + name, client, total */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: space?.color_hex, flexShrink: 0 }} />
+          <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>{space?.name}</span>
+          {b.client_name && <span style={{ fontSize: 13, color: 'var(--ink)', fontWeight: 500, marginLeft: 6 }}>· {b.client_name}</span>}
+        </div>
+        {b.total_price ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--terracotta)' }}>{formatCurrency(b.total_price)}</span> : null}
+      </div>
+    </div>
+  );
+}
+
+// Desktop table row
 function BookingRow({ b, spaces, onSelect }) {
   const space = spaces.find(s => s.id === b.space_id);
   const typeCls = b.booking_type === 'online' ? 'badge-confirmed' : b.is_admin_block ? 'badge-block' : 'badge-walkin';
   const typeLabel = b.is_admin_block ? 'Block' : b.booking_type === 'online' ? 'Online' : 'Walk-in';
   return (
-    <tr onClick={() => onSelect(b)} style={{ cursor: 'pointer', borderBottom: '1px solid var(--rule)' }}
+    <tr className="admin-desktop-row" onClick={() => onSelect(b)} style={{ cursor: 'pointer', borderBottom: '1px solid var(--rule)' }}
       onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-alt)'}
       onMouseLeave={e => e.currentTarget.style.background = ''}>
       <td data-label="Date" style={{ padding: '12px 16px', fontSize: 14 }}>{b.booking_date}</td>
@@ -55,7 +101,7 @@ function BookingRow({ b, spaces, onSelect }) {
       <td data-label="Duration" style={{ padding: '12px 8px', fontSize: 13 }}>{b.duration_hours}h</td>
       <td data-label="Total" style={{ padding: '12px 8px', fontSize: 13 }}>{b.total_price ? formatCurrency(b.total_price) : '—'}</td>
       <td data-label="Type" style={{ padding: '12px 8px' }}><span className={`badge ${typeCls}`}>{typeLabel}</span></td>
-      <td data-label="Status" style={{ padding: '12px 8px' }}><span className={`badge ${b.status === 'confirmed' ? 'badge-available' : 'badge-full'}`}>{b.status}</span></td>
+      <td data-label="Status" style={{ padding: '12px 8px' }}><span className={`badge ${b.status === 'confirmed' ? 'badge-available' : b.status === 'pending' ? 'badge-partial' : 'badge-full'}`}>{b.status}</span></td>
     </tr>
   );
 }
@@ -527,20 +573,27 @@ export default function AdminPage() {
           ) : filtered.length === 0 ? (
             <div style={{ textAlign: 'center', padding: 48, color: 'var(--ink-muted)' }}>No bookings match the current filter.</div>
           ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr style={{ background: 'var(--bg-alt)' }}>
-                    {['Date','Time','Space','Client','Shoot Type','Duration','Total','Type','Status'].map(h => (
-                      <th key={h} style={{ padding: '10px 8px', textAlign: 'left', fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map(b => <BookingRow key={b.id} b={b} spaces={spaces} onSelect={setSelected} />)}
-                </tbody>
-              </table>
-            </div>
+            <>
+              {/* Mobile cards */}
+              <div className="admin-cards-mobile" style={{ padding: '12px 12px 4px' }}>
+                {filtered.map(b => <BookingCard key={b.id} b={b} spaces={spaces} onSelect={setSelected} />)}
+              </div>
+              {/* Desktop table */}
+              <div className="admin-table-desktop" style={{ overflowX: 'auto' }}>
+                <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr style={{ background: 'var(--bg-alt)' }}>
+                      {['Date','Time','Space','Client','Shoot Type','Duration','Total','Type','Status'].map(h => (
+                        <th key={h} style={{ padding: '10px 8px', textAlign: 'left', fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map(b => <BookingRow key={b.id} b={b} spaces={spaces} onSelect={setSelected} />)}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
           {/* Legend */}
           <div style={{ padding: '16px 24px', borderTop: '1px solid var(--rule)' }}>
