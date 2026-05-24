@@ -494,7 +494,8 @@ export default function AdminPage() {
     <div style={{ minHeight: '100vh', background: 'var(--bg)', fontFamily: 'Poppins, sans-serif' }}>
       {/* Top bar */}
       <div style={{ background: 'var(--ink)', color: '#f3f1e8', padding: '0 16px', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 100 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        {/* Logo — left on desktop, centered on mobile via CSS */}
+        <div className="admin-nav-logo-wrap" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <img src="/images/logo_white.svg" alt="Nine Lives Studio" style={{ height: 20 }} />
           <span className="admin-panel-label" style={{ fontSize: 12, opacity: 0.6, borderLeft: '1px solid rgba(255,255,255,0.2)', paddingLeft: 12 }}>Admin Panel</span>
         </div>

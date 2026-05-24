@@ -313,6 +313,12 @@ body {
 @media (max-width: 768px) {
   .admin-nav-desktop { display: none !important; }
   .admin-panel-label { display: none; }
+  /* Center logo on mobile */
+  .admin-nav-logo-wrap {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
   /* Stats: always 3 cols on mobile, compact */
   .admin-stats { grid-template-columns: repeat(3,1fr) !important; gap: 8px !important; margin-bottom: 20px !important; }
   .admin-stats .bs-card { padding: 12px 8px !important; text-align: center; }
