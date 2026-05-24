@@ -752,11 +752,23 @@ const Footer = ({ setView }) => {
           </div>
         </div>
       </div>
-      <div style={{ marginTop: 80, paddingTop: 40, borderTop: '1px solid rgba(243,241,232,0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, color: 'rgba(243,241,232,0.4)', fontFamily: 'Poppins', fontWeight: 400 }}>
+      {/* Acknowledgement of Country */}
+      <div style={{ marginTop: 60, paddingTop: 32, borderTop: '1px solid rgba(243,241,232,0.08)', maxWidth: 1280, margin: '60px auto 0' }}>
+        <div style={{ borderTop: '1px solid rgba(243,241,232,0.08)', paddingTop: 28, paddingBottom: 20 }}>
+          <div style={{ fontFamily: 'Poppins', fontSize: 10, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(243,241,232,0.35)', marginBottom: 8 }}>
+            Acknowledgement of Country
+          </div>
+          <p style={{ fontFamily: 'Poppins', fontSize: 11, fontWeight: 400, color: 'rgba(243,241,232,0.3)', lineHeight: 1.8, maxWidth: 820 }}>
+            Ninelives Studio acknowledges the Traditional Owners and ongoing Custodians of the lands on which we are privileged to live and work around Australia. We pay our respects to Elders past and present and recognise all First Nations Peoples who have cared for Country for generations.
+          </p>
+        </div>
+      </div>
+      <div style={{ paddingTop: 20, paddingBottom: 0, borderTop: '1px solid rgba(243,241,232,0.08)', maxWidth: 1280, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, color: 'rgba(243,241,232,0.4)', fontFamily: 'Poppins', fontWeight: 400 }}>
         <div>Copyright © Nine Lives Studio 2026. All rights reserved.</div>
         <div>Website by Bubble Monkey Inc.</div>
       </div>
     </footer>
+
   );
 };
 
