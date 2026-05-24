@@ -283,8 +283,8 @@ function WalkinForm({ spaces, onClose, onSaved }) {
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <div style={{ background: '#fff', borderRadius: 20, padding: 36, width: '100%', maxWidth: 520, maxHeight: '90vh', overflowY: 'auto', position: 'relative' }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 200, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 0, overflowY: 'auto' }} onClick={e => e.target === e.currentTarget && onClose()}>
+      <div style={{ background: '#fff', borderRadius: '20px 20px 0 0', padding: '28px 24px 40px', width: '100%', maxWidth: 520, maxHeight: '92vh', overflowY: 'auto', position: 'relative', WebkitOverflowScrolling: 'touch' }}>
         <button onClick={onClose} style={{ position: 'absolute', top: 20, right: 20, background: 'none', border: 'none', fontSize: 24, cursor: 'pointer' }}>✕</button>
         <h3 style={{ fontFamily: 'Poppins', fontSize: 20, fontWeight: 500, marginBottom: 24 }}>Add Walk-in Booking</h3>
         <form onSubmit={save}>
@@ -296,7 +296,7 @@ function WalkinForm({ spaces, onClose, onSaved }) {
                 {spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="admin-form-grid">
               <div className="bs-field">
                 <label className="bs-label-field">Date *</label>
                 <input type="date" className="bs-input" required value={form.date} onChange={upd('date')} />
@@ -319,7 +319,7 @@ function WalkinForm({ spaces, onClose, onSaved }) {
               <label className="bs-label-field">Client Name *</label>
               <input className="bs-input" required value={form.name} onChange={upd('name')} placeholder="Jane Smith" />
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="admin-form-grid">
               <div className="bs-field">
                 <label className="bs-label-field">Phone</label>
                 <input className="bs-input" value={form.phone} onChange={upd('phone')} />

@@ -303,6 +303,13 @@ body {
   .admin-nav-mobile { display: none !important; }
 }
 
+/* ── Admin form grid (2-col → 1-col on mobile) ── */
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
 @media (max-width: 768px) {
   .admin-nav-desktop { display: none !important; }
   .admin-panel-label { display: none; }
@@ -316,6 +323,8 @@ body {
   .admin-table-desktop { display: none !important; }
   /* Prevent any child from causing overflow */
   .bs-container, .bs-container-sm { overflow-x: hidden; }
+  /* Form grids collapse to 1 col */
+  .admin-form-grid { grid-template-columns: 1fr !important; }
 }
 
 @media (min-width: 769px) {
