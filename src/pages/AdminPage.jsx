@@ -348,35 +348,58 @@ function WalkinForm({ spaces, onClose, onSaved }) {
 
 // ── Block Space Form ─────────────────────────────────────────────────────────
 function BlockForm({ spaces, onClose, onSaved }) {
+  // blockMode: 'slot' = bloquear franja horaria específica | 'day' = cerrar día(s) completo(s)
+  const [blockMode, setBlockMode] = useState('slot');
+  // Para modo 'slot': un solo espacio, fecha, hora, duración
   const [form, setForm] = useState({ spaceId: '', date: '', startHour: '', duration: 2, reason: 'maintenance', note: '' });
+  // Para modo 'day': rango de fechas, qué días de la semana, qué espacios
+  const [dayForm, setDayForm] = useState({ dateFrom: '', dateTo: '', dayFilter: 'all', spaceScope: 'single', spaceId: '', reason: 'closed', note: '' });
   const [saving, setSaving] = useState(false);
-  const upd = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
+  const [preview, setPreview] = useState([]);
 
-  const save = async e => {
+  const upd = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
+  const updDay = k => e => setDayForm(f => ({ ...f, [k]: e.target.value }));
+
+  // Generar preview de días que se van a cerrar
+  useEffect(() => {
+    if (blockMode !== 'day' || !dayForm.dateFrom || !dayForm.dateTo) { setPreview([]); return; }
+    const from = new Date(dayForm.dateFrom + 'T00:00:00');
+    const to   = new Date(dayForm.dateTo   + 'T00:00:00');
+    if (to < from) { setPreview([]); return; }
+    const days = [];
+    for (let d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) {
+      const dow = d.getDay(); // 0=Dom, 6=Sáb
+      if (dayForm.dayFilter === 'weekdays' && (dow === 0 || dow === 6)) continue;
+      if (dayForm.dayFilter === 'weekends' && dow !== 0 && dow !== 6) continue;
+      days.push(d.toISOString().slice(0, 10));
+    }
+    setPreview(days);
+  }, [blockMode, dayForm.dateFrom, dayForm.dateTo, dayForm.dayFilter]);
+
+  // ── Guardar bloqueo de franja horaria (modo existente) ───────────────────
+  const saveSlot = async e => {
     e.preventDefault();
     setSaving(true);
     const sh = Number(form.startHour);
     const eh = sh + Number(form.duration);
     const space = spaces.find(s => s.id === form.spaceId);
     try {
-      const inserts = [{
-        reference_code: generateReferenceCode(),
-        space_id: form.spaceId,
+      const base = {
         booking_date: form.date,
         start_time: `${String(sh).padStart(2,'0')}:00:00`,
-        end_time: `${String(eh).padStart(2,'0')}:00:00`,
+        end_time:   `${String(eh).padStart(2,'0')}:00:00`,
         duration_hours: form.duration,
         base_price: 0, total_price: 0,
         booking_type: 'admin_block', status: 'confirmed',
         is_admin_block: true,
         admin_block_reason: form.reason,
         admin_block_note: form.note || null,
-      }];
-      // If full-studio, add blocks for studio-hire and cyclorama
+      };
+      const inserts = [{ ...base, reference_code: generateReferenceCode(), space_id: form.spaceId }];
       if (space?.slug === 'full-studio') {
         ['studio-hire','cyclorama'].forEach(slug => {
           const s = spaces.find(x => x.slug === slug);
-          if (s) inserts.push({ ...inserts[0], reference_code: generateReferenceCode(), space_id: s.id });
+          if (s) inserts.push({ ...base, reference_code: generateReferenceCode(), space_id: s.id });
         });
       }
       await supabase.from('bookings').insert(inserts);
@@ -385,58 +408,489 @@ function BlockForm({ spaces, onClose, onSaved }) {
     finally { setSaving(false); }
   };
 
+  // ── Guardar cierre de días completos ────────────────────────────────────
+  const saveDays = async e => {
+    e.preventDefault();
+    if (preview.length === 0) { alert('No hay días en el rango seleccionado con ese filtro.'); return; }
+    if (!confirm(`¿Cerrar ${preview.length} día(s)? Esto creará ${preview.length} bloqueo(s) de día completo.`)) return;
+    setSaving(true);
+    try {
+      // Determinar qué espacios bloquear
+      let spaceIds = [];
+      if (dayForm.spaceScope === 'all') {
+        spaceIds = spaces.map(s => s.id);
+      } else {
+        const space = spaces.find(s => s.id === dayForm.spaceId);
+        spaceIds = [dayForm.spaceId];
+        if (space?.slug === 'full-studio') {
+          ['studio-hire','cyclorama'].forEach(slug => {
+            const s = spaces.find(x => x.slug === slug);
+            if (s && !spaceIds.includes(s.id)) spaceIds.push(s.id);
+          });
+        }
+      }
+      // Construir todos los inserts (una fila por día × por espacio)
+      const inserts = [];
+      for (const dateStr of preview) {
+        for (const spaceId of spaceIds) {
+          inserts.push({
+            reference_code: generateReferenceCode(),
+            space_id: spaceId,
+            booking_date: dateStr,
+            start_time: '08:00:00',
+            end_time:   '21:00:00',
+            duration_hours: 13,
+            base_price: 0, total_price: 0,
+            booking_type: 'admin_block', status: 'confirmed',
+            is_admin_block: true,
+            admin_block_reason: dayForm.reason,
+            admin_block_note: dayForm.note || null,
+          });
+        }
+      }
+      // Insertar en lotes de 50 para evitar límites
+      for (let i = 0; i < inserts.length; i += 50) {
+        await supabase.from('bookings').insert(inserts.slice(i, i + 50));
+      }
+      onSaved(); onClose();
+    } catch (err) { alert(err.message); }
+    finally { setSaving(false); }
+  };
+
+  const DAY_NAMES = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const previewLabel = preview.map(d => {
+    const dt = new Date(d + 'T00:00:00');
+    return `${DAY_NAMES[dt.getDay()]} ${d}`;
+  });
+
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 200, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: '0', overflowY: 'auto' }} onClick={e => e.target === e.currentTarget && onClose()}>
-      <div style={{ background: '#fff', borderRadius: '20px 20px 0 0', padding: '28px 24px 40px', width: '100%', maxWidth: 480, maxHeight: '92vh', overflowY: 'auto', position: 'relative', WebkitOverflowScrolling: 'touch' }}>
+      <div style={{ background: '#fff', borderRadius: '20px 20px 0 0', padding: '28px 24px 40px', width: '100%', maxWidth: 520, maxHeight: '92vh', overflowY: 'auto', position: 'relative', WebkitOverflowScrolling: 'touch' }}>
         <button onClick={onClose} style={{ position: 'absolute', top: 20, right: 20, background: 'none', border: 'none', fontSize: 24, cursor: 'pointer' }}>✕</button>
-        <h3 style={{ fontFamily: 'Poppins', fontSize: 20, fontWeight: 500, marginBottom: 24 }}>Block a Space</h3>
-        <form onSubmit={save}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="bs-field">
-              <label className="bs-label-field">Space *</label>
-              <select className="bs-select" required value={form.spaceId} onChange={upd('spaceId')}>
-                <option value="">Select…</option>
-                {spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-            </div>
-            <div className="admin-form-grid">
+        <h3 style={{ fontFamily: 'Poppins', fontSize: 20, fontWeight: 500, marginBottom: 20 }}>Block / Close</h3>
+
+        {/* Mode toggle */}
+        <div style={{ display: 'flex', gap: 8, marginBottom: 24, background: 'var(--bg-alt)', borderRadius: 12, padding: 4 }}>
+          {[['slot','🕐 Franja horaria'],['day','📅 Cerrar día(s)']].map(([m, label]) => (
+            <button key={m} type="button" onClick={() => setBlockMode(m)}
+              style={{
+                flex: 1, padding: '10px 8px', borderRadius: 10, border: 'none', cursor: 'pointer',
+                fontFamily: 'var(--font)', fontSize: 13, fontWeight: 500, transition: 'all 0.15s',
+                background: blockMode === m ? 'var(--ink)' : 'transparent',
+                color: blockMode === m ? '#f3f1e8' : 'var(--ink-muted)',
+              }}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* ── MODO FRANJA HORARIA (original) ── */}
+        {blockMode === 'slot' && (
+          <form onSubmit={saveSlot}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div className="bs-field">
-                <label className="bs-label-field">Date *</label>
-                <input type="date" className="bs-input" required value={form.date} onChange={upd('date')} />
-              </div>
-              <div className="bs-field">
-                <label className="bs-label-field">Start *</label>
-                <select className="bs-select" required value={form.startHour} onChange={upd('startHour')}>
-                  <option value="">Hour…</option>
-                  {Array.from({length:13},(_,i)=>8+i).map(h => <option key={h} value={h}>{formatTime(h)}</option>)}
+                <label className="bs-label-field">Space *</label>
+                <select className="bs-select" required value={form.spaceId} onChange={upd('spaceId')}>
+                  <option value="">Select…</option>
+                  {spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </div>
+              <div className="admin-form-grid">
+                <div className="bs-field">
+                  <label className="bs-label-field">Date *</label>
+                  <input type="date" className="bs-input" required value={form.date} onChange={upd('date')} />
+                </div>
+                <div className="bs-field">
+                  <label className="bs-label-field">Start *</label>
+                  <select className="bs-select" required value={form.startHour} onChange={upd('startHour')}>
+                    <option value="">Hour…</option>
+                    {Array.from({length:13},(_,i)=>8+i).map(h => <option key={h} value={h}>{formatTime(h)}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="bs-field">
+                <label className="bs-label-field">Duration (hours) *</label>
+                <select className="bs-select" value={form.duration} onChange={upd('duration')}>
+                  {[1,2,3,4,5,6,7,8,9,10,11,12,13].map(d => <option key={d} value={d}>{d}h</option>)}
+                </select>
+              </div>
+              <div className="bs-field">
+                <label className="bs-label-field">Reason *</label>
+                <select className="bs-select" required value={form.reason} onChange={upd('reason')}>
+                  <option value="maintenance">Maintenance</option>
+                  <option value="private_event">Private Event</option>
+                  <option value="staff_use">Staff Use</option>
+                  <option value="closed">Closed</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div className="bs-field">
+                <label className="bs-label-field">Note (optional)</label>
+                <input className="bs-input" value={form.note} onChange={upd('note')} />
+              </div>
             </div>
-            <div className="bs-field">
-              <label className="bs-label-field">Duration (hours) *</label>
-              <select className="bs-select" value={form.duration} onChange={upd('duration')}>
-                {[1,2,3,4,5,6,7,8,9,10,11,12,13].map(d => <option key={d} value={d}>{d}h</option>)}
-              </select>
+            <button className="btn-primary full-width" style={{ marginTop: 24 }} type="submit" disabled={saving}>
+              {saving ? 'Saving…' : 'Block Space'}
+            </button>
+          </form>
+        )}
+
+        {/* ── MODO CERRAR DÍAS ── */}
+        {blockMode === 'day' && (
+          <form onSubmit={saveDays}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+
+              {/* Rango de fechas */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div className="bs-field">
+                  <label className="bs-label-field">Desde *</label>
+                  <input type="date" className="bs-input" required value={dayForm.dateFrom} onChange={updDay('dateFrom')} />
+                </div>
+                <div className="bs-field">
+                  <label className="bs-label-field">Hasta *</label>
+                  <input type="date" className="bs-input" required value={dayForm.dateTo} onChange={updDay('dateTo')}
+                    min={dayForm.dateFrom} />
+                </div>
+              </div>
+
+              {/* Filtro de días */}
+              <div className="bs-field">
+                <label className="bs-label-field">Días de la semana a cerrar *</label>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+                  {[
+                    ['all',      '📅 Todos los días'],
+                    ['weekdays', '🗓 Solo entre semana (Lun–Vie)'],
+                    ['weekends', '🏖 Solo fines de semana (Sáb–Dom)'],
+                  ].map(([val, label]) => (
+                    <button key={val} type="button"
+                      onClick={() => setDayForm(f => ({ ...f, dayFilter: val }))}
+                      style={{
+                        padding: '8px 14px', borderRadius: 20, border: '1.5px solid',
+                        cursor: 'pointer', fontFamily: 'var(--font)', fontSize: 12, fontWeight: 500,
+                        transition: 'all 0.15s',
+                        borderColor: dayForm.dayFilter === val ? 'var(--ink)' : 'var(--rule)',
+                        background: dayForm.dayFilter === val ? 'var(--ink)' : 'transparent',
+                        color: dayForm.dayFilter === val ? '#f3f1e8' : 'var(--ink-muted)',
+                      }}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Alcance de espacios */}
+              <div className="bs-field">
+                <label className="bs-label-field">Espacios a bloquear *</label>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+                  {[
+                    ['all',    '🏢 Todos los espacios'],
+                    ['single', '📍 Un espacio específico'],
+                  ].map(([val, label]) => (
+                    <button key={val} type="button"
+                      onClick={() => setDayForm(f => ({ ...f, spaceScope: val }))}
+                      style={{
+                        padding: '8px 14px', borderRadius: 20, border: '1.5px solid',
+                        cursor: 'pointer', fontFamily: 'var(--font)', fontSize: 12, fontWeight: 500,
+                        transition: 'all 0.15s',
+                        borderColor: dayForm.spaceScope === val ? 'var(--ink)' : 'var(--rule)',
+                        background: dayForm.spaceScope === val ? 'var(--ink)' : 'transparent',
+                        color: dayForm.spaceScope === val ? '#f3f1e8' : 'var(--ink-muted)',
+                      }}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {dayForm.spaceScope === 'single' && (
+                  <select className="bs-select" required style={{ marginTop: 10 }}
+                    value={dayForm.spaceId} onChange={updDay('spaceId')}>
+                    <option value="">Seleccionar espacio…</option>
+                    {spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
+                )}
+              </div>
+
+              {/* Motivo */}
+              <div className="bs-field">
+                <label className="bs-label-field">Motivo *</label>
+                <select className="bs-select" required value={dayForm.reason} onChange={updDay('reason')}>
+                  <option value="closed">Closed / Studio Closed</option>
+                  <option value="maintenance">Maintenance</option>
+                  <option value="private_event">Private Event</option>
+                  <option value="holiday">Public Holiday</option>
+                  <option value="staff_use">Staff Use</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+
+              {/* Nota */}
+              <div className="bs-field">
+                <label className="bs-label-field">Nota (opcional)</label>
+                <input className="bs-input" value={dayForm.note} onChange={updDay('note')}
+                  placeholder="Ej: Navidad, mantenimiento anual…" />
+              </div>
+
+              {/* Preview de días */}
+              {preview.length > 0 && (
+                <div style={{ background: '#F0FDF4', border: '1px solid #86EFAC', borderRadius: 12, padding: 14 }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: '#166534', marginBottom: 8, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                    ✅ {preview.length} día(s) a cerrar
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    {previewLabel.slice(0, 20).map(d => (
+                      <span key={d} style={{ fontSize: 11, background: '#DCFCE7', color: '#166534', padding: '3px 8px', borderRadius: 8, fontWeight: 500 }}>{d}</span>
+                    ))}
+                    {previewLabel.length > 20 && (
+                      <span style={{ fontSize: 11, color: '#166534', padding: '3px 8px' }}>+{previewLabel.length - 20} más…</span>
+                    )}
+                  </div>
+                </div>
+              )}
+              {dayForm.dateFrom && dayForm.dateTo && preview.length === 0 && (
+                <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: 12, padding: 12, fontSize: 13, color: '#991B1B' }}>
+                  ⚠ No hay días en ese rango con el filtro seleccionado.
+                </div>
+              )}
             </div>
-            <div className="bs-field">
-              <label className="bs-label-field">Reason *</label>
-              <select className="bs-select" required value={form.reason} onChange={upd('reason')}>
-                <option value="maintenance">Maintenance</option>
-                <option value="private_event">Private Event</option>
-                <option value="staff_use">Staff Use</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-            <div className="bs-field">
-              <label className="bs-label-field">Note (optional)</label>
-              <input className="bs-input" value={form.note} onChange={upd('note')} />
-            </div>
-          </div>
-          <button className="btn-primary full-width" style={{ marginTop: 24 }} type="submit" disabled={saving}>
-            {saving ? 'Saving…' : 'Block Space'}
-          </button>
-        </form>
+
+            <button className="btn-primary full-width"
+              style={{ marginTop: 24, background: preview.length === 0 ? undefined : 'var(--ink)' }}
+              type="submit" disabled={saving || preview.length === 0 || (dayForm.spaceScope === 'single' && !dayForm.spaceId)}>
+              {saving ? 'Guardando…' : `Cerrar ${preview.length > 0 ? preview.length + ' día(s)' : 'días'}`}
+            </button>
+          </form>
+        )}
       </div>
+    </div>
+  );
+}
+
+// ── Stats Panel ──────────────────────────────────────────────────────────────
+function StatsPanel({ bookings, spaces }) {
+  const [period, setPeriod] = useState('month'); // 'month' | '3m' | 'year' | 'all'
+
+  const now = new Date();
+  const periodStart = (() => {
+    if (period === 'month') return new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0,10);
+    if (period === '3m')    return new Date(now.getFullYear(), now.getMonth()-2, 1).toISOString().slice(0,10);
+    if (period === 'year')  return new Date(now.getFullYear(), 0, 1).toISOString().slice(0,10);
+    return '2000-01-01';
+  })();
+
+  const real = bookings.filter(b =>
+    !b.is_admin_block && b.status !== 'cancelled' &&
+    b.booking_date >= periodStart
+  );
+
+  // ── KPIs ────────────────────────────────────────────────────────────────────
+  const totalRevenue = real.reduce((s,b) => s+(Number(b.total_price)||0), 0);
+  const totalBookings = real.length;
+  const totalHours = real.reduce((s,b) => s+(Number(b.duration_hours)||0), 0);
+  const avgValue = totalBookings ? totalRevenue / totalBookings : 0;
+  const onlineCount = real.filter(b => b.booking_type==='online').length;
+  const walkinCount = real.filter(b => b.booking_type==='walkin').length;
+
+  // ── Revenue by month (last 6 months) ────────────────────────────────────────
+  const monthlyData = (() => {
+    const months = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+      const key = d.toISOString().slice(0,7);
+      const label = d.toLocaleDateString('en-AU', { month: 'short', year: '2-digit' });
+      const rev = bookings
+        .filter(b => !b.is_admin_block && b.status!=='cancelled' && b.booking_date?.slice(0,7)===key)
+        .reduce((s,b) => s+(Number(b.total_price)||0), 0);
+      const cnt = bookings.filter(b => !b.is_admin_block && b.status!=='cancelled' && b.booking_date?.slice(0,7)===key).length;
+      months.push({ key, label, rev, cnt });
+    }
+    return months;
+  })();
+  const maxRev = Math.max(...monthlyData.map(m => m.rev), 1);
+
+  // ── By space ────────────────────────────────────────────────────────────────
+  const bySpace = spaces.map(s => {
+    const sb = real.filter(b => b.space_id === s.id);
+    return { name: s.name, color: s.color_hex, count: sb.length, rev: sb.reduce((a,b)=>a+(Number(b.total_price)||0),0) };
+  }).filter(s => s.count > 0).sort((a,b) => b.count - a.count);
+  const maxSpaceCount = Math.max(...bySpace.map(s => s.count), 1);
+
+  // ── By shoot type ───────────────────────────────────────────────────────────
+  const byShoot = (() => {
+    const map = {};
+    real.forEach(b => { if (b.shoot_type) { map[b.shoot_type] = (map[b.shoot_type]||0)+1; } });
+    return Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  })();
+  const maxShoot = Math.max(...byShoot.map(([,c])=>c), 1);
+
+  // ── Peak hours ──────────────────────────────────────────────────────────────
+  const peakHours = (() => {
+    const map = {};
+    real.forEach(b => {
+      if (b.start_time) {
+        const h = parseInt(b.start_time);
+        map[h] = (map[h]||0)+1;
+      }
+    });
+    const hours = Array.from({length:13},(_,i)=>8+i);
+    const maxH = Math.max(...hours.map(h=>map[h]||0), 1);
+    return { data: hours.map(h=>({ h, cnt: map[h]||0 })), max: maxH };
+  })();
+
+  // ── Top clients ─────────────────────────────────────────────────────────────
+  const topClients = (() => {
+    const map = {};
+    real.forEach(b => {
+      if (!b.client_name) return;
+      if (!map[b.client_name]) map[b.client_name] = { name: b.client_name, count: 0, rev: 0 };
+      map[b.client_name].count++;
+      map[b.client_name].rev += Number(b.total_price)||0;
+    });
+    return Object.values(map).sort((a,b)=>b.count-a.count).slice(0,5);
+  })();
+
+  // ── Styles helpers ───────────────────────────────────────────────────────────
+  const card = { background:'#fff', border:'1px solid var(--rule)', borderRadius:16, padding:'20px 24px' };
+  const label11 = { fontSize:11, fontWeight:600, letterSpacing:'0.1em', textTransform:'uppercase', color:'var(--ink-muted)', marginBottom:16 };
+  const kpiStyle = { textAlign:'center', padding:'20px 16px' };
+
+  const PERIODS = [['month','This month'],['3m','Last 3m'],['year','This year'],['all','All time']];
+
+  return (
+    <div>
+      {/* Period selector */}
+      <div style={{ display:'flex', gap:8, marginBottom:28, flexWrap:'wrap', alignItems:'center', justifyContent:'space-between' }}>
+        <h2 style={{ fontFamily:'Poppins', fontSize:20, fontWeight:500, margin:0 }}>Analytics</h2>
+        <div style={{ display:'flex', gap:6, background:'var(--bg-alt)', borderRadius:10, padding:4 }}>
+          {PERIODS.map(([p,l]) => (
+            <button key={p} onClick={() => setPeriod(p)}
+              style={{ padding:'7px 14px', borderRadius:8, border:'none', cursor:'pointer', fontFamily:'var(--font)', fontSize:12, fontWeight:500, transition:'all 0.15s',
+                background: period===p ? 'var(--ink)' : 'transparent',
+                color: period===p ? '#f3f1e8' : 'var(--ink-muted)' }}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* KPI row */}
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))', gap:12, marginBottom:24 }}>
+        {[
+          ['💰', 'Revenue', formatCurrency(totalRevenue), '#b45309'],
+          ['📋', 'Bookings', totalBookings, 'var(--ink)'],
+          ['⏱', 'Hours Booked', `${totalHours}h`, 'var(--ink)'],
+          ['📊', 'Avg. Booking', formatCurrency(avgValue), 'var(--ink)'],
+          ['🌐', 'Online', onlineCount, 'var(--ink)'],
+          ['🚶', 'Walk-ins', walkinCount, 'var(--ink)'],
+        ].map(([icon,lbl,val,color]) => (
+          <div key={lbl} style={{ ...card, ...kpiStyle }}>
+            <div style={{ fontSize:22, marginBottom:6 }}>{icon}</div>
+            <div style={{ fontSize:22, fontWeight:600, color, marginBottom:4 }}>{val}</div>
+            <div style={{ fontSize:11, color:'var(--ink-muted)' }}>{lbl}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Revenue bar chart */}
+      <div style={{ ...card, marginBottom:20 }}>
+        <div style={label11}>Revenue — last 6 months (excl. GST)</div>
+        <div style={{ display:'flex', alignItems:'flex-end', gap:8, height:120 }}>
+          {monthlyData.map(m => (
+            <div key={m.key} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:4 }}>
+              <div style={{ fontSize:10, color:'var(--ink-muted)', fontWeight:500 }}>
+                {m.rev > 0 ? `$${Math.round(m.rev/100)*100 >= 1000 ? (m.rev/1000).toFixed(1)+'k' : Math.round(m.rev)}` : ''}
+              </div>
+              <div style={{ width:'100%', background:'var(--bg-alt)', borderRadius:6, overflow:'hidden', height:80, display:'flex', alignItems:'flex-end' }}>
+                <div style={{ width:'100%', background:'var(--terracotta)', borderRadius:6,
+                  height:`${Math.max((m.rev/maxRev)*100, m.rev>0?4:0)}%`,
+                  transition:'height 0.4s ease', opacity: m.key === now.toISOString().slice(0,7) ? 1 : 0.7 }} />
+              </div>
+              <div style={{ fontSize:10, color:'var(--ink-muted)' }}>{m.label}</div>
+              <div style={{ fontSize:10, color:'var(--ink-muted)', opacity:0.6 }}>{m.cnt>0?`${m.cnt}bk`:''}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 2-col grid: Space breakdown + Shoot types */}
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16, marginBottom:16 }} className="stats-grid-2">
+        {/* By space */}
+        <div style={card}>
+          <div style={label11}>Bookings by space</div>
+          {bySpace.length === 0 ? <p style={{ color:'var(--ink-muted)', fontSize:13 }}>No data yet.</p> : bySpace.map(s => (
+            <div key={s.name} style={{ marginBottom:12 }}>
+              <div style={{ display:'flex', justifyContent:'space-between', marginBottom:4, fontSize:13 }}>
+                <span style={{ display:'flex', alignItems:'center', gap:6 }}>
+                  <span style={{ width:8, height:8, borderRadius:'50%', background:s.color, display:'inline-block' }}/>
+                  {s.name}
+                </span>
+                <span style={{ fontWeight:600 }}>{s.count}</span>
+              </div>
+              <div style={{ height:6, background:'var(--bg-alt)', borderRadius:4, overflow:'hidden' }}>
+                <div style={{ height:'100%', background:s.color, borderRadius:4, width:`${(s.count/maxSpaceCount)*100}%`, transition:'width 0.4s' }}/>
+              </div>
+              <div style={{ fontSize:11, color:'var(--ink-muted)', marginTop:2 }}>{formatCurrency(s.rev)}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* By shoot type */}
+        <div style={card}>
+          <div style={label11}>Top shoot types</div>
+          {byShoot.length === 0 ? <p style={{ color:'var(--ink-muted)', fontSize:13 }}>No data yet.</p> : byShoot.map(([type,cnt]) => (
+            <div key={type} style={{ marginBottom:12 }}>
+              <div style={{ display:'flex', justifyContent:'space-between', marginBottom:4, fontSize:13 }}>
+                <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:'75%' }}>{type}</span>
+                <span style={{ fontWeight:600 }}>{cnt}</span>
+              </div>
+              <div style={{ height:6, background:'var(--bg-alt)', borderRadius:4, overflow:'hidden' }}>
+                <div style={{ height:'100%', background:'#6366f1', borderRadius:4, width:`${(cnt/maxShoot)*100}%`, transition:'width 0.4s' }}/>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Peak hours */}
+      <div style={{ ...card, marginBottom:16 }}>
+        <div style={label11}>Peak start hours</div>
+        <div style={{ display:'flex', alignItems:'flex-end', gap:4, height:80 }}>
+          {peakHours.data.map(({ h, cnt }) => (
+            <div key={h} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:3 }}>
+              <div style={{ width:'100%', background:'var(--bg-alt)', borderRadius:4, overflow:'hidden', height:56, display:'flex', alignItems:'flex-end' }}>
+                <div style={{ width:'100%', background:'#0ea5e9', borderRadius:4,
+                  height:`${Math.max((cnt/peakHours.max)*100, cnt>0?6:0)}%`, transition:'height 0.4s' }}/>
+              </div>
+              <div style={{ fontSize:9, color:'var(--ink-muted)' }}>{h}h</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Top clients */}
+      {topClients.length > 0 && (
+        <div style={card}>
+          <div style={label11}>Top clients</div>
+          <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
+            <thead>
+              <tr style={{ background:'var(--bg-alt)' }}>
+                {['Client','Bookings','Revenue'].map(h=>(
+                  <th key={h} style={{ padding:'8px 10px', textAlign:'left', fontSize:11, fontWeight:600, letterSpacing:'0.06em', textTransform:'uppercase', color:'var(--ink-muted)' }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {topClients.map(c => (
+                <tr key={c.name} style={{ borderBottom:'1px solid var(--rule)' }}>
+                  <td style={{ padding:'10px 10px', fontWeight:500 }}>{c.name}</td>
+                  <td style={{ padding:'10px 10px' }}>{c.count}</td>
+                  <td style={{ padding:'10px 10px', color:'var(--terracotta)', fontWeight:600 }}>{formatCurrency(c.rev)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <style>{`@media(max-width:640px){.stats-grid-2{grid-template-columns:1fr!important}}`}</style>
     </div>
   );
 }
@@ -456,6 +910,7 @@ export default function AdminPage() {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('bookings');
 
   const login = () => { sessionStorage.setItem('nl_admin','1'); setAuthed(true); };
   const logout = () => { sessionStorage.removeItem('nl_admin'); setAuthed(false); };
@@ -526,9 +981,9 @@ export default function AdminPage() {
         </div>
       )}
 
-      <div className="bs-container" style={{ paddingTop: 40, paddingBottom: 80 }}>
-        {/* Stats */}
-        <div className="admin-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12, marginBottom: 32 }}>
+      <div className="bs-container" style={{ paddingTop: 32, paddingBottom: 80 }}>
+        {/* Quick KPI strip */}
+        <div className="admin-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12, marginBottom: 24 }}>
           {[
             ['Bookings Today', stats.today],
             ['Bookings This Month', stats.thisMonth],
@@ -541,6 +996,25 @@ export default function AdminPage() {
           ))}
         </div>
 
+        {/* Tab switcher */}
+        <div style={{ display: 'flex', gap: 0, marginBottom: 28, borderBottom: '2px solid var(--rule)' }}>
+          {[['bookings','📋 Bookings'],['analytics','📊 Analytics']].map(([t,l]) => (
+            <button key={t} onClick={() => setActiveTab(t)}
+              style={{
+                padding: '10px 20px', border: 'none', background: 'none', cursor: 'pointer',
+                fontFamily: 'var(--font)', fontSize: 14, fontWeight: 500,
+                color: activeTab === t ? 'var(--ink)' : 'var(--ink-muted)',
+                borderBottom: activeTab === t ? '2px solid var(--ink)' : '2px solid transparent',
+                marginBottom: -2, transition: 'color 0.15s',
+              }}>
+              {l}
+            </button>
+          ))}
+        </div>
+
+        {activeTab === 'analytics' && <StatsPanel bookings={bookings} spaces={spaces} />}
+
+        {activeTab === 'bookings' && <>
         {/* Filters */}
         <div className="admin-filters" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 24, alignItems: 'center' }}>
           <select className="bs-select" style={{ width: 160 }} value={filterSpace} onChange={e => setFilterSpace(e.target.value)}>
@@ -605,6 +1079,8 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
+        </>
+        }
       </div>
 
       {selected && <DetailPanel booking={selected} spaces={spaces} onClose={() => setSelected(null)} onUpdate={load} />}

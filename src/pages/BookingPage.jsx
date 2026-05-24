@@ -35,12 +35,25 @@ function Step1({ spaces, selected, onSelect }) {
 }
 
 // ── Step 2: Date & Time ──────────────────────────────────────────────────────
-function Step2({ space, spaces, date, setDate, startHour, setStartHour, duration, setDuration, pricing, setPricing }) {
+function Step2({ space, spaces, date, setDate, startHour, setStartHour, duration, setDuration, pricing, setPricing, onDayClosed }) {
   const today = new Date(); today.setHours(0,0,0,0);
   const [conflict, setConflict] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [dayClosed, setDayClosed] = useState(false);
   const HOURS = Array.from({length:13},(_,i)=>8+i);
   const DURATIONS = [2,4,8];
+
+  // Check if the entire day is blocked (full-day close) when date changes
+  useEffect(() => {
+    if (!date) { setDayClosed(false); onDayClosed?.(false); return; }
+    // Check a wide slot (08:00–21:00) — if it conflicts, the day is closed
+    checkSlotAvailability(space.id, space.slug, date, '08:00', '21:00', spaces)
+      .then(r => {
+        const closed = !r.available && r.conflicts?.some(c => c.start_time === '08:00:00');
+        setDayClosed(closed);
+        onDayClosed?.(closed);
+      });
+  }, [date, space.id]);
 
   useEffect(() => {
     if (!date || startHour === null) return;
@@ -65,43 +78,62 @@ function Step2({ space, spaces, date, setDate, startHour, setStartHour, duration
         <input type="date" className="bs-input"
           min={today.toISOString().slice(0,10)}
           value={date||''}
-          onChange={e=>setDate(e.target.value)} />
+          onChange={e=>{setDate(e.target.value); setStartHour(null); setPricing(null);}} />
       </div>
-      <div className="bs-field" style={{marginBottom:20}}>
-        <label className="bs-label-field">Start Time</label>
-        <select className="bs-select" value={startHour??''} onChange={e=>setStartHour(Number(e.target.value))}>
-          <option value="">Select start time</option>
-          {HOURS.map(h=><option key={h} value={h}>{formatTime(h)}</option>)}
-        </select>
-      </div>
-      <div className="bs-field" style={{marginBottom:20}}>
-        <label className="bs-label-field">Duration</label>
-        <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
-          {DURATIONS.map(d=>(
-            <button key={d} onClick={()=>setDuration(d)}
-              className={duration===d?'btn-primary':'btn-secondary'}
-              style={{padding:'10px 24px'}}>
-              {d}h — {formatCurrency(calculatePrice(space,d))}
-            </button>
-          ))}
-        </div>
-        <p className="bs-gst-note" style={{marginTop:6}}>All prices exclude GST · Minimum 2 hours</p>
-      </div>
-      {pricing && date && startHour !== null && (
-        <div style={{background:'var(--bg-alt)',borderRadius:'var(--radius-md)',padding:20,marginTop:8}}>
-          <div style={{display:'flex',justifyContent:'space-between',marginBottom:8}}>
-            <span className="bs-small">Session ({duration}h)</span>
-            <span style={{fontWeight:500}}>{formatCurrency(pricing.base)}</span>
+
+      {/* ── Day Closed banner ─────────────────────────────────────────── */}
+      {dayClosed && date && (
+        <div style={{
+          background:'#FEF2F2', border:'1.5px solid #FECACA', borderRadius:'var(--radius-md)',
+          padding:'16px 20px', marginBottom:20, display:'flex', alignItems:'center', gap:12,
+        }}>
+          <span style={{fontSize:24}}>🚫</span>
+          <div>
+            <div style={{fontWeight:600, fontSize:14, color:'#991B1B', marginBottom:2}}>Studio Closed on this date</div>
+            <div style={{fontSize:13, color:'#B91C1C'}}>The studio is not available on the selected date. Please choose a different day.</div>
           </div>
-          {pricing.surcharges.weekend>0&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
-            <span className="bs-small">Weekend surcharge</span><span className="bs-small">+{formatCurrency(50)}</span></div>}
-          {pricing.surcharges.afterhours>0&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
-            <span className="bs-small">After-hours surcharge (from 6 PM)</span><span className="bs-small">+{formatCurrency(50)}</span></div>}
-          {pricing.surcharges.holiday>0&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
-            <span className="bs-small">Public holiday surcharge</span><span className="bs-small">+{formatCurrency(50)}</span></div>}
-          {conflict&&<p style={{color:'var(--red-full)',fontSize:13,marginTop:8}}>⚠ This slot is already booked. Please choose another time.</p>}
-          {checking&&<p className="bs-small" style={{marginTop:8}}>Checking availability…</p>}
         </div>
+      )}
+
+      {!dayClosed && (
+        <>
+          <div className="bs-field" style={{marginBottom:20}}>
+            <label className="bs-label-field">Start Time</label>
+            <select className="bs-select" value={startHour??''} onChange={e=>setStartHour(Number(e.target.value))}>
+              <option value="">Select start time</option>
+              {HOURS.map(h=><option key={h} value={h}>{formatTime(h)}</option>)}
+            </select>
+          </div>
+          <div className="bs-field" style={{marginBottom:20}}>
+            <label className="bs-label-field">Duration</label>
+            <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+              {DURATIONS.map(d=>(
+                <button key={d} onClick={()=>setDuration(d)}
+                  className={duration===d?'btn-primary':'btn-secondary'}
+                  style={{padding:'10px 24px'}}>
+                  {d}h — {formatCurrency(calculatePrice(space,d))}
+                </button>
+              ))}
+            </div>
+            <p className="bs-gst-note" style={{marginTop:6}}>All prices exclude GST · Minimum 2 hours</p>
+          </div>
+          {pricing && date && startHour !== null && (
+            <div style={{background:'var(--bg-alt)',borderRadius:'var(--radius-md)',padding:20,marginTop:8}}>
+              <div style={{display:'flex',justifyContent:'space-between',marginBottom:8}}>
+                <span className="bs-small">Session ({duration}h)</span>
+                <span style={{fontWeight:500}}>{formatCurrency(pricing.base)}</span>
+              </div>
+              {pricing.surcharges.weekend>0&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+                <span className="bs-small">Weekend surcharge</span><span className="bs-small">+{formatCurrency(50)}</span></div>}
+              {pricing.surcharges.afterhours>0&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+                <span className="bs-small">After-hours surcharge (from 6 PM)</span><span className="bs-small">+{formatCurrency(50)}</span></div>}
+              {pricing.surcharges.holiday>0&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+                <span className="bs-small">Public holiday surcharge</span><span className="bs-small">+{formatCurrency(50)}</span></div>}
+              {conflict&&<p style={{color:'var(--red-full)',fontSize:13,marginTop:8}}>⚠ This slot is already booked. Please choose another time.</p>}
+              {checking&&<p className="bs-small" style={{marginTop:8}}>Checking availability…</p>}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -357,6 +389,7 @@ export default function BookingPage() {
   const [pricing, setPricing] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(null);
+  const [dayClosed, setDayClosed] = useState(false);
   // Stripe payment state
   const [paymentScreen, setPaymentScreen] = useState(false);
   const [clientSecret, setClientSecret] = useState(null);
@@ -374,7 +407,7 @@ export default function BookingPage() {
 
   const canNext = ()=>{
     if(step===1)return !!space;
-    if(step===2)return date&&startHour!==null&&(startHour+duration)<=21;
+    if(step===2)return !dayClosed&&date&&startHour!==null&&(startHour+duration)<=21;
     if(step===3)return true;
     if(step===4)return details.name&&details.email&&details.phone&&details.shootType;
     return true;
@@ -559,7 +592,7 @@ export default function BookingPage() {
             {step===1&&<Step1 spaces={spaces} selected={space} onSelect={s=>{setSpace(s);setStep(2);}} />}
             {step===2&&space&&<Step2 space={space} spaces={spaces} date={date} setDate={setDate}
               startHour={startHour} setStartHour={setStartHour} duration={duration} setDuration={setDuration}
-              pricing={pricing} setPricing={setPricing} />}
+              pricing={pricing} setPricing={setPricing} onDayClosed={setDayClosed} />}
             {step===3&&space&&<Step3 space={space} duration={duration} addons={addons} setAddons={setAddons} />}
             {step===4&&<Step4 details={details} setDetails={setDetails} />}
             {step===5&&space&&<Step5 space={space} date={date} startHour={startHour} duration={duration}
