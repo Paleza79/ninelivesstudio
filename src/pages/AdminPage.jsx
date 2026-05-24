@@ -399,7 +399,7 @@ function BlockForm({ spaces, onClose, onSaved }) {
                 {spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="admin-form-grid">
               <div className="bs-field">
                 <label className="bs-label-field">Date *</label>
                 <input type="date" className="bs-input" required value={form.date} onChange={upd('date')} />
