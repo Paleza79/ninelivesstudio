@@ -36,6 +36,8 @@ function LoginScreen({ onLogin }) {
 // ── Booking Row (desktop table) + Mobile Card ───────────────────────────────
 // Mobile card: compact single-line per booking
 function BookingCard({ b, spaces, onSelect }) {
+  const space = spaces.find(s => s.id === b.space_id);
+  const statusCls = b.status === 'confirmed' ? 'badge-available' : b.status === 'pending' ? 'badge-partial' : 'badge-full';
   const isDayClose = b.booking_type === 'day_close';
   const typeCls = b.booking_type === 'online' ? 'badge-confirmed' : isDayClose ? 'badge-close' : b.is_admin_block ? 'badge-block' : 'badge-walkin';
   const typeLabel = isDayClose ? 'Close' : b.is_admin_block ? 'Block' : b.booking_type === 'online' ? 'Online' : 'Walk-in';
