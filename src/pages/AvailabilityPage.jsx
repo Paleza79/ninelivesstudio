@@ -12,15 +12,21 @@ function getDayStatus(dateStr, bookings, spaces) {
   const dayBookings = bookings.filter(b => b.booking_date === dateStr);
   if (dayBookings.length === 0) return 'available';
 
-  // Calculate coverage per space
-  const totalSlots = (21 - 8) * 2; // 13 hours * 2 half-hours
-  const bookedSpaces = new Set(dayBookings.map(b => b.space_id));
+  // Check if every space has a full-day block (08:00 – 21:00)
+  const isFullDayBlock = b => {
+    const sh = parseInt(b.start_time);
+    const eh = parseInt(b.end_time);
+    return sh <= 8 && eh >= 21;
+  };
 
-  if (bookedSpaces.size >= spaces.length) {
-    // Check if every space has full coverage — simplified: if all spaces have any booking, show partial
-    // Full = all 5 spaces have full-day blocks (edge case)
-    return 'partial';
-  }
+  const fullDayBlocks = dayBookings.filter(isFullDayBlock);
+  const blockedSpaceIds = new Set(fullDayBlocks.map(b => b.space_id));
+  const allSpaceIds = new Set(spaces.map(s => s.id));
+  const allBlocked = [...allSpaceIds].every(id => blockedSpaceIds.has(id));
+  if (allBlocked) return 'full';
+
+  // Partially booked if any space has bookings
+  const bookedSpaces = new Set(dayBookings.map(b => b.space_id));
   if (bookedSpaces.size === 0) return 'available';
   return 'partial';
 }
@@ -102,15 +108,21 @@ function SpaceAvailability({ space, bookings, spaces, selectedDate, navigate }) 
     return b.space_id === space.id;
   });
 
-  const isFullyBooked = spaceBookings.some(b => {
-    const [sh] = b.start_time.split(':').map(Number);
-    const [eh] = b.end_time.split(':').map(Number);
+  const isFullyClosed = spaceBookings.some(b => {
+    const sh = parseInt(b.start_time);
+    const eh = parseInt(b.end_time);
+    return sh <= 8 && eh >= 21 && b.is_admin_block;
+  });
+
+  const isFullyBooked = !isFullyClosed && spaceBookings.some(b => {
+    const sh = parseInt(b.start_time);
+    const eh = parseInt(b.end_time);
     return sh <= 8 && eh >= 21;
   });
 
-  const status = spaceBookings.length === 0 ? 'available' : isFullyBooked ? 'full' : 'partial';
-  const badgeCls = `badge badge-${status === 'available' ? 'available' : status === 'full' ? 'full' : 'partial'}`;
-  const statusLabel = status === 'available' ? 'Available' : status === 'full' ? 'Fully booked' : 'Partially booked';
+  const status = isFullyClosed ? 'closed' : spaceBookings.length === 0 ? 'available' : isFullyBooked ? 'full' : 'partial';
+  const badgeCls = `badge badge-${status === 'available' ? 'available' : status === 'closed' ? 'full' : status === 'full' ? 'full' : 'partial'}`;
+  const statusLabel = status === 'available' ? 'Available' : status === 'closed' ? 'Studio Closed' : status === 'full' ? 'Fully booked' : 'Partially booked';
 
   return (
     <div className="bs-card" style={{ marginBottom: 12 }}>
@@ -121,7 +133,7 @@ function SpaceAvailability({ space, bookings, spaces, selectedDate, navigate }) 
         </div>
         <div style={{ display: 'flex', align: 'center', gap: 10 }}>
           <span className={badgeCls}>{statusLabel}</span>
-          {status !== 'full' && (
+          {status !== 'full' && status !== 'closed' && (
             <button
               className="btn-primary"
               style={{ padding: '8px 20px', fontSize: 13 }}

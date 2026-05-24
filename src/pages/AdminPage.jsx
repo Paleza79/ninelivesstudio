@@ -457,7 +457,7 @@ function BlockForm({ spaces, onClose, onSaved }) {
     finally { setSaving(false); }
   };
 
-  const DAY_NAMES = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const previewLabel = preview.map(d => {
     const dt = new Date(d + 'T00:00:00');
     return `${DAY_NAMES[dt.getDay()]} ${d}`;
@@ -471,7 +471,7 @@ function BlockForm({ spaces, onClose, onSaved }) {
 
         {/* Mode toggle */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 24, background: 'var(--bg-alt)', borderRadius: 12, padding: 4 }}>
-          {[['slot','🕐 Franja horaria'],['day','📅 Cerrar día(s)']].map(([m, label]) => (
+          {[['slot','🕐 Time Slot'],['day','📅 Close Day(s)']].map(([m, label]) => (
             <button key={m} type="button" onClick={() => setBlockMode(m)}
               style={{
                 flex: 1, padding: '10px 8px', borderRadius: 10, border: 'none', cursor: 'pointer',
@@ -543,11 +543,11 @@ function BlockForm({ spaces, onClose, onSaved }) {
               {/* Rango de fechas */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div className="bs-field">
-                  <label className="bs-label-field">Desde *</label>
+                  <label className="bs-label-field">From *</label>
                   <input type="date" className="bs-input" required value={dayForm.dateFrom} onChange={updDay('dateFrom')} />
                 </div>
                 <div className="bs-field">
-                  <label className="bs-label-field">Hasta *</label>
+                  <label className="bs-label-field">To *</label>
                   <input type="date" className="bs-input" required value={dayForm.dateTo} onChange={updDay('dateTo')}
                     min={dayForm.dateFrom} />
                 </div>
@@ -555,12 +555,12 @@ function BlockForm({ spaces, onClose, onSaved }) {
 
               {/* Filtro de días */}
               <div className="bs-field">
-                <label className="bs-label-field">Días de la semana a cerrar *</label>
+                <label className="bs-label-field">Days of the week to close *</label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
                   {[
-                    ['all',      '📅 Todos los días'],
-                    ['weekdays', '🗓 Solo entre semana (Lun–Vie)'],
-                    ['weekends', '🏖 Solo fines de semana (Sáb–Dom)'],
+                    ['all',      '📅 All days'],
+                    ['weekdays', '🗓 Weekdays only (Mon–Fri)'],
+                    ['weekends', '🏖 Weekends only (Sat–Sun)'],
                   ].map(([val, label]) => (
                     <button key={val} type="button"
                       onClick={() => setDayForm(f => ({ ...f, dayFilter: val }))}
@@ -580,11 +580,11 @@ function BlockForm({ spaces, onClose, onSaved }) {
 
               {/* Alcance de espacios */}
               <div className="bs-field">
-                <label className="bs-label-field">Espacios a bloquear *</label>
+                <label className="bs-label-field">Spaces to block *</label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
                   {[
-                    ['all',    '🏢 Todos los espacios'],
-                    ['single', '📍 Un espacio específico'],
+                    ['all',    '🏢 All spaces'],
+                    ['single', '📍 Specific space'],
                   ].map(([val, label]) => (
                     <button key={val} type="button"
                       onClick={() => setDayForm(f => ({ ...f, spaceScope: val }))}
@@ -603,7 +603,7 @@ function BlockForm({ spaces, onClose, onSaved }) {
                 {dayForm.spaceScope === 'single' && (
                   <select className="bs-select" required style={{ marginTop: 10 }}
                     value={dayForm.spaceId} onChange={updDay('spaceId')}>
-                    <option value="">Seleccionar espacio…</option>
+                    <option value="">Select space…</option>
                     {spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
                 )}
@@ -611,7 +611,7 @@ function BlockForm({ spaces, onClose, onSaved }) {
 
               {/* Motivo */}
               <div className="bs-field">
-                <label className="bs-label-field">Motivo *</label>
+                <label className="bs-label-field">Reason *</label>
                 <select className="bs-select" required value={dayForm.reason} onChange={updDay('reason')}>
                   <option value="closed">Closed / Studio Closed</option>
                   <option value="maintenance">Maintenance</option>
@@ -624,30 +624,30 @@ function BlockForm({ spaces, onClose, onSaved }) {
 
               {/* Nota */}
               <div className="bs-field">
-                <label className="bs-label-field">Nota (opcional)</label>
+                <label className="bs-label-field">Note (optional)</label>
                 <input className="bs-input" value={dayForm.note} onChange={updDay('note')}
-                  placeholder="Ej: Navidad, mantenimiento anual…" />
+                  placeholder="e.g. Christmas, annual maintenance…" />
               </div>
 
               {/* Preview de días */}
               {preview.length > 0 && (
                 <div style={{ background: '#F0FDF4', border: '1px solid #86EFAC', borderRadius: 12, padding: 14 }}>
                   <div style={{ fontSize: 12, fontWeight: 600, color: '#166534', marginBottom: 8, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-                    ✅ {preview.length} día(s) a cerrar
+                    ✅ {preview.length} day(s) to close
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {previewLabel.slice(0, 20).map(d => (
                       <span key={d} style={{ fontSize: 11, background: '#DCFCE7', color: '#166534', padding: '3px 8px', borderRadius: 8, fontWeight: 500 }}>{d}</span>
                     ))}
                     {previewLabel.length > 20 && (
-                      <span style={{ fontSize: 11, color: '#166534', padding: '3px 8px' }}>+{previewLabel.length - 20} más…</span>
+                      <span style={{ fontSize: 11, color: '#166534', padding: '3px 8px' }}>+{previewLabel.length - 20} more…</span>
                     )}
                   </div>
                 </div>
               )}
               {dayForm.dateFrom && dayForm.dateTo && preview.length === 0 && (
                 <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: 12, padding: 12, fontSize: 13, color: '#991B1B' }}>
-                  ⚠ No hay días en ese rango con el filtro seleccionado.
+                  ⚠ No days match the selected range and filter.
                 </div>
               )}
             </div>
@@ -655,7 +655,7 @@ function BlockForm({ spaces, onClose, onSaved }) {
             <button className="btn-primary full-width"
               style={{ marginTop: 24, background: preview.length === 0 ? undefined : 'var(--ink)' }}
               type="submit" disabled={saving || preview.length === 0 || (dayForm.spaceScope === 'single' && !dayForm.spaceId)}>
-              {saving ? 'Guardando…' : `Cerrar ${preview.length > 0 ? preview.length + ' día(s)' : 'días'}`}
+              {saving ? 'Saving…' : `Close ${preview.length > 0 ? preview.length + ' day(s)' : 'days'}`}
             </button>
           </form>
         )}
