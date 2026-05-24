@@ -531,7 +531,7 @@ export default function AdminPage() {
           {[
             ['Bookings Today', stats.today],
             ['Bookings This Month', stats.thisMonth],
-            ['Revenue This Month', formatCurrency(stats.revenue) + ' excl. GST'],
+            ['Revenue This Month', formatCurrency(stats.revenue)],
           ].map(([label, val]) => (
             <div key={label} className="bs-card" style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 28, fontWeight: 500, marginBottom: 4 }}>{val}</div>
