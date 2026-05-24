@@ -3,7 +3,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { calculatePrice, calculateSurcharges, calculateBackdropPrice, generateReferenceCode, formatTime, formatDate, formatCurrency, SHOOT_TYPES, BACKDROP_COLOURS } from '../lib/booking';
 import { getSpaces, checkSlotAvailability } from '../lib/availability';
+import StripePaymentForm from '../components/StripePaymentForm';
 import '../booking.css';
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 
 const STEPS = ['Space','Date & Time','Add-ons','Your Details','Review & Pay'];
 
@@ -213,6 +216,7 @@ function Step5({ space, date, startHour, duration, addons, details, pricing, onC
   const backdropPrice = addons.backdrop ? calculateBackdropPrice(duration) : 0;
   const surchargeTotal = pricing?.surcharges?.total || 0;
   const total = (pricing?.base || 0) + surchargeTotal + backdropPrice;
+  const gstAmount = total * 0.1;
   const backdropColour = BACKDROP_COLOURS.find(c=>c.id===addons.backdropColor);
 
   return (
@@ -261,12 +265,18 @@ function Step5({ space, date, startHour, duration, addons, details, pricing, onC
         <p className="bs-gst-note" style={{marginTop:4}}>All prices exclude GST</p>
       </div>
       <div style={{background:'#FEF3C7',borderRadius:'var(--radius-md)',padding:16,marginBottom:24,fontSize:13,color:'#92400E'}}>
-        💳 Payment is processed securely. No card data is stored on our servers.
+        💳 El pago se procesa de forma segura a través de Stripe. No almacenamos datos de tarjetas.
+      </div>
+      <div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'var(--ink-muted)',marginBottom:4}}>
+        <span>GST (10%)</span><span>+{formatCurrency(gstAmount)}</span>
+      </div>
+      <div style={{display:'flex',justifyContent:'space-between',fontWeight:700,fontSize:18,marginBottom:20}}>
+        <span>Total incl. GST</span><span style={{color:'var(--terracotta)'}}>{formatCurrency(total + gstAmount)}</span>
       </div>
       <button className="btn-primary full-width" onClick={onConfirm} disabled={submitting} style={{fontSize:16,padding:'16px'}}>
-        {submitting ? 'Processing…' : `Confirm Booking — ${formatCurrency(total)}`}
+        {submitting ? 'Preparando pago…' : `Continuar al pago — ${formatCurrency(total + gstAmount)}`}
       </button>
-      <p className="bs-gst-note" style={{textAlign:'center',marginTop:8}}>All prices exclude GST</p>
+      <p className="bs-gst-note" style={{textAlign:'center',marginTop:8}}>Precios base excluyen GST · GST incluido en el total</p>
     </div>
   );
 }
@@ -347,6 +357,10 @@ export default function BookingPage() {
   const [pricing, setPricing] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(null);
+  // Stripe payment state
+  const [paymentScreen, setPaymentScreen] = useState(false);
+  const [clientSecret, setClientSecret] = useState(null);
+  const [pendingBooking, setPendingBooking] = useState(null);
 
   useEffect(()=>{
     getSpaces().then(s=>{
@@ -366,63 +380,146 @@ export default function BookingPage() {
     return true;
   };
 
-  const handleConfirm = async()=>{
+  const handleConfirm = async () => {
     setSubmitting(true);
-    try{
-      const endHour=startHour+duration;
-      const backdropPrice=addons.backdrop?calculateBackdropPrice(duration):0;
-      const surcharges=pricing?.surcharges||{weekend:0,afterhours:0,holiday:0,total:0};
-      const total=(pricing?.base||0)+surcharges.total+backdropPrice;
-      const ref=generateReferenceCode();
-      const {data,error}=await supabase.from('bookings').insert({
-        reference_code:ref,space_id:space.id,
-        client_name:details.name,client_email:details.email,client_phone:details.phone,
-        company_name:details.company||null,shoot_type:details.shootType,
-        booking_date:date,
-        start_time:`${String(startHour).padStart(2,'0')}:00:00`,
-        end_time:`${String(endHour).padStart(2,'0')}:00:00`,
-        duration_hours:duration,
-        base_price:pricing?.base||0,
-        surcharge_weekend:surcharges.weekend,surcharge_afterhours:surcharges.afterhours,surcharge_holiday:surcharges.holiday,
-        addon_backdrop:addons.backdrop,addon_backdrop_color:addons.backdropColor||null,addon_backdrop_price:backdropPrice,
-        addon_gear_requested:addons.gear,addon_gear_notes:addons.gearNotes||null,
-        addon_styling_requested:addons.styling,addon_styling_notes:addons.stylingNotes||null,
-        total_price:total,booking_type:'online',status:'confirmed',
-      }).select().single();
-      if(error)throw error;
+    try {
+      const endHour = startHour + duration;
+      const backdropPrice = addons.backdrop ? calculateBackdropPrice(duration) : 0;
+      const surcharges = pricing?.surcharges || { weekend:0, afterhours:0, holiday:0, total:0 };
+      const subtotal = (pricing?.base || 0) + surcharges.total + backdropPrice;
+      const totalWithGST = subtotal * 1.1;
+      const ref = generateReferenceCode();
 
-      // Send confirmation emails + create Google Calendar event
+      // 1. Save booking as 'pending' (holds the slot)
+      const { data, error } = await supabase.from('bookings').insert({
+        reference_code: ref, space_id: space.id,
+        client_name: details.name, client_email: details.email, client_phone: details.phone,
+        company_name: details.company || null, shoot_type: details.shootType,
+        booking_date: date,
+        start_time: `${String(startHour).padStart(2,'0')}:00:00`,
+        end_time: `${String(endHour).padStart(2,'0')}:00:00`,
+        duration_hours: duration,
+        base_price: pricing?.base || 0,
+        surcharge_weekend: surcharges.weekend, surcharge_afterhours: surcharges.afterhours, surcharge_holiday: surcharges.holiday,
+        addon_backdrop: addons.backdrop, addon_backdrop_color: addons.backdropColor || null, addon_backdrop_price: backdropPrice,
+        addon_gear_requested: addons.gear, addon_gear_notes: addons.gearNotes || null,
+        addon_styling_requested: addons.styling, addon_styling_notes: addons.stylingNotes || null,
+        total_price: totalWithGST, booking_type: 'online', status: 'pending',
+      }).select().single();
+      if (error) throw error;
+
+      // 2. Create PaymentIntent via Edge Function
+      const piRes = await fetch(`${SUPABASE_URL}/functions/v1/create-payment-intent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount_aud: totalWithGST,
+          booking_id: data.id,
+          reference_code: ref,
+          description: `Nine Lives Studio — ${space.name} — ${ref}`,
+        }),
+      });
+      const piData = await piRes.json();
+      if (!piRes.ok || !piData.client_secret) throw new Error(piData.error || 'No se pudo iniciar el pago');
+
+      // Save payment intent ID
+      await supabase.from('bookings')
+        .update({ stripe_payment_intent_id: piData.payment_intent_id, stripe_payment_status: 'pending' })
+        .eq('id', data.id);
+
+      // 3. Show Stripe payment form
+      setPendingBooking(data);
+      setClientSecret(piData.client_secret);
+      setPaymentScreen(true);
+    } catch (e) {
+      alert('Error: ' + e.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePaymentSuccess = async (paymentIntentId) => {
+    try {
+      // Update booking to confirmed
+      await supabase.from('bookings')
+        .update({ status: 'confirmed', stripe_payment_status: 'succeeded' })
+        .eq('id', pendingBooking.id);
+
+      // Send confirmation emails + Google Calendar
       try {
-        const fnRes = await fetch('https://ecrrwozzlrciyvldogtc.supabase.co/functions/v1/send-booking-email', {
+        const fnRes = await fetch(`${SUPABASE_URL}/functions/v1/send-booking-email`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ...data,
-            space_name: space.name,
-            space_color: space.color_hex,
-          }),
+          body: JSON.stringify({ ...pendingBooking, space_name: space.name, space_color: space.color_hex }),
         });
         const fnData = await fnRes.json();
-        // Save calendar event ID so admin can delete it from Calendar later
-        if (fnData?.calendar_event_id && data?.id) {
-          await supabase.from('bookings').update({ calendar_event_id: fnData.calendar_event_id }).eq('id', data.id);
+        if (fnData?.calendar_event_id) {
+          await supabase.from('bookings').update({ calendar_event_id: fnData.calendar_event_id }).eq('id', pendingBooking.id);
         }
-      } catch(emailErr) {
+      } catch (emailErr) {
         console.warn('Email/calendar failed (non-blocking):', emailErr);
       }
 
-      setConfirmed(data);
-    }catch(e){
-      alert('Booking failed: '+e.message);
-    }finally{setSubmitting(false);}
+      setConfirmed(pendingBooking);
+      setPaymentScreen(false);
+    } catch (e) {
+      alert('Pago exitoso pero error al confirmar reserva: ' + e.message);
+    }
   };
 
-  if(confirmed)return(
+  if (confirmed) return (
     <div className="bs-page">
       <nav className="bs-nav"><img src="/images/Logo_black.svg" alt="Nine Lives Studio" className="bs-nav-logo" onClick={()=>navigate('/')} /></nav>
       <div className="bs-container-sm"><Confirmation booking={confirmed} space={space} /></div>
     </div>
   );
+
+  // ── Payment Screen ──────────────────────────────────────────────────────────
+  if (paymentScreen && clientSecret && pendingBooking) {
+    const subtotal = pendingBooking.total_price / 1.1;
+    const gst = pendingBooking.total_price - subtotal;
+    return (
+      <div className="bs-page">
+        <nav className="bs-nav">
+          <img src="/images/Logo_black.svg" alt="Nine Lives Studio" className="bs-nav-logo" onClick={()=>navigate('/')} />
+        </nav>
+        <div className="bs-container-sm" style={{paddingTop:40,paddingBottom:80}}>
+          <div style={{textAlign:'center',marginBottom:32}}>
+            <div style={{fontSize:13,letterSpacing:'0.1em',textTransform:'uppercase',opacity:0.5,marginBottom:8}}>Paso final</div>
+            <h1 className="bs-h1" style={{marginBottom:8}}>Completa tu pago</h1>
+            <p className="bs-body">Tu reserva <strong>{pendingBooking.reference_code}</strong> está siendo procesada.</p>
+          </div>
+          <div className="bs-card" style={{marginBottom:24}}>
+            <p className="bs-label" style={{marginBottom:12}}>Resumen</p>
+            {[
+              ['Espacio', space.name],
+              ['Fecha', formatDate(pendingBooking.booking_date)],
+              ['Hora', `${formatTime(parseInt(pendingBooking.start_time))} – ${formatTime(parseInt(pendingBooking.end_time))}`],
+              ['Subtotal', formatCurrency(subtotal)],
+              ['GST (10%)', `+${formatCurrency(gst)}`],
+            ].map(([k,v])=>(
+              <div key={k} style={{display:'flex',justifyContent:'space-between',padding:'6px 0',borderBottom:'1px solid var(--rule)'}}>
+                <span className="bs-small">{k}</span><span style={{fontWeight:500}}>{v}</span>
+              </div>
+            ))}
+            <div style={{display:'flex',justifyContent:'space-between',padding:'12px 0 0',fontWeight:700,fontSize:18}}>
+              <span>Total</span><span style={{color:'var(--terracotta)'}}>{formatCurrency(pendingBooking.total_price)}</span>
+            </div>
+          </div>
+          <StripePaymentForm
+            clientSecret={clientSecret}
+            total={pendingBooking.total_price}
+            onSuccess={handlePaymentSuccess}
+            onError={(msg) => console.error('Payment error:', msg)}
+          />
+          <button className="btn-ghost" style={{marginTop:16,width:'100%'}}
+            onClick={()=>{ setPaymentScreen(false); setClientSecret(null); setPendingBooking(null); }}>
+            ← Volver y editar reserva
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const total=(()=>{
     const b=pricing?.base||0;

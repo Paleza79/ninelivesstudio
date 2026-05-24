@@ -298,5 +298,18 @@ body {
 
 @media (min-width: 769px) {
   .booking-summary-mobile { display: none !important; }
+  .admin-nav-mobile { display: none !important; }
 }
 
+@media (max-width: 768px) {
+  .admin-nav-desktop { display: none !important; }
+  .admin-panel-label { display: none; }
+  .admin-stats { grid-template-columns: repeat(3,1fr) !important; gap: 8px !important; }
+  .admin-stats .bs-card { padding: 14px 10px !important; }
+  .admin-stats .bs-card > div:first-child { font-size: 20px !important; }
+  .admin-stats .bs-small { font-size: 10px !important; }
+}
+
+@media (max-width: 480px) {
+  .admin-stats { grid-template-columns: 1fr !important; }
+}

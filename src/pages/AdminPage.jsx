@@ -340,8 +340,8 @@ function BlockForm({ spaces, onClose, onSaved }) {
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <div style={{ background: '#fff', borderRadius: 20, padding: 36, width: '100%', maxWidth: 480, position: 'relative' }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 200, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: '0', overflowY: 'auto' }} onClick={e => e.target === e.currentTarget && onClose()}>
+      <div style={{ background: '#fff', borderRadius: '20px 20px 0 0', padding: '28px 24px 40px', width: '100%', maxWidth: 480, maxHeight: '92vh', overflowY: 'auto', position: 'relative', WebkitOverflowScrolling: 'touch' }}>
         <button onClick={onClose} style={{ position: 'absolute', top: 20, right: 20, background: 'none', border: 'none', fontSize: 24, cursor: 'pointer' }}>✕</button>
         <h3 style={{ fontFamily: 'Poppins', fontSize: 20, fontWeight: 500, marginBottom: 24 }}>Block a Space</h3>
         <form onSubmit={save}>
@@ -409,6 +409,7 @@ export default function AdminPage() {
   const [filterType, setFilterType] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const login = () => { sessionStorage.setItem('nl_admin','1'); setAuthed(true); };
   const logout = () => { sessionStorage.removeItem('nl_admin'); setAuthed(false); };
@@ -446,21 +447,41 @@ export default function AdminPage() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', fontFamily: 'Poppins, sans-serif' }}>
       {/* Top bar */}
-      <div style={{ background: 'var(--ink)', color: '#f3f1e8', padding: '0 32px', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 100 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <img src="/images/logo_white.svg" alt="Nine Lives Studio" style={{ height: 22 }} />
-          <span style={{ fontSize: 13, opacity: 0.6, borderLeft: '1px solid rgba(255,255,255,0.2)', paddingLeft: 16 }}>Admin Panel</span>
+      <div style={{ background: 'var(--ink)', color: '#f3f1e8', padding: '0 16px', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 100 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <img src="/images/logo_white.svg" alt="Nine Lives Studio" style={{ height: 20 }} />
+          <span className="admin-panel-label" style={{ fontSize: 12, opacity: 0.6, borderLeft: '1px solid rgba(255,255,255,0.2)', paddingLeft: 12 }}>Admin Panel</span>
         </div>
-        <div style={{ display: 'flex', gap: 12 }}>
-          <button onClick={() => setShowWalkin(true)} className="btn-secondary" style={{ fontSize: 13, padding: '8px 16px', borderColor: 'rgba(255,255,255,0.3)', color: '#f3f1e8' }}>+ Walk-in</button>
-          <button onClick={() => setShowBlock(true)} className="btn-secondary" style={{ fontSize: 13, padding: '8px 16px', borderColor: 'rgba(255,255,255,0.3)', color: '#f3f1e8' }}>Block Space</button>
-          <button onClick={logout} className="btn-ghost" style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>Sign out</button>
+        {/* Desktop buttons */}
+        <div className="admin-nav-desktop" style={{ display: 'flex', gap: 10 }}>
+          <button onClick={() => setShowWalkin(true)} className="btn-secondary" style={{ fontSize: 12, padding: '7px 14px', borderColor: 'rgba(255,255,255,0.3)', color: '#f3f1e8' }}>+ Walk-in</button>
+          <button onClick={() => setShowBlock(true)} className="btn-secondary" style={{ fontSize: 12, padding: '7px 14px', borderColor: 'rgba(255,255,255,0.3)', color: '#f3f1e8' }}>Block Space</button>
+          <button onClick={logout} className="btn-ghost" style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>Sign out</button>
         </div>
+        {/* Mobile hamburger */}
+        <button
+          className="admin-nav-mobile"
+          onClick={() => setMenuOpen(o => !o)}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 8, display: 'flex', flexDirection: 'column', gap: 5 }}
+          aria-label="Menu"
+        >
+          <span style={{ display: 'block', width: 22, height: 2, background: '#f3f1e8', borderRadius: 2, transition: 'transform 0.2s', transform: menuOpen ? 'rotate(45deg) translate(5px,5px)' : 'none' }} />
+          <span style={{ display: 'block', width: 22, height: 2, background: '#f3f1e8', borderRadius: 2, opacity: menuOpen ? 0 : 1, transition: 'opacity 0.2s' }} />
+          <span style={{ display: 'block', width: 22, height: 2, background: '#f3f1e8', borderRadius: 2, transition: 'transform 0.2s', transform: menuOpen ? 'rotate(-45deg) translate(5px,-5px)' : 'none' }} />
+        </button>
       </div>
+      {/* Mobile dropdown menu */}
+      {menuOpen && (
+        <div className="admin-nav-mobile" style={{ background: 'var(--ink)', borderTop: '1px solid rgba(255,255,255,0.1)', position: 'sticky', top: 60, zIndex: 99, padding: '8px 16px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <button onClick={() => { setShowWalkin(true); setMenuOpen(false); }} className="btn-secondary" style={{ fontSize: 14, padding: '12px 16px', borderColor: 'rgba(255,255,255,0.3)', color: '#f3f1e8', width: '100%', textAlign: 'left' }}>+ Walk-in</button>
+          <button onClick={() => { setShowBlock(true); setMenuOpen(false); }} className="btn-secondary" style={{ fontSize: 14, padding: '12px 16px', borderColor: 'rgba(255,255,255,0.3)', color: '#f3f1e8', width: '100%', textAlign: 'left' }}>Block Space</button>
+          <button onClick={logout} className="btn-ghost" style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14, width: '100%', textAlign: 'left', padding: '12px 0' }}>Sign out</button>
+        </div>
+      )}
 
       <div className="bs-container" style={{ paddingTop: 40, paddingBottom: 80 }}>
         {/* Stats */}
-        <div className="admin-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 40 }}>
+        <div className="admin-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12, marginBottom: 32 }}>
           {[
             ['Bookings Today', stats.today],
             ['Bookings This Month', stats.thisMonth],
