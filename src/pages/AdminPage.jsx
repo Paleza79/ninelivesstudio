@@ -135,7 +135,8 @@ function DetailPanel({ booking, spaces, onClose, onUpdate }) {
     if (!confirm('Cancel this booking? It will remain in the list as cancelled.')) return;
     setCancelling(true);
     await syncCalendarRemove(booking.calendar_event_id);
-    await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', booking.id);
+    const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', booking.id);
+    if (error) { alert(error.message); setCancelling(false); return; }
     onUpdate();
     onClose();
     setCancelling(false);
@@ -145,7 +146,8 @@ function DetailPanel({ booking, spaces, onClose, onUpdate }) {
     if (!confirm('Permanently DELETE this booking? This cannot be undone.')) return;
     setDeleting(true);
     await syncCalendarRemove(booking.calendar_event_id);
-    await supabase.from('bookings').delete().eq('id', booking.id);
+    const { error } = await supabase.from('bookings').delete().eq('id', booking.id);
+    if (error) { alert(error.message); setDeleting(false); return; }
     onUpdate();
     onClose();
     setDeleting(false);
@@ -269,7 +271,7 @@ function WalkinForm({ spaces, onClose, onSaved }) {
     const surcharges = calculateSurcharges(form.date, sh, eh);
     const base = calculatePrice(space, Number(form.duration));
     try {
-      await supabase.from('bookings').insert({
+      const { error } = await supabase.from('bookings').insert({
         reference_code: generateReferenceCode(),
         space_id: form.spaceId,
         client_name: form.name, client_phone: form.phone || null, client_email: form.email || null,
@@ -283,6 +285,7 @@ function WalkinForm({ spaces, onClose, onSaved }) {
         total_price: base + surcharges.total,
         booking_type: 'walkin', status: 'confirmed',
       });
+      if (error) throw error;
       onSaved(); onClose();
     } catch (err) { alert(err.message); }
     finally { setSaving(false); }
@@ -408,7 +411,8 @@ function BlockForm({ spaces, onClose, onSaved }) {
           if (s) inserts.push({ ...base, reference_code: generateReferenceCode(), space_id: s.id });
         });
       }
-      await supabase.from('bookings').insert(inserts);
+      const { error } = await supabase.from('bookings').insert(inserts);
+      if (error) throw error;
       onSaved(); onClose();
     } catch (err) { alert(err.message); }
     finally { setSaving(false); }
@@ -456,7 +460,8 @@ function BlockForm({ spaces, onClose, onSaved }) {
       }
       // Insertar en lotes de 50 para evitar límites
       for (let i = 0; i < inserts.length; i += 50) {
-        await supabase.from('bookings').insert(inserts.slice(i, i + 50));
+        const { error } = await supabase.from('bookings').insert(inserts.slice(i, i + 50));
+        if (error) throw error;
       }
       onSaved(); onClose();
     } catch (err) { alert(err.message); }
