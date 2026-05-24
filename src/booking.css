@@ -201,6 +201,7 @@ body {
 .badge-confirmed { background: rgba(37,99,235,0.10); color: var(--blue-online); }
 .badge-walkin { background: rgba(22,163,74,0.10); color: var(--green-walkin); }
 .badge-block { background: rgba(107,114,128,0.12); color: var(--grey-block); }
+.badge-close { background: rgba(185,28,28,0.10); color: #b91c1c; }
 
 /* ── Summary sidebar ── */
 .booking-summary {

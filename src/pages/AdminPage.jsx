@@ -36,10 +36,11 @@ function LoginScreen({ onLogin }) {
 // ── Booking Row (desktop table) + Mobile Card ───────────────────────────────
 // Mobile card: compact single-line per booking
 function BookingCard({ b, spaces, onSelect }) {
-  const space = spaces.find(s => s.id === b.space_id);
-  const typeCls = b.booking_type === 'online' ? 'badge-confirmed' : b.is_admin_block ? 'badge-block' : 'badge-walkin';
-  const typeLabel = b.is_admin_block ? 'Block' : b.booking_type === 'online' ? 'Online' : 'Walk-in';
-  const statusCls = b.status === 'confirmed' ? 'badge-available' : b.status === 'pending' ? 'badge-partial' : 'badge-full';
+  const isDayClose = b.booking_type === 'day_close';
+  const typeCls = b.booking_type === 'online' ? 'badge-confirmed' : isDayClose ? 'badge-close' : b.is_admin_block ? 'badge-block' : 'badge-walkin';
+  const typeLabel = isDayClose ? 'Close' : b.is_admin_block ? 'Block' : b.booking_type === 'online' ? 'Online' : 'Walk-in';
+  const spaceName = isDayClose ? 'All Spaces' : space?.name;
+  const spaceColor = isDayClose ? '#374151' : space?.color_hex;
   return (
     <div
       className="admin-mobile-card"
@@ -82,8 +83,11 @@ function BookingCard({ b, spaces, onSelect }) {
 // Desktop table row
 function BookingRow({ b, spaces, onSelect }) {
   const space = spaces.find(s => s.id === b.space_id);
-  const typeCls = b.booking_type === 'online' ? 'badge-confirmed' : b.is_admin_block ? 'badge-block' : 'badge-walkin';
-  const typeLabel = b.is_admin_block ? 'Block' : b.booking_type === 'online' ? 'Online' : 'Walk-in';
+  const isDayClose = b.booking_type === 'day_close';
+  const typeCls = b.booking_type === 'online' ? 'badge-confirmed' : isDayClose ? 'badge-close' : b.is_admin_block ? 'badge-block' : 'badge-walkin';
+  const typeLabel = isDayClose ? 'Close' : b.is_admin_block ? 'Block' : b.booking_type === 'online' ? 'Online' : 'Walk-in';
+  const spaceName = isDayClose ? 'All Spaces' : space?.name;
+  const spaceColor = isDayClose ? '#374151' : space?.color_hex;
   return (
     <tr className="admin-desktop-row" onClick={() => onSelect(b)} style={{ cursor: 'pointer', borderBottom: '1px solid var(--rule)' }}
       onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-alt)'}
@@ -92,8 +96,8 @@ function BookingRow({ b, spaces, onSelect }) {
       <td data-label="Time" style={{ padding: '12px 8px', fontSize: 13 }}>{b.start_time?.slice(0,5)}–{b.end_time?.slice(0,5)}</td>
       <td data-label="Space" style={{ padding: '12px 8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <div style={{ width: 8, height: 8, borderRadius: '50%', background: space?.color_hex }} />
-          <span style={{ fontSize: 13 }}>{space?.name}</span>
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: spaceColor }} />
+          <span style={{ fontSize: 13 }}>{spaceName}</span>
         </div>
       </td>
       <td data-label="Client" style={{ padding: '12px 8px', fontSize: 13 }}>{b.client_name || '—'}</td>
@@ -411,8 +415,8 @@ function BlockForm({ spaces, onClose, onSaved }) {
   // ── Guardar cierre de días completos ────────────────────────────────────
   const saveDays = async e => {
     e.preventDefault();
-    if (preview.length === 0) { alert('No hay días en el rango seleccionado con ese filtro.'); return; }
-    if (!confirm(`¿Cerrar ${preview.length} día(s)? Esto creará ${preview.length} bloqueo(s) de día completo.`)) return;
+    if (preview.length === 0) { alert('No days in the selected range with that filter.'); return; }
+    if (!confirm(`Close ${preview.length} day(s)? This will create full-day blocks.`)) return;
     setSaving(true);
     try {
       // Determinar qué espacios bloquear
@@ -441,7 +445,7 @@ function BlockForm({ spaces, onClose, onSaved }) {
             end_time:   '21:00:00',
             duration_hours: 13,
             base_price: 0, total_price: 0,
-            booking_type: 'admin_block', status: 'confirmed',
+            booking_type: dayForm.spaceScope === 'all' ? 'day_close' : 'admin_block', status: 'confirmed',
             is_admin_block: true,
             admin_block_reason: dayForm.reason,
             admin_block_note: dayForm.note || null,
@@ -930,14 +934,26 @@ export default function AdminPage() {
 
   if (!authed) return <LoginScreen onLogin={login} />;
 
-  const filtered = bookings.filter(b => {
-    if (filterSpace && b.space_id !== filterSpace) return false;
-    if (filterStatus && b.status !== filterStatus) return false;
-    if (filterType && b.booking_type !== filterType) return false;
-    if (dateFrom && b.booking_date < dateFrom) return false;
-    if (dateTo && b.booking_date > dateTo) return false;
-    return true;
-  });
+  const filtered = (() => {
+    const base = bookings.filter(b => {
+      if (filterSpace && b.space_id !== filterSpace) return false;
+      if (filterStatus && b.status !== filterStatus) return false;
+      if (filterType === 'day_close' && b.booking_type !== 'day_close') return false;
+      if (filterType && filterType !== 'day_close' && b.booking_type !== filterType) return false;
+      if (dateFrom && b.booking_date < dateFrom) return false;
+      if (dateTo && b.booking_date > dateTo) return false;
+      return true;
+    });
+    // Deduplicate day_close: show only one row per date (all spaces share same date)
+    const seen = new Set();
+    return base.filter(b => {
+      if (b.booking_type !== 'day_close') return true;
+      const key = b.booking_date + '|' + b.status;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  })();
 
   const stats = {
     today: bookings.filter(b => b.booking_date === new Date().toISOString().slice(0,10) && b.status !== 'cancelled').length,
@@ -1031,6 +1047,7 @@ export default function AdminPage() {
             <option value="online">Online</option>
             <option value="walkin">Walk-in</option>
             <option value="admin_block">Block</option>
+            <option value="day_close">Close</option>
           </select>
           <input type="date" className="bs-input" style={{ width: 150 }} placeholder="From" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
           <input type="date" className="bs-input" style={{ width: 150 }} placeholder="To" value={dateTo} onChange={e => setDateTo(e.target.value)} />
@@ -1076,6 +1093,7 @@ export default function AdminPage() {
               <div className="legend-item"><span className="badge badge-confirmed">Online</span></div>
               <div className="legend-item"><span className="badge badge-walkin">Walk-in</span></div>
               <div className="legend-item"><span className="badge badge-block">Block</span></div>
+              <div className="legend-item"><span className="badge badge-close">Close</span></div>
             </div>
           </div>
         </div>
