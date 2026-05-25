@@ -297,7 +297,7 @@ function Step5({ space, date, startHour, duration, addons, details, pricing, onC
         <p className="bs-gst-note" style={{marginTop:4}}>All prices exclude GST</p>
       </div>
       <div style={{background:'#FEF3C7',borderRadius:'var(--radius-md)',padding:16,marginBottom:24,fontSize:13,color:'#92400E'}}>
-        💳 El pago se procesa de forma segura a través de Stripe. No almacenamos datos de tarjetas.
+        💳 Secure payment processed by Stripe. We do not store card details.
       </div>
       <div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'var(--ink-muted)',marginBottom:4}}>
         <span>GST (10%)</span><span>+{formatCurrency(gstAmount)}</span>
@@ -306,9 +306,9 @@ function Step5({ space, date, startHour, duration, addons, details, pricing, onC
         <span>Total incl. GST</span><span style={{color:'var(--terracotta)'}}>{formatCurrency(total + gstAmount)}</span>
       </div>
       <button className="btn-primary full-width" onClick={onConfirm} disabled={submitting} style={{fontSize:16,padding:'16px'}}>
-        {submitting ? 'Preparando pago…' : `Continuar al pago — ${formatCurrency(total + gstAmount)}`}
+        {submitting ? 'Preparing payment...' : `Continue to Payment — ${formatCurrency(total + gstAmount)}`}
       </button>
-      <p className="bs-gst-note" style={{textAlign:'center',marginTop:8}}>Precios base excluyen GST · GST incluido en el total</p>
+      <p className="bs-gst-note" style={{textAlign:'center',marginTop:8}}>Base prices exclude GST · GST included in total</p>
     </div>
   );
 }
@@ -453,7 +453,7 @@ export default function BookingPage() {
         }),
       });
       const piData = await piRes.json();
-      if (!piRes.ok || !piData.client_secret) throw new Error(piData.error || 'No se pudo iniciar el pago');
+      if (!piRes.ok || !piData.client_secret) throw new Error(piData.error || 'Could not initiate payment');
 
       // Save payment intent ID
       await supabase.from('bookings')
@@ -496,7 +496,7 @@ export default function BookingPage() {
       setConfirmed(pendingBooking);
       setPaymentScreen(false);
     } catch (e) {
-      alert('Pago exitoso pero error al confirmar reserva: ' + e.message);
+      alert('Payment successful but error confirming booking: ' + e.message);
     }
   };
 
@@ -518,16 +518,16 @@ export default function BookingPage() {
         </nav>
         <div className="bs-container-sm" style={{paddingTop:40,paddingBottom:80}}>
           <div style={{textAlign:'center',marginBottom:32}}>
-            <div style={{fontSize:13,letterSpacing:'0.1em',textTransform:'uppercase',opacity:0.5,marginBottom:8}}>Paso final</div>
-            <h1 className="bs-h1" style={{marginBottom:8}}>Completa tu pago</h1>
-            <p className="bs-body">Tu reserva <strong>{pendingBooking.reference_code}</strong> está siendo procesada.</p>
+            <div style={{fontSize:13,letterSpacing:'0.1em',textTransform:'uppercase',opacity:0.5,marginBottom:8}}>Final step</div>
+            <h1 className="bs-h1" style={{marginBottom:8}}>Complete your payment</h1>
+            <p className="bs-body">Your booking <strong>{pendingBooking.reference_code}</strong> is being processed.</p>
           </div>
           <div className="bs-card" style={{marginBottom:24}}>
-            <p className="bs-label" style={{marginBottom:12}}>Resumen</p>
+            <p className="bs-label" style={{marginBottom:12}}>Summary</p>
             {[
-              ['Espacio', space.name],
-              ['Fecha', formatDate(pendingBooking.booking_date)],
-              ['Hora', `${formatTime(parseInt(pendingBooking.start_time))} – ${formatTime(parseInt(pendingBooking.end_time))}`],
+              ['Space', space.name],
+              ['Date', formatDate(pendingBooking.booking_date)],
+              ['Time', `${formatTime(parseInt(pendingBooking.start_time))} – ${formatTime(parseInt(pendingBooking.end_time))}`],
               ['Subtotal', formatCurrency(subtotal)],
               ['GST (10%)', `+${formatCurrency(gst)}`],
             ].map(([k,v])=>(
@@ -547,7 +547,7 @@ export default function BookingPage() {
           />
           <button className="btn-ghost" style={{marginTop:16,width:'100%'}}
             onClick={()=>{ setPaymentScreen(false); setClientSecret(null); setPendingBooking(null); }}>
-            ← Volver y editar reserva
+            ← Go back & edit booking
           </button>
         </div>
       </div>

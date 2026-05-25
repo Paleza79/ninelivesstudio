@@ -34,7 +34,7 @@ function CheckoutForm({ onSuccess, onError, total }) {
     } else if (paymentIntent?.status === 'succeeded') {
       onSuccess?.(paymentIntent.id);
     } else {
-      setMsg('Pago pendiente. Intenta de nuevo.');
+      setMsg('Payment pending. Please try again.');
       setPaying(false);
     }
   };
@@ -55,10 +55,10 @@ function CheckoutForm({ onSuccess, onError, total }) {
         disabled={!stripe || paying}
         style={{ fontSize: 16, padding: '16px' }}
       >
-        {paying ? 'Procesando…' : `Pagar ahora — $${(total).toFixed(2)} AUD`}
+        {paying ? 'Processing...' : `Pay Now — $${(total).toFixed(2)} AUD`}
       </button>
       <p style={{ fontSize: 11, textAlign: 'center', opacity: 0.5, marginTop: 8 }}>
-        🔒 Pago seguro procesado por Stripe · No almacenamos datos de tarjetas
+        🔒 Secure payment processed by Stripe · We do not store card details
       </p>
     </form>
   );
