@@ -764,7 +764,7 @@ const Footer = ({ setView }) => {
         </div>
       </div>
       <div style={{ paddingTop: 20, paddingBottom: 0, borderTop: '1px solid rgba(243,241,232,0.08)', maxWidth: 1280, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, color: 'rgba(243,241,232,0.4)', fontFamily: 'Poppins', fontWeight: 400 }}>
-        <div>Copyright © Nine Lives Studio 2026. All rights reserved.</div>
+        <div>Copyright © Nine Lives Studio since 2024. All rights reserved.</div>
         <div>Website by Bubble Monkey Inc.</div>
       </div>
     </footer>
