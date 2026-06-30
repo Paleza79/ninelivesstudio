@@ -7,7 +7,8 @@ import {
   useElements,
 } from '@stripe/react-stripe-js';
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
+const stripePublishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
+const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null;
 
 // ── Inner form ────────────────────────────────────────────────────────────────
 function CheckoutForm({ onSuccess, onError, total }) {
@@ -67,6 +68,13 @@ function CheckoutForm({ onSuccess, onError, total }) {
 // ── Wrapper with Elements provider ───────────────────────────────────────────
 export default function StripePaymentForm({ clientSecret, total, onSuccess, onError }) {
   if (!clientSecret) return null;
+  if (!stripePromise) {
+    return (
+      <p style={{ fontSize: 13, color: 'var(--red-full)' }}>
+        Payments are unavailable in this local preview because Stripe is not configured.
+      </p>
+    );
+  }
 
   const appearance = {
     theme: 'flat',

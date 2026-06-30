@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { FaFacebookF, FaInstagram, FaPinterestP, FaThreads, FaTiktok, FaWhatsapp } from 'react-icons/fa6';
 import { useNavigate } from 'react-router-dom';
 import { TweaksPanel, TweakSection, TweakColor, TweakSelect } from './components/Tweaks';
 
@@ -18,8 +19,8 @@ const useTweaks = (defaults) => {
 };
 
 // --- HELPERS & ICONS ---
-const Icon = ({ d, size = 24, color = "currentColor" }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+const Icon = ({ d, size = 24, color = "currentColor", strokeWidth = 2 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
     <path d={d} />
   </svg>
 );
@@ -34,14 +35,16 @@ const icons = {
   car: "M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2 M7 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M17 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
   package: "M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z M3.27 6.96 12 12.01l8.73-5.05 M12 22.08V12",
   mail: "M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z M22 6l-10 7L2 6",
-  whatsapp: "M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-7.6 8.38 8.38 0 0 1 3.8.9L21 3.5Z", // simplified
   mapPin: "M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
-  pinterest: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z M10 8h3a3 3 0 0 1 0 6h-3v4 M10 8v6",
-  instagram: "M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z M17.5 6.5h.01",
-  facebook: "M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z",
-  threads: "M12 1a11 11 0 0 0-11 11c0 6.075 4.925 11 11 11s11-4.925 11-11A11 11 0 0 0 12 1z M12 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6z",
-  linkedin: "M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z M2 9h4v12H2z M4 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z",
-  tiktok: "M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5",
+};
+
+const socialIcons = {
+  Instagram: FaInstagram,
+  Facebook: FaFacebookF,
+  Pinterest: FaPinterestP,
+  Threads: FaThreads,
+  TikTok: FaTiktok,
+  WhatsApp: FaWhatsapp,
 };
 
 const FadeUp = ({ children, delay = 0, duration = 0.8 }) => (
@@ -711,9 +714,9 @@ const Footer = ({ setView }) => {
     { label: "Instagram", href: "https://www.instagram.com/9livesstudioau" },
     { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61589127185807" },
     { label: "Pinterest", href: "https://www.pinterest.com/ninelivesstudioau/", external: true },
-    { label: "Threads", href: "#" },
+    { label: "Threads", href: "https://www.threads.com/@ninelivesstudio.au", external: true },
     { label: "LinkedIn", href: "#" },
-    { label: "TikTok", href: "#" },
+    { label: "TikTok", href: "http://tiktok.com/ninelivesstudioau", external: true },
     { label: "WhatsApp", href: "https://wa.me/61468704268", external: true },
   ];
   return (
@@ -738,17 +741,34 @@ const Footer = ({ setView }) => {
         </div>
         <div>
           <div style={{ fontWeight: 500, marginBottom: 16 }}>Connect</div>
-          <div style={{ display: 'flex', gap: 12 }}>
-            {socialLinks.filter(l => icons[l.label.toLowerCase()]).map(s => (
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            {socialLinks.filter(l => l.href !== "#" && socialIcons[l.label]).map(s => {
+              const SocialIcon = socialIcons[s.label];
+
+              return (
               <motion.a 
                 key={s.label} href={s.href} 
                 target="_blank" rel="noopener noreferrer"
-                whileHover={{ y: -2 }} 
-                style={{ color: 'rgba(243,241,232,0.6)' }}
+                aria-label={s.label}
+                title={s.label}
+                whileHover={{ y: -2, borderColor: 'rgba(243,241,232,0.28)', color: '#f3f1e8' }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+                style={{
+                  width: 36,
+                  height: 36,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 999,
+                  border: '1px solid rgba(243,241,232,0.12)',
+                  background: 'rgba(243,241,232,0.02)',
+                  color: 'rgba(243,241,232,0.62)',
+                  textDecoration: 'none',
+                }}
               >
-                <Icon d={icons[s.label.toLowerCase()]} size={20} />
+                <SocialIcon size={15} />
               </motion.a>
-            ))}
+            )})}
           </div>
         </div>
       </div>
