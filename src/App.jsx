@@ -711,7 +711,7 @@ const Footer = ({ setView }) => {
     { label: "Studio Rules", view: "rules" },
   ];
   const socialLinks = [
-    { label: "Instagram", href: "https://www.instagram.com/9livesstudioau" },
+    { label: "Instagram", href: "https://www.instagram.com/ninelivesstudio.au", external: true },
     { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61589127185807" },
     { label: "Pinterest", href: "https://www.pinterest.com/ninelivesstudioau/", external: true },
     { label: "Threads", href: "https://www.threads.com/@ninelivesstudio.au", external: true },
