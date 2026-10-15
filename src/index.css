@@ -1,0 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap');
+
+@font-face {
+  font-family: 'Alta';
+  src: url('/FONT/Alta_regular.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+*, *::before, *::after { 
+  box-sizing: border-box; 
+  margin: 0; 
+  padding: 0; 
+  font-style: normal !important; /* Force no italics */
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #f3f1e8;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  color: #0e1411;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root {
+  --bg: #f3f1e8;
+  --white: #ffffff;
+  --ink: #0e1411;
+  --muted: #5a6159;
+  --rule: #d6d3c4;
+  --accent: #d27055;
+}
+
+/* Eliminate heavy bolds globally */
+h1, h2, h3, h4, h5, h6, b, strong, th {
+  font-weight: 500 !important;
+}
+
+img { display: block; max-width: 100%; }
+a { text-decoration: none; color: inherit; font-style: normal !important; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; font-weight: 500; font-style: normal !important; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #FAFAF8; }
+::-webkit-scrollbar-thumb { background: #E8E4DC; border-radius: 3px; }
+
+/* Global Responsive Overrides from original */
+@media (max-width: 768px) {
+  .desktop-nav { display: none !important; }
+  .mobile-book { display: block !important; }
+}
+
+@media (max-width: 900px) {
+  .hero-container { flex-direction: column !important; }
+  .hero-left { flex: none !important; min-height: auto !important; padding: 60px 24px 40px !important; }
+  .hero-right { flex: none !important; width: 100% !important; height: 420px !important; border-left: none !important; border-top: 1px solid #E8E4DC !important; }
+  .explore-link { display: none !important; }
+  .book-grid { grid-template-columns: 1fr !important; gap: 48px !important; }
+  .location-grid { grid-template-columns: 1fr !important; gap: 48px !important; }
+}
+
+@media (max-width: 640px) {
+  .footer-grid { grid-template-columns: 1fr !important; text-align: center; }
+  .footer-grid > div:last-child { align-items: center !important; }
+}
+
