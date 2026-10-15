@@ -47,9 +47,9 @@ const socialIcons = {
   WhatsApp: FaWhatsapp,
 };
 
-const FadeUp = ({ children, delay = 0, duration = 0.8 }) => (
+const FadeUp = ({ children, delay = 0, duration = 0.8, immediate = false }) => (
   <motion.div
-    initial={{ opacity: 0, y: 30 }}
+    initial={immediate ? false : { opacity: 0, y: 30 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, margin: "-100px" }}
     transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
@@ -150,23 +150,24 @@ const Hero = ({ tweaks }) => {
           
           <FadeUp delay={0.1}>
             <h1 style={{
-              fontFamily: tweaks.headlineFont, fontWeight: 500, fontSize: 'clamp(48px, 8vw, 92px)',
+              fontFamily: tweaks.headlineFont, fontWeight: 500, fontSize: 'clamp(40px, 5.5vw, 72px)',
               color: '#0e1411', lineHeight: 0.95, letterSpacing: '-0.04em', marginBottom: 32,
             }}>
-              Where creativity lives <span style={{ fontFamily: 'Alta', fontWeight: 400, color: tweaks.secondaryColor }}>more than once</span>
+              Photography &amp; Video Studio Hire <span style={{ fontFamily: 'Alta', fontWeight: 400, color: tweaks.secondaryColor }}>in Epping</span>
             </h1>
           </FadeUp>
 
           <FadeUp delay={0.2}>
+            <p style={{ fontFamily: 'Poppins', fontSize: 16, color: tweaks.secondaryColor, marginBottom: 16 }}>Where creativity lives more than once.</p>
             <p style={{
               fontFamily: 'Poppins', fontWeight: 400, fontSize: 17, color: '#5a6159',
               maxWidth: 400, lineHeight: 1.7, marginBottom: 40,
             }}>
-              A creative space in Epping, Melbourne's north designed by <a href="https://fotografa.com.au/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>Fotografa AU</a> for photographers, content creators, artists and brands who need a professional, versatile environment.
+              Hire a versatile photography and video studio in Epping, Melbourne's north, designed by <a href="https://fotografa.com.au/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>Fotografa AU</a> for photographers, filmmakers, brands and content creators. Choose our cyclorama, green screen room or coloured backdrops, with hourly and full-day hire available.
             </p>
           </FadeUp>
 
-          <FadeUp delay={0.3}>
+          <FadeUp delay={0.3} immediate>
             <div style={{ display: 'flex', alignItems: 'center', gap: 32, flexWrap: 'wrap' }}>
               <motion.a
                 href="#book"
@@ -333,7 +334,7 @@ const StudioCard = ({ number, name, description, category, image, tags, tweaks, 
           transform: 'translateZ(1px)' // Force layer and separate from back
         }}>
           <div style={{ position: 'absolute', inset: 0 }}>
-            <motion.img src={image} style={{ width: '100%', height: '100%', objectFit: 'cover' }} animate={{ scale: hovered && !flipped ? 1.05 : 1 }} transition={{ duration: 0.8 }} />
+            <motion.img src={image} alt={`${name} at Nine Lives Studio, Epping`} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} animate={{ scale: hovered && !flipped ? 1.05 : 1 }} transition={{ duration: 0.8 }} />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(14,20,17,0) 40%, rgba(14,20,17,0.8))' }} />
           </div>
           <div style={{ position: 'absolute', inset: 0, padding: 32, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', color: '#f3f1e8' }}>
@@ -664,7 +665,8 @@ const Location = ({ tweaks }) => (
   <section id="location" style={{ background: '#f3f1e8', padding: '120px 0' }}>
     <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px', display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 80 }} className="location-grid">
       <div>
-        <FadeUp><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 48, color: '#0e1411', marginBottom: 24, fontStyle: 'normal' }}>Find us here</h2></FadeUp>
+        <FadeUp><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 48, color: '#0e1411', marginBottom: 24, fontStyle: 'normal' }}>Visit our Epping studio</h2></FadeUp>
+        <p style={{ fontFamily: 'Poppins', fontSize: 16, lineHeight: 1.7, color: '#5a6159', marginBottom: 24 }}>Based on Willandra Drive, Nine Lives Studio welcomes photographers and creators from Epping, Wollert, South Morang, Mill Park, Lalor and Thomastown. Hire a space for portraits, product photography, brand content or video production, with two on-site parking spaces.</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <Icon d={icons.mapPin} color={tweaks.accentColor} size={16} />
@@ -687,7 +689,7 @@ const Location = ({ tweaks }) => (
         </div>
       </div>
       <div style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #d6d3c4', height: 400 }}>
-        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3159.2136006422315!2d145.01168431189912!3d-37.643362171891964!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad64f590c6b00c3%3A0x9a8f2f8a8b1a2a!2s12%2F30%20Willandra%20Dr%2C%20Epping%20VIC%203076%2C%20Australia!5e0!3m2!1sen!2sau!4v1715494200000" width="100%" height="100%" style={{ border: 0 }} loading="lazy" />
+        <iframe title="Nine Lives Studio location in Epping" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3159.2136006422315!2d145.01168431189912!3d-37.643362171891964!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad64f590c6b00c3%3A0x9a8f2f8a8b1a2a!2s12%2F30%20Willandra%20Dr%2C%20Epping%20VIC%203076%2C%20Australia!5e0!3m2!1sen!2sau!4v1715494200000" width="100%" height="100%" style={{ border: 0 }} loading="lazy" />
       </div>
     </div>
   </section>
