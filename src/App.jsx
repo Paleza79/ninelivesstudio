@@ -661,6 +661,40 @@ const HowToBook = ({ tweaks }) => {
   );
 };
 
+// Public Google Business Profile links and review excerpts checked on 16 October 2026.
+const GOOGLE_REVIEW_URL = 'https://g.page/r/CSfKccOGd3XrEAE/review';
+const GOOGLE_REVIEWS_URL = 'https://www.google.com/maps/place/ninelivesstudioau/@-37.6480384,145.0071436,17z/data=!4m8!3m7!1s0x6ad64fe02b7f5b6f:0xeb757786c371ca27!8m2!3d-37.6480427!4d145.0097239!9m1!1b1!16s%2Fg%2F11njgbdk72';
+const GoogleReviews = ({ tweaks }) => {
+  const reviews = [
+    { name: 'Ansh Shah', quote: 'Excellent service, very friendly, and Lauren is an amazing human to work with too.', profile: 'https://www.google.com/maps/contrib/112462559566362004710/reviews' },
+    { name: 'Javier Cataño-Gonzalez', quote: 'Ninelives Studio is very well equiped and professional, perfect for professional photo sessions.', profile: 'https://www.google.com/maps/contrib/110204451169997530002/reviews' },
+    { name: 'Seth Thomson', quote: 'Laura was fantastic! Knew how to position me and get great lighting for my professional photos. Great studio and efficient service', profile: 'https://www.google.com/maps/contrib/108104916432053832208/reviews' },
+  ];
+  return (
+    <section id="reviews" aria-labelledby="reviews-heading" style={{ background: '#e8e8dc', padding: '88px 24px', color: '#0e1411', fontFamily: 'Poppins' }}>
+      <div style={{ maxWidth: 1216, margin: '0 auto' }}>
+        <p style={{ fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 16 }}>Google reviews</p>
+        <h2 id="reviews-heading" style={{ fontSize: 'clamp(30px, 4vw, 48px)', fontWeight: 500, lineHeight: 1.2, marginBottom: 16 }}>In our clients’ words.</h2>
+        <p style={{ fontSize: 15, lineHeight: 1.7, marginBottom: 32 }}>A few words from people who have created with us at Nine Lives Studio.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 20 }}>
+          {reviews.map(review => (
+            <figure key={review.name} style={{ margin: 0, padding: 28, border: '1px solid #d6d3c4', borderRadius: 16, background: '#f3f1e8', display: 'flex', flexDirection: 'column' }}>
+              <div role="img" aria-label="5 out of 5 stars" style={{ color: '#6e7b4d', letterSpacing: 4, marginBottom: 20 }}>★★★★★</div>
+              <blockquote style={{ margin: '0 0 24px', fontSize: 16, lineHeight: 1.8, flex: 1 }}>“{review.quote}”</blockquote>
+              <figcaption><strong style={{ display: 'block', fontWeight: 500, fontSize: 14 }}>{review.name}</strong><a href={review.profile} target="_blank" rel="noopener noreferrer" style={{ color: '#40502d', fontSize: 12, textUnderlineOffset: 3 }}>Review on Google</a></figcaption>
+            </figure>
+          ))}
+        </div>
+        <p style={{ fontSize: 12, color: '#526047', marginTop: 16 }}>Selected excerpts from Google reviews.</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16, marginTop: 32 }}>
+          <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" style={{ background: tweaks.accentColor, color: '#fff', padding: '15px 26px', borderRadius: 100, textDecoration: 'none', fontSize: 14, fontWeight: 500 }}>Read all Google reviews ↗</a>
+          <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#0e1411', padding: '15px 26px', border: '1px solid #6e7b4d', borderRadius: 100, textDecoration: 'none', fontSize: 14, fontWeight: 500 }}>Leave a Google review ↗</a>
+        </div>
+      </div>
+    </section>
+  );
+};
+
 const Location = ({ tweaks }) => (
   <section id="location" style={{ background: '#f3f1e8', padding: '120px 0' }}>
     <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px', display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 80 }} className="location-grid">
@@ -705,6 +739,7 @@ const CTABanner = ({ tweaks }) => (
 
 const Footer = ({ setView }) => {
   const legalLinks = [
+    { label: "Leave a Google review", href: GOOGLE_REVIEW_URL, external: true },
     { label: "FAQ", view: "faq" },
     { label: "Pricing List", href: "https://drive.google.com/file/d/1C435WegtlzDr12IRdvOfes3rHeqVxqlr/view?usp=sharing", external: true },
     { label: "Terms & Conditions", view: "terms" },
@@ -894,6 +929,7 @@ const App = () => {
           <ConnectedServices tweaks={tweaks} />
           <StudiosGrid tweaks={tweaks} />
           <Features tweaks={tweaks} />
+          <GoogleReviews tweaks={tweaks} />
           <HowToBook tweaks={tweaks} />
           <Location tweaks={tweaks} />
           <CTABanner tweaks={tweaks} />
