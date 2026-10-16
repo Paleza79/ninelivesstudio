@@ -14,7 +14,7 @@
   font-style: normal !important; /* Force no italics */
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 
 body {
   background: #f3f1e8;
