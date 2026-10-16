@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaFacebookF, FaInstagram, FaPinterestP, FaThreads, FaTiktok, FaWhatsapp } from 'react-icons/fa6';
-import { useNavigate } from 'react-router-dom';
+import { StudioPage, PricingPage } from './StudioPages';
 import { TweaksPanel, TweakSection, TweakColor, TweakSelect } from './components/Tweaks';
 
 // --- TWEAKS SYSTEM ---
@@ -49,7 +49,7 @@ const socialIcons = {
 
 const FadeUp = ({ children, delay = 0, duration = 0.8 }) => (
   <motion.div
-    initial={{ opacity: 0, y: 30 }}
+    initial={false}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, margin: "-100px" }}
     transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
@@ -69,12 +69,12 @@ const Navbar = ({ tweaks, setView }) => {
   }, []);
 
   const navLinks = [
-    { label: "Our spaces", href: "#studios" },
-    { label: "Amenities", href: "#features" },
-    { label: "Pricing List", href: "https://drive.google.com/file/d/1C435WegtlzDr12IRdvOfes3rHeqVxqlr/view?usp=sharing", external: true },
-    { label: "Book Us", href: "#book" },
+    { label: "Our spaces", href: "/#studios" },
+    { label: "Amenities", href: "/#features" },
+    { label: "Prices", view: "pricing" },
+    { label: "Book Us", href: "/#book" },
     { label: "FAQ", view: "faq" },
-    { label: "Find Us", href: "#location" },
+    { label: "Find Us", href: "/#location" },
   ];
 
   return (
@@ -102,7 +102,7 @@ const Navbar = ({ tweaks, setView }) => {
           {navLinks.map(link => (
             <a 
               key={link.label} 
-              href={link.href || '#'} 
+              href={link.href || `/${link.view}`}
               target={link.external ? "_blank" : undefined}
               rel={link.external ? "noopener noreferrer" : undefined}
               onClick={(e) => {
@@ -111,8 +111,6 @@ const Navbar = ({ tweaks, setView }) => {
                   e.preventDefault();
                   setView(link.view);
                   window.scrollTo(0,0);
-                } else {
-                  setView('home');
                 }
               }}
               style={{
@@ -138,7 +136,7 @@ const Hero = ({ tweaks }) => {
   const videoRef = useRef(null);
 
   return (
-    <section style={{ 
+    <section id="home" className="hero-container" style={{
       minHeight: '100vh', display: 'flex', background: '#f3f1e8', paddingTop: 64 
     }}>
       <div style={{ 
@@ -150,19 +148,20 @@ const Hero = ({ tweaks }) => {
           
           <FadeUp delay={0.1}>
             <h1 style={{
-              fontFamily: tweaks.headlineFont, fontWeight: 500, fontSize: 'clamp(48px, 8vw, 92px)',
-              color: '#0e1411', lineHeight: 0.95, letterSpacing: '-0.04em', marginBottom: 32,
+              fontFamily: tweaks.headlineFont, fontWeight: 500, fontSize: 'clamp(36px, 4.5vw, 66px)',
+              color: '#0e1411', lineHeight: 1.08, letterSpacing: '-0.04em', marginBottom: 32,
             }}>
-              Where creativity lives <span style={{ fontFamily: 'Alta', fontWeight: 400, color: tweaks.secondaryColor }}>more than once</span>
+              Photography &amp; video studio hire <span style={{ fontFamily: 'Alta', fontWeight: 400, color: tweaks.secondaryColor }}>in Epping, Melbourne</span>
             </h1>
           </FadeUp>
 
           <FadeUp delay={0.2}>
+            <p style={{ color: tweaks.secondaryColor, fontSize: 19, marginBottom: 16 }}>Where creativity lives more than once.</p>
             <p style={{
               fontFamily: 'Poppins', fontWeight: 400, fontSize: 17, color: '#5a6159',
               maxWidth: 400, lineHeight: 1.7, marginBottom: 40,
             }}>
-              A creative space in Epping, Melbourne's north designed by <a href="https://fotografa.com.au/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>Fotografa AU</a> for photographers, content creators, artists and brands who need a professional, versatile environment.
+              Hire a cyclorama, green screen or full studio in Melbourne's north. Created by <a href="https://fotografa.com.au/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>Fotografa AU</a> for photographers, content creators, artists and brands who need a professional, versatile environment.
             </p>
           </FadeUp>
 
@@ -194,7 +193,7 @@ const Hero = ({ tweaks }) => {
       </div>
 
       <motion.div
-        initial={{ x: 40, opacity: 0 }}
+        initial={false}
         animate={{ x: 0, opacity: 1 }}
         transition={{ duration: 1, delay: 0.3 }}
         style={{ flex: '0 0 45%', position: 'relative', borderLeft: '1px solid #d6d3c4', overflow: 'hidden' }}
@@ -295,7 +294,7 @@ const ConnectedServices = ({ tweaks }) => {
               <div style={{ position: 'absolute', left: '50%', top: '50%', transform: `translate(-50%, -50%) scale(${activeIdx >= i ? 1 : 0.6})`, opacity: activeIdx >= i ? 1 : 0.25, width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.6s' }}>
                 <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><line x1="11" y1="2" x2="11" y2="20" stroke={activeIdx >= i ? tweaks.accentColor : '#5a6159'} strokeWidth="1.5" /><line x1="2" y1="11" x2="20" y2="11" stroke={activeIdx >= i ? tweaks.accentColor : '#5a6159'} strokeWidth="1.5" /></svg>
               </div>
-              <div style={{ position: 'absolute', left: isMobile ? (n.x < 150 ? 'calc(50% + 20px)' : 'auto') : '50%', right: isMobile && n.x >= 150 ? 'calc(50% + 20px)' : 'auto', top: isMobile ? -20 : (n.y <= 130 ? 28 : 'auto'), bottom: !isMobile && n.y > 130 ? 28 : 'auto', width: isMobile ? 160 : 200, textAlign: isMobile ? 'left' : 'center', opacity: activeIdx >= i ? 1 : 0, transform: `${!isMobile ? 'translateX(-50%)' : ''} translateY(${activeIdx >= i ? 0 : 12}px)`, transition: 'all 0.7s', background: isMobile ? '#f3f1e8' : 'transparent', padding: isMobile ? '8px' : 0, borderRadius: 8, zIndex: 10 }}>
+              <div style={{ position: 'absolute', left: isMobile ? (n.x < 150 ? 'calc(50% + 20px)' : 'auto') : '50%', right: isMobile && n.x >= 150 ? 'calc(50% + 20px)' : 'auto', top: isMobile ? -20 : (n.y <= 130 ? 28 : 'auto'), bottom: !isMobile && n.y > 130 ? 28 : 'auto', width: isMobile ? 160 : 200, textAlign: isMobile ? 'left' : 'center', opacity: activeIdx >= i ? 1 : 0.7, transform: `${!isMobile ? 'translateX(-50%)' : ''} translateY(${activeIdx >= i ? 0 : 12}px)`, transition: 'all 0.7s', background: isMobile ? '#f3f1e8' : 'transparent', padding: isMobile ? '8px' : 0, borderRadius: 8, zIndex: 10 }}>
                 <div style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 13, color: '#C56C5A', marginBottom: 4 }}>{services[i].title}</div>
                 <div style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 13, color: '#5a6159' }}>{services[i].desc}</div>
               </div>
@@ -307,7 +306,7 @@ const ConnectedServices = ({ tweaks }) => {
   );
 };
 
-const StudioCard = ({ number, name, description, category, image, tags, tweaks, details }) => {
+const StudioCard = ({ number, name, description, category, image, tags, tweaks, details, href }) => {
   const [flipped, setFlipped] = useState(false);
   const [hovered, setHovered] = useState(false);
 
@@ -333,7 +332,7 @@ const StudioCard = ({ number, name, description, category, image, tags, tweaks, 
           transform: 'translateZ(1px)' // Force layer and separate from back
         }}>
           <div style={{ position: 'absolute', inset: 0 }}>
-            <motion.img src={image} style={{ width: '100%', height: '100%', objectFit: 'cover' }} animate={{ scale: hovered && !flipped ? 1.05 : 1 }} transition={{ duration: 0.8 }} />
+            <motion.img src={image} alt={`${name} at Nine Lives Studio in Epping`} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} animate={{ scale: hovered && !flipped ? 1.05 : 1 }} transition={{ duration: 0.8 }} />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(14,20,17,0) 40%, rgba(14,20,17,0.8))' }} />
           </div>
           <div style={{ position: 'absolute', inset: 0, padding: 32, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', color: '#f3f1e8' }}>
@@ -347,7 +346,7 @@ const StudioCard = ({ number, name, description, category, image, tags, tweaks, 
                   {tags.map(t => <span key={t} style={{ fontSize: 9, padding: '3px 10px', border: '1px solid rgba(243,241,232,0.3)', borderRadius: 100 }}>{t}</span>)}
                 </div>
                 <div style={{ fontSize: 11, fontWeight: 500, color: tweaks.accentColor, display: 'flex', alignItems: 'center', gap: 4 }}>
-                  Details <Icon d={icons.arrowRight} size={10} color={tweaks.accentColor} />
+                  View specs <Icon d={icons.arrowRight} size={10} color={tweaks.accentColor} />
                 </div>
               </div>
             </div>
@@ -371,7 +370,7 @@ const StudioCard = ({ number, name, description, category, image, tags, tweaks, 
               </div>
               <div>
                 <div style={{ fontSize: 9, color: '#5a6159', textTransform: 'uppercase', marginBottom: 4 }}>Access</div>
-                <div style={{ fontSize: 13, fontWeight: 500 }}>24/7 Bookings</div>
+                <div style={{ fontSize: 13, fontWeight: 500 }}>By arrangement</div>
               </div>
             </div>
             
@@ -386,13 +385,14 @@ const StudioCard = ({ number, name, description, category, image, tags, tweaks, 
             </ul>
           </div>
 
-          <button style={{ 
+          <a href={href || '/pricing'} onClick={e => e.stopPropagation()} style={{ textAlign: 'center', marginBottom: 12, textDecoration: 'underline', color: '#5a6159' }}>Explore {name}</a>
+          <a href="/#book" onClick={e => e.stopPropagation()} style={{ textAlign: 'center',
             marginTop: 'auto', background: '#6e7b4d', color: '#f3f1e8', border: 'none', 
             padding: '12px 0', borderRadius: 8, fontWeight: 500, fontFamily: 'Poppins',
             cursor: 'pointer'
           }}>
-            Book {name}
-          </button>
+            Enquire about {name}
+          </a>
         </div>
       </motion.div>
     </div>
@@ -401,9 +401,9 @@ const StudioCard = ({ number, name, description, category, image, tags, tweaks, 
 
 const StudiosGrid = ({ tweaks }) => {
   const studios = [
-    { number: "STUDIO 01", name: "Cyclorama", description: "A seamless white sweep that disappears into infinity.", category: "Headshots, Fashion, Editorial and More.", image: "/images/studio-cyclorama.jpg", tags: ["White Sweep", "Fashion"], details: { specs: ["Seamless cyclorama", "4m × 4m"] } },
-    { number: "STUDIO 02", name: "Green Chroma Room", description: "A dedicated space gives you access to our green chroma key room, ideal for video production, live streaming, and any shoot requiring a fully replaceable background.", category: "Interviews, Industrial and More.", image: "/images/studio-chroma.jpg", tags: ["Coloured BG", "Beauty"], details: { specs: ["Green chroma", "5m × 5m"] } },
-    { number: "STUDIO 03", name: "Coloured Backdrops", description: "Add a bold finishing touch to your shoot with our selection of coloured backdrops. Choose from 6 available colours to match your creative vision.", category: "Headshots, Product, Content Shots and More.", image: "/images/studio-ecommerce.jpg", tags: ["Product", "Still Life"], details: { specs: ["6 Coloured paper backdrops", "3m × 3m"] } },
+    { number: "STUDIO 01", name: "Cyclorama", href: "/cyclorama-studio-hire-melbourne", description: "A seamless white sweep that disappears into infinity.", category: "Headshots, Fashion, Editorial and More.", image: "/images/studio-cyclorama.jpg", tags: ["White Sweep", "Fashion"], details: { specs: ["Seamless cyclorama", "4m × 4m"] } },
+    { number: "STUDIO 02", name: "Green Chroma Room", href: "/green-screen-studio-hire-melbourne", description: "A dedicated space gives you access to our green chroma key room, ideal for video production, live streaming, and any shoot requiring a fully replaceable background.", category: "Interviews, Industrial and More.", image: "/images/studio-chroma.jpg", tags: ["Coloured BG", "Beauty"], details: { specs: ["Green chroma", "5m × 5m"] } },
+    { number: "STUDIO 03", name: "Coloured Backdrops", description: "Add a bold finishing touch to your shoot with our selection of coloured backdrops. Choose from 7 colours, subject to availability, to match your creative vision.", category: "Headshots, Product, Content Shots and More.", image: "/images/studio-ecommerce.jpg", tags: ["Product", "Still Life"], details: { specs: ["7 Coloured paper backdrops", "3m × 3m"] } },
     { number: "STUDIO 04", name: "Full Studio", description: "Enjoy full access to the entire downstairs space, including our U-shaped cyclorama wall, paper roll set up, and all available props and styling pieces, except Upstairs Room.", category: "", image: "/images/studio-concrete.jpg", tags: ["Editorial", "Industrial"], details: { specs: ["U-shaped cyclorama wall", "Paper roll set up", "Props & styling pieces"] } },
   ];
 
@@ -414,11 +414,16 @@ const StudiosGrid = ({ tweaks }) => {
         <FadeUp delay={0.1}><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 52, color: '#0e1411', marginBottom: 56 }}>Our Spaces.</h2></FadeUp>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }} className="studios-grid">
           {studios.map((s, i) => (
-            <motion.div key={s.name} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }} style={{ height: 520 }}>
+            <motion.div key={s.name} initial={false} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }} style={{ height: 520 }}>
               <StudioCard {...s} tweaks={tweaks} />
             </motion.div>
           ))}
         </div>
+        <p style={{ marginTop: 28, display: 'flex', gap: 24, flexWrap: 'wrap', textDecoration: 'underline' }}>
+          <a href="/cyclorama-studio-hire-melbourne">Cyclorama studio hire</a>
+          <a href="/green-screen-studio-hire-melbourne">Green screen studio hire</a>
+          <a href="/pricing">Compare studio hire prices</a>
+        </p>
       </div>
       <style>{`@media (max-width: 768px) { .studios-grid { grid-template-columns: 1fr !important; } }`}</style>
     </section>
@@ -430,7 +435,7 @@ const Features = ({ tweaks }) => {
     { icon: icons.sparkles, title: "Hair & Make up station", desc: "Dedicated Hollywood mirror station for talent prep and touch-ups." },
     { icon: icons.wifi, title: "Lounge Area, WI-FI & Tethering", desc: "Comfortable production space with high-speed fiber internet." },
     { icon: icons.hanger, title: "Clothing Rack, Steamer & Change Area", desc: "Professional garment care and private changing facilities." },
-    { icon: icons.mic, title: "Podcasts & Lighting Equipment", desc: "Full audio setup and pro lighting kits for any production." },
+    { icon: icons.mic, title: "Production Equipment", desc: "Ask about equipment hire for your session. Podcast facilities are coming soon." },
     { icon: icons.car, title: "2 Parking Spaces", desc: "Convenient on-site parking for easy crew and gear access." },
     { icon: icons.package, title: "Gear Rentals", desc: "Specialized cameras, lenses, and production gear available." },
   ];
@@ -586,7 +591,7 @@ const HowToBook = ({ tweaks }) => {
               </motion.a>
 
               <motion.a 
-                href="https://drive.google.com/file/d/1C435WegtlzDr12IRdvOfes3rHeqVxqlr/view?usp=sharing" target="_blank" rel="noopener noreferrer"
+                href="/pricing" target="_blank" rel="noopener noreferrer"
                 whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                 style={{ 
                   background: 'transparent', color: '#0e1411', padding: '16px 32px', 
@@ -704,7 +709,7 @@ const CTABanner = ({ tweaks }) => (
 const Footer = ({ setView }) => {
   const legalLinks = [
     { label: "FAQ", view: "faq" },
-    { label: "Pricing List", href: "https://drive.google.com/file/d/1C435WegtlzDr12IRdvOfes3rHeqVxqlr/view?usp=sharing", external: true },
+    { label: "Prices", view: "pricing" },
     { label: "Terms & Conditions", view: "terms" },
     { label: "Privacy Policy", view: "privacy" },
     { label: "Equipment List", view: "equipment" },
@@ -725,7 +730,7 @@ const Footer = ({ setView }) => {
         <div><img src="/images/logo_white.svg" alt="Nine Lives Studio" style={{ height: 28, marginBottom: 16 }} /><div style={{ opacity: 0.5, fontSize: 12 }}>Epping, Melbourne</div></div>
         <div>
           <div style={{ fontWeight: 500, marginBottom: 16 }}>Explore</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{["Home", "Studios", "Amenities"].map(l => <a key={l} href={`#${l.toLowerCase()}`} onClick={() => setView('home')} style={{ color: 'rgba(243,241,232,0.6)', textDecoration: 'none', fontSize: 13 }}>{l}</a>)}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{["Home", "Studios", "Amenities"].map(l => <a key={l} href={l === "Home" ? "/#home" : l === "Amenities" ? "/#features" : "/#studios"} style={{ color: 'rgba(243,241,232,0.6)', textDecoration: 'none', fontSize: 13 }}>{l}</a>)}</div>
         </div>
         <div>
           <div style={{ fontWeight: 500, marginBottom: 16 }}>Support</div>
@@ -734,7 +739,7 @@ const Footer = ({ setView }) => {
               l.external ? (
                 <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" style={{ color: 'rgba(243,241,232,0.6)', textDecoration: 'none', fontSize: 13 }}>{l.label}</a>
               ) : (
-                <button key={l.label} onClick={() => setView(l.view)} style={{ background: 'none', border: 'none', color: 'rgba(243,241,232,0.6)', cursor: 'pointer', textAlign: 'left', fontSize: 13, padding: 0 }}>{l.label}</button>
+                <a href={`/${l.view}`} key={l.label} style={{ background: 'none', border: 'none', color: 'rgba(243,241,232,0.6)', cursor: 'pointer', textAlign: 'left', fontSize: 13, padding: 0 }}>{l.label}</a>
               )
             ))}
           </div>
@@ -793,9 +798,8 @@ const Footer = ({ setView }) => {
 };
 
 const FAQPage = ({ setView }) => {
-  const [openIndex, setOpenIndex] = useState(null);
   const faqs = [
-    { q: "How do I make a booking?", a: "You can book directly via WhatsApp using the buttons on our site, or by sending us an email at info@ninelivesstudio.com.au. We require a 50% deposit to secure your date." },
+    { q: "How do I make a booking?", a: "You can book directly via WhatsApp using the buttons on our site, or by sending us an email at info@ninelivesstudio.com.au. A $100 deposit is required. It is non-refundable if you cancel less than 12 hours before your scheduled booking." },
     { q: "Where are you located?", a: "We are at Unit 12/30 Willandra Dr, Epping VIC 3076. We are about 25 minutes from Melbourne CBD by car." },
     { q: "Is there parking available?", a: "Yes, we have 2 free dedicated car spaces for our clients on-site." },
     { q: "What are your opening hours?", a: "We are flexible and operate based on bookings. Standard hours are 8 AM to 8 PM, but after-hours sessions can be arranged." },
@@ -805,11 +809,11 @@ const FAQPage = ({ setView }) => {
       <div style={{ maxWidth: 800, margin: '0 auto' }}>
         <button onClick={() => setView('home')} style={{ background: 'none', border: 'none', color: '#6e7b4d', cursor: 'pointer', marginBottom: 40 }}>← Back</button>
         <h1 style={{ fontSize: 48, marginBottom: 60 }}>FAQ</h1>
-        {faqs.map((f, i) => (
-          <div key={i} style={{ borderBottom: '1px solid #d6d3c4' }}>
-            <button onClick={() => setOpenIndex(openIndex === i ? null : i)} style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: '24px 0', fontSize: 18, fontWeight: 500, cursor: 'pointer' }}>{f.q}</button>
-            <AnimatePresence>{openIndex === i && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} style={{ overflow: 'hidden' }}><p style={{ paddingBottom: 24, color: '#5a6159' }}>{f.a}</p></motion.div>}</AnimatePresence>
-          </div>
+        {faqs.map(f => (
+          <details key={f.q} style={{ borderBottom: '1px solid #d6d3c4', padding: '24px 0' }}>
+            <summary style={{ fontSize: 18, cursor: 'pointer' }}>{f.q}</summary>
+            <p style={{ paddingTop: 16, lineHeight: 1.7, color: '#5a6159' }}>{f.a}</p>
+          </details>
         ))}
       </div>
     </div>
@@ -821,7 +825,7 @@ const LegalPage = ({ type, setView }) => {
     terms: {
       title: "Terms & Conditions",
       sections: [
-        { h: "Booking & Cancellation", t: "A 50% non-refundable deposit is required to secure all bookings. Cancellations made with less than 48 hours notice will forfeit the full booking fee. Rescheduling is permitted once with at least 72 hours notice." },
+        { h: "Booking & Cancellation", t: "A $100 deposit is required. The deposit is non-refundable if you cancel less than 12 hours before your scheduled booking. Hire time is calculated from the time you enter the studio until the time you leave." },
         { h: "Payment Terms", t: "Full payment is required prior to or on the day of the shoot. We accept bank transfers and major credit cards. All prices are in AUD." },
         { h: "Studio Rules & Usage", t: "Clients are responsible for ensuring the studio is left in its original condition. Smoking, illegal substances, and unapproved animals are strictly prohibited on the premises." },
         { h: "Liability", t: "Nine Lives Studio is not liable for any personal injury, loss, or damage to client equipment. Clients are responsible for their own public liability insurance." },
@@ -842,7 +846,7 @@ const LegalPage = ({ type, setView }) => {
     equipment: {
       title: "Equipment List",
       sections: [
-        { h: "Lighting", t: "Godox AD600Pro, AD200, various softboxes (Octa, Strip, Lantern), and C-Stands included in every rental." },
+        { h: "Lighting", t: "Equipment is available with studio hire, with pricing on request. Contact us to confirm the lighting kit, modifiers and stands for your session. Green screen users should bring their own equipment." },
         { h: "Grip & Power", t: "V-Flats, polyboards, heavy-duty stands, and high-capacity extension leads available." }
       ]
     },
@@ -876,14 +880,21 @@ const LegalPage = ({ type, setView }) => {
 };
 
 // --- MAIN APP ---
-const App = () => {
+const App = ({ pathname = "/" }) => {
   const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
-  const [view, setView] = useState('home');
+  const view = pathname === '/' ? 'home' : pathname.slice(1);
+  const setView = next => { window.location.href = next === 'home' ? '/' : `/${next}`; };
 
-  useEffect(() => { window.scrollTo(0, 0); }, [view]);
+  useEffect(() => {
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [view]);
 
   const renderContent = () => {
     switch(view) {
+      case 'pricing': return <PricingPage />;
+      case 'cyclorama-studio-hire-melbourne': case 'green-screen-studio-hire-melbourne': return <StudioPage type={view} />;
       case 'faq': return <FAQPage setView={setView} />;
       case 'terms': case 'privacy': case 'equipment': case 'rules': return <LegalPage type={view} setView={setView} />;
       default: return (
