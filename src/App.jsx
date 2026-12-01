@@ -950,7 +950,6 @@ const App = () => {
       <Navbar tweaks={tweaks} setView={setView} />
       {renderContent()}
       <Footer setView={setView} />
-      <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 9999, background: "#24362a", color: "#fff", textAlign: "center", padding: "10px 16px", fontFamily: "Poppins, sans-serif", fontSize: 12 }}>COPY REVIEW · NineLives Studio</div>
     </div>
   );
 };
