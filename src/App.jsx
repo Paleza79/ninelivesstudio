@@ -71,6 +71,7 @@ const Navbar = ({ tweaks, setView }) => {
   const navLinks = [
     { label: "Our spaces", href: "#studios" },
     { label: "Amenities", href: "#features" },
+    { label: "Sessions", href: "/sessions" },
     { label: "Pricing List", href: "https://drive.google.com/file/d/1C435WegtlzDr12IRdvOfes3rHeqVxqlr/view?usp=sharing", external: true },
     { label: "Book Us", href: "#book" },
     { label: "FAQ", view: "faq" },
@@ -402,8 +403,8 @@ const StudioCard = ({ number, name, description, category, image, tags, tweaks, 
 
 const StudiosGrid = ({ tweaks }) => {
   const studios = [
-    { number: "STUDIO 01", name: "Cyclorama", description: "A seamless white sweep that disappears into infinity.", category: "Headshots, Fashion, Editorial and More.", image: "/images/studio-cyclorama.jpg", tags: ["White Sweep", "Fashion"], details: { specs: ["Seamless cyclorama", "4m × 4m"] } },
-    { number: "STUDIO 02", name: "Green Chroma Room", description: "A dedicated space gives you access to our green chroma key room, ideal for video production, live streaming, and any shoot requiring a fully replaceable background.", category: "Interviews, Industrial and More.", image: "/images/studio-chroma.jpg", tags: ["Coloured BG", "Beauty"], details: { specs: ["Green chroma", "5m × 5m"] } },
+    { number: "STUDIO 01", name: "Cyclorama", description: "A seamless white sweep that disappears into infinity.", category: "Headshots, Fashion, Editorial and More.", image: "/images/sessions/cyclorama.jpg", tags: ["White Sweep", "Fashion"], details: { specs: ["Seamless cyclorama", "4m × 4m"] } },
+    { number: "STUDIO 02", name: "Green Chroma Room", description: "A dedicated space gives you access to our green chroma key room, ideal for video production, live streaming, and any shoot requiring a fully replaceable background.", category: "Interviews, Industrial and More.", image: "/images/sessions/chroma.jpg", tags: ["Coloured BG", "Beauty"], details: { specs: ["Green chroma", "5m × 5m"] } },
     { number: "STUDIO 03", name: "Coloured Backdrops", description: "Add a bold finishing touch to your shoot with our selection of coloured backdrops. Choose from 6 available colours to match your creative vision.", category: "Headshots, Product, Content Shots and More.", image: "/images/studio-ecommerce.jpg", tags: ["Product", "Still Life"], details: { specs: ["6 Coloured paper backdrops", "3m × 3m"] } },
     { number: "STUDIO 04", name: "Full Studio", description: "Enjoy full access to the entire downstairs space, including our U-shaped cyclorama wall, paper roll set up, and all available props and styling pieces, except Upstairs Room.", category: "", image: "/images/studio-concrete.jpg", tags: ["Editorial", "Industrial"], details: { specs: ["U-shaped cyclorama wall", "Paper roll set up", "Props & styling pieces"] } },
   ];
@@ -575,7 +576,7 @@ const HowToBook = ({ tweaks }) => {
               </motion.button>
               
               <motion.a 
-                href="https://wa.me/61468704268" target="_blank" rel="noopener noreferrer"
+                href="/sessions#enquire"
                 whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                 style={{ 
                   background: 'transparent', color: '#0e1411', padding: '16px 32px', 
@@ -583,7 +584,7 @@ const HowToBook = ({ tweaks }) => {
                   cursor: 'pointer', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center'
                 }}
               >
-                WhatsApp Us
+                Enquire via WhatsApp
               </motion.a>
 
               <motion.a 
@@ -733,7 +734,7 @@ const CTABanner = ({ tweaks }) => (
   <section style={{ background: '#0e1411', padding: '120px 32px', textAlign: 'center' }}>
     <FadeUp><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 'clamp(40px, 6vw, 80px)', color: '#f3f1e8', marginBottom: 20 }}>Your creative space awaits.</h2></FadeUp>
     <FadeUp delay={0.1}><p style={{ fontFamily: 'Poppins', fontWeight: 400, fontSize: 17, color: 'rgba(243,241,232,0.65)', marginBottom: 48 }}>Epping, Melbourne — book by the hour or the day.</p></FadeUp>
-    <motion.a href="/book" style={{ background: tweaks.accentColor, color: '#f3f1e8', padding: '16px 40px', borderRadius: 100, textDecoration: 'none', fontWeight: 500 }}>Book a Session</motion.a>
+    <motion.a href="/sessions#enquire" style={{ background: tweaks.accentColor, color: '#f3f1e8', padding: '16px 40px', borderRadius: 100, textDecoration: 'none', fontWeight: 500 }}>Book a Session</motion.a>
   </section>
 );
 
@@ -879,7 +880,7 @@ const LegalPage = ({ type, setView }) => {
     equipment: {
       title: "Equipment List",
       sections: [
-        { h: "Lighting", t: "Godox AD600Pro, AD200, various softboxes (Octa, Strip, Lantern), and C-Stands included in every rental." },
+        { h: "Lighting", t: "Godox AD600Pro, AD200, softboxes (Octa, Strip, Lantern), and C-Stands. Ask our team about availability, inclusions and costs for your booking." },
         { h: "Grip & Power", t: "V-Flats, polyboards, heavy-duty stands, and high-capacity extension leads available." }
       ]
     },
@@ -929,6 +930,12 @@ const App = () => {
           <ConnectedServices tweaks={tweaks} />
           <StudiosGrid tweaks={tweaks} />
           <Features tweaks={tweaks} />
+          <section className="sessions-home-promo">
+            <p>FOTOGRAFA AU × NINELIVES STUDIO</p>
+            <h2>Your next chapter starts here.</h2>
+            <p>Explore photography and branding sessions, digital passport photos and studio hire. Tell us what you have in mind and enquire via WhatsApp.</p>
+            <a href="/sessions" className="sessions-button">Explore sessions & book via WhatsApp ↗</a>
+          </section>
           <GoogleReviews tweaks={tweaks} />
           <HowToBook tweaks={tweaks} />
           <Location tweaks={tweaks} />
@@ -942,7 +949,7 @@ const App = () => {
     <div style={{ background: '#f3f1e8', minHeight: '100vh' }}>
       <Navbar tweaks={tweaks} setView={setView} />
       {renderContent()}
-      <Footer setView={setView} /><div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 9999, background: '#24362a', color: '#fff', textAlign: 'center', padding: '10px 16px', fontFamily: 'Poppins, sans-serif', fontSize: 12 }}>REVIEW COPY · Original source 05864fd</div>
+      <Footer setView={setView} />
     </div>
   );
 };
