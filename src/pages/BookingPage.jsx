@@ -36,7 +36,7 @@ function Step1({ spaces, selected, onSelect }) {
 }
 
 // ── Step 2: Date & Time ──────────────────────────────────────────────────────
-function Step2({ space, spaces, date, setDate, startHour, setStartHour, duration, setDuration, pricing, setPricing, onDayClosed }) {
+function Step2({ space, spaces, date, setDate, startHour, setStartHour, duration, setDuration, pricing, setPricing, onDayClosed, onSlotChecked }) {
   const today = new Date(); today.setHours(0,0,0,0);
   const [conflict, setConflict] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -53,10 +53,12 @@ function Step2({ space, spaces, date, setDate, startHour, setStartHour, duration
         const closed = !r.available && r.conflicts?.some(c => c.start_time.slice(0,5) <= '07:00' && c.end_time.slice(0,5) >= '23:00');
         setDayClosed(closed);
         onDayClosed?.(closed);
-      });
+      }).catch(() => { setDayClosed(true); onDayClosed?.(true); });
   }, [date, space.id]);
 
   useEffect(() => {
+    onSlotChecked(false);
+    let active = true;
     if (!date || startHour === null) return;
     const endHour = startHour + duration;
     const surcharges = calculateSurcharges(date, startHour, endHour);
@@ -66,8 +68,10 @@ function Step2({ space, spaces, date, setDate, startHour, setStartHour, duration
     const start = `${String(startHour).padStart(2,'0')}:00`;
     const end = `${String(endHour).padStart(2,'0')}:00`;
     checkSlotAvailability(space.id, space.slug, date, start, end, spaces)
-      .then(r => setConflict(!r.available))
-      .finally(() => setChecking(false));
+      .then(r => { if (active) { setConflict(!r.available); onSlotChecked(r.available); } })
+      .catch(() => { if (active) { setConflict(true); onSlotChecked(false); } })
+      .finally(() => { if (active) setChecking(false); });
+    return () => { active = false; };
   }, [date, startHour, duration]);
 
   return (
@@ -402,6 +406,7 @@ export default function BookingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(null);
   const [dayClosed, setDayClosed] = useState(false);
+  const [slotChecked, setSlotChecked] = useState(false);
   // Stripe payment state
   const [paymentScreen, setPaymentScreen] = useState(false);
   const [clientSecret, setClientSecret] = useState(null);
@@ -419,7 +424,7 @@ export default function BookingPage() {
 
   const canNext = ()=>{
     if(step===1)return !!space;
-    if(step===2)return !dayClosed&&date&&startHour!==null&&isWithinOperatingHours(startHour, startHour+duration);
+    if(step===2)return slotChecked&&!dayClosed&&date&&startHour!==null&&isWithinOperatingHours(startHour, startHour+duration);
     if(step===3)return !!addons.publicLiability;
     if(step===4)return details.name&&details.email&&details.phone&&details.shootType;
     return true;
@@ -450,6 +455,9 @@ export default function BookingPage() {
       const subtotal = (pricing?.base || 0) + surcharges.total + backdropPrice;
       const totalWithGST = subtotal * 1.1;
       const ref = generateReferenceCode();
+
+      const current = await checkSlotAvailability(space.id, space.slug, date, `${String(startHour).padStart(2,'0')}:00`, `${String(endHour).padStart(2,'0')}:00`, spaces);
+      if (!current.available) throw new Error('This time is no longer available. Please choose another time.');
 
       // 1. Save booking as 'pending' (holds the slot)
       const { data, error } = await supabase.from('bookings').insert({
@@ -620,7 +628,7 @@ export default function BookingPage() {
             {step===1&&<Step1 spaces={spaces} selected={space} onSelect={s=>{setSpace(s);setStep(2);}} />}
             {step===2&&space&&<Step2 space={space} spaces={spaces} date={date} setDate={setDate}
               startHour={startHour} setStartHour={setStartHour} duration={duration} setDuration={setDuration}
-              pricing={pricing} setPricing={setPricing} onDayClosed={setDayClosed} />}
+              pricing={pricing} setPricing={setPricing} onDayClosed={setDayClosed} onSlotChecked={setSlotChecked} />}
             {step===3&&space&&<Step3 space={space} duration={duration} addons={addons} setAddons={setAddons} />}
             {step===4&&<Step4 details={details} setDetails={setDetails} />}
             {step===5&&space&&<Step5 space={space} date={date} startHour={startHour} duration={duration}

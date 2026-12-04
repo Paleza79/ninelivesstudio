@@ -100,3 +100,11 @@ Las rutas se configuran en el componente `Hero` de `src/App.jsx`.
 ## Estado de integraciones
 
 La disponibilidad actual consulta reservas de Supabase; no lee eventos de Google Calendar. La sincronización de Google Calendar queda pendiente. Instagram sigue sin activar: validar el flujo de autenticación compatible con la app de Meta antes de configurar credenciales; la sección muestra un enlace al perfil cuando no hay publicaciones disponibles.
+
+## Google Calendar → disponibilidad (activación del servidor pendiente)
+
+Configurar GOOGLE_CALENDAR_CLIENT_EMAIL, GOOGLE_CALENDAR_PRIVATE_KEY y GOOGLE_CALENDAR_ID en Vercel, solo servidor. La cuenta técnica necesita lectura del calendario privado de ninelivesstudioau@gmail.com. No incluir claves en Git ni en el frontend.
+
+La API /api/calendar?month=YYYY-MM devuelve solo fecha, horas y espacios afectados, nunca títulos, clientes ni descripciones. Expande recurrencias y interpreta Australia/Melbourne con horario de verano. Los eventos marcados como libres o cancelados no bloquean. Los títulos reconocen Cyclorama/Studio 01, Green/Chroma/Studio 02, Paper/Backdrop/Studio 03, Full Studio/Studio 04 y Upstairs/Studio 05. Full Studio bloquea planta baja, no Upstairs; un título sin espacio reconocible bloquea todos por precaución. Se combinan los bloqueos con Supabase. Si alguna fuente configurada falla, no se anuncia disponibilidad.
+
+Lectura al cargar cada mes o fecha, sin caché HTTP; no modifica eventos de Google. El flujo previo de confirmaciones en Supabase no se despliega con este cambio. No equivale a una transacción de reservas entre ambos sistemas.

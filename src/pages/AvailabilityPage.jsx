@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { getMonthBookings, getDayBookings, getSpaces } from '../lib/availability';
+import { getMonthBookings, getDayBookings, getAvailabilitySpaces } from '../lib/availability';
 import { formatTime, formatDate } from '../lib/booking';
 import { useNavigate } from 'react-router-dom';
 import '../booking.css';
@@ -139,9 +139,9 @@ function SpaceAvailability({ space, bookings, spaces, selectedDate, navigate }) 
             <button
               className="btn-primary"
               style={{ padding: '8px 20px', fontSize: 13 }}
-              onClick={() => navigate(`/book?space=${space.slug}&date=${selectedDate}`)}
+              onClick={() => window.open(`https://wa.me/61468704268?text=${encodeURIComponent(`Hi Ninelives Studio, I would like to enquire about ${space.name} on ${selectedDate}. Please confirm availability, pricing and lighting options.`)}`, '_blank', 'noopener,noreferrer')}
             >
-              Book this space →
+              Enquire about this date →
             </button>
           )}
         </div>
@@ -162,7 +162,7 @@ function SpaceAvailability({ space, bookings, spaces, selectedDate, navigate }) 
 
 export default function AvailabilityPage() {
   const navigate = useNavigate();
-  const today = new Date();
+  const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Australia/Melbourne' }));
   today.setHours(0,0,0,0);
 
   const [year, setYear] = useState(today.getFullYear());
@@ -183,7 +183,7 @@ export default function AvailabilityPage() {
 
   // Load spaces once
   useEffect(() => {
-    getSpaces().then(setSpaces).catch(() => setLoadError(true));
+    getAvailabilitySpaces().then(setSpaces).catch(() => setLoadError(true));
   }, []);
 
   // Load month bookings
@@ -262,7 +262,7 @@ export default function AvailabilityPage() {
           <h1 className="bs-h1" style={{ marginBottom: 12 }}>Check Availability</h1>
           <p className="bs-body">Open Monday–Sunday, 7 AM–11 PM (Melbourne time).</p>
           <p className="bs-small" style={{ margin: '12px 0' }}>One AUD 35 + GST surcharge per booking (AUD 38.50 including GST) applies on weekends or when any part of your session falls before 9 AM or after 6 PM. These surcharges do not stack.</p>
-          <p className="bs-body">Choose your space to enquire about your preferred date. Please confirm final availability with our team.</p>
+          <p className="bs-body">Choose your space to enquire about your preferred date. Calendar times are shown in Melbourne time and include Google Calendar bookings. Please confirm final availability with our team.</p>
         </div>
 
         <fieldset style={{ border: 0, padding: 0, margin: '0 0 28px' }}>
