@@ -232,7 +232,7 @@ const ConnectedServices = ({ tweaks }) => {
   const [isMobile, setIsMobile] = useState(false);
 
   const services = [
-    { title: "4 Studios", desc: "Professional Spaces" },
+    { title: "5 Studios", desc: "Professional Spaces" },
     { title: "Onsite Creative Services", desc: "Photography & Videography · Content Creation · Events & Workshops" },
     { title: "Open 7 Days", desc: "Flexible bookings, day or night" },
     { title: "Creative Community", desc: "Join a growing collective" },
@@ -334,8 +334,8 @@ const StudioCard = ({ number, name, description, category, image, tags, tweaks, 
           borderRadius: 16, overflow: 'hidden', background: '#fff', border: '1px solid #d6d3c4',
           transform: 'translateZ(1px)' // Force layer and separate from back
         }}>
-          <div style={{ position: 'absolute', inset: 0 }}>
-            <motion.img src={image} alt={`${name} at Ninelives Studio, Epping`} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} animate={{ scale: hovered && !flipped ? 1.05 : 1 }} transition={{ duration: 0.8 }} />
+          <div style={{ position: 'absolute', inset: 0, background: '#6e7b4d' }}>
+            {image && <motion.img src={image} alt={`${name} at Ninelives Studio, Epping`} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} animate={{ scale: hovered && !flipped ? 1.05 : 1 }} transition={{ duration: 0.8 }} />}
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(14,20,17,0) 40%, rgba(14,20,17,0.8))' }} />
           </div>
           <div style={{ position: 'absolute', inset: 0, padding: 32, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', color: '#f3f1e8' }}>
@@ -369,11 +369,11 @@ const StudioCard = ({ number, name, description, category, image, tags, tweaks, 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 24, borderBottom: '1px solid #d6d3c4', paddingBottom: 16 }}>
               <div>
                 <div style={{ fontSize: 9, color: '#5a6159', textTransform: 'uppercase', marginBottom: 4 }}>Status</div>
-                <div style={{ fontSize: 13, fontWeight: 500 }}>Available</div>
+                <div style={{ fontSize: 13, fontWeight: 500 }}>{details.status || 'Available'}</div>
               </div>
               <div>
                 <div style={{ fontSize: 9, color: '#5a6159', textTransform: 'uppercase', marginBottom: 4 }}>Access</div>
-                <div style={{ fontSize: 13, fontWeight: 500 }}>24/7 Bookings</div>
+                <div style={{ fontSize: 13, fontWeight: 500 }}>{details.access || '24/7 Bookings'}</div>
               </div>
             </div>
             
@@ -407,6 +407,7 @@ const StudiosGrid = ({ tweaks }) => {
     { number: "STUDIO 02", name: "Green Chroma Room", description: "A dedicated space gives you access to our green chroma key room, ideal for video production, live streaming, and any shoot requiring a fully replaceable background.", category: "Interviews, Industrial and More.", image: "/images/sessions/chroma.jpg", tags: ["Coloured BG", "Beauty"], details: { specs: ["Green chroma", "5m × 5m"] } },
     { number: "STUDIO 03", name: "Coloured Backdrops", description: "Add a bold finishing touch to your shoot with our selection of coloured backdrops. Choose from 6 available colours to match your creative vision.", category: "Headshots, Product, Content Shots and More.", image: "/images/studio-ecommerce.jpg", tags: ["Product", "Still Life"], details: { specs: ["6 Coloured paper backdrops", "3m × 3m"] } },
     { number: "STUDIO 04", name: "Full Studio", description: "Enjoy full access to the entire downstairs space, including our U-shaped cyclorama wall, paper roll set up, and all available props and styling pieces, except Upstairs Room.", category: "", image: "/images/studio-concrete.jpg", tags: ["Editorial", "Industrial"], details: { specs: ["U-shaped cyclorama wall", "Paper roll set up", "Props & styling pieces"] } },
+    { number: "STUDIO 05", name: "Upstairs Room", description: "A private upstairs room for podcasts and workshops.", category: "", image: null, tags: ["Podcasts", "Workshops"], details: { status: "Enquire with our team", access: "Upstairs", specs: ["Private room", "Available separately from Full Studio"] } },
   ];
 
   return (
