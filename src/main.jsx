@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import App from './App.jsx'
+import WhatsAppChat from './components/WhatsAppChat.jsx'
 import SessionsPage from './pages/SessionsPage.jsx'
 import AvailabilityPage from './pages/AvailabilityPage.jsx'
 import BookingPage from './pages/BookingPage.jsx'
@@ -18,6 +19,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/book" element={<BookingPage />} />
         <Route path="/admin" element={<AdminPage />} />
       </Routes>
+      <WhatsAppChat />
     </BrowserRouter>
   </React.StrictMode>,
 )

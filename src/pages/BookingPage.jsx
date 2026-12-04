@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { calculatePrice, calculateSurcharges, calculateBackdropPrice, generateReferenceCode, formatTime, formatDate, formatCurrency, SHOOT_TYPES, BACKDROP_COLOURS } from '../lib/booking';
+import { calculatePrice, calculateSurcharges, calculateBackdropPrice, generateReferenceCode, isWithinOperatingHours, formatTime, formatDate, formatCurrency, SHOOT_TYPES, BACKDROP_COLOURS } from '../lib/booking';
 import { getSpaces, checkSlotAvailability } from '../lib/availability';
 import StripePaymentForm from '../components/StripePaymentForm';
 import '../booking.css';
+import { lightingOptions, supportPolicy, lightingPolicy, attendantEstimate } from '../lib/studioSupport';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 
@@ -40,16 +41,16 @@ function Step2({ space, spaces, date, setDate, startHour, setStartHour, duration
   const [conflict, setConflict] = useState(false);
   const [checking, setChecking] = useState(false);
   const [dayClosed, setDayClosed] = useState(false);
-  const HOURS = Array.from({length:13},(_,i)=>8+i);
+  const HOURS = Array.from({length:16},(_,i)=>7+i);
   const DURATIONS = [2,4,8];
 
   // Check if the entire day is blocked (full-day close) when date changes
   useEffect(() => {
     if (!date) { setDayClosed(false); onDayClosed?.(false); return; }
-    // Check a wide slot (08:00–21:00) — if it conflicts, the day is closed
-    checkSlotAvailability(space.id, space.slug, date, '08:00', '21:00', spaces)
+    // Check a wide slot (07:00–23:00) — if it conflicts, the day is closed
+    checkSlotAvailability(space.id, space.slug, date, '07:00', '23:00', spaces)
       .then(r => {
-        const closed = !r.available && r.conflicts?.some(c => c.start_time === '08:00:00');
+        const closed = !r.available && r.conflicts?.some(c => c.start_time.slice(0,5) <= '07:00' && c.end_time.slice(0,5) >= '23:00');
         setDayClosed(closed);
         onDayClosed?.(closed);
       });
@@ -72,7 +73,7 @@ function Step2({ space, spaces, date, setDate, startHour, setStartHour, duration
   return (
     <div>
       <h2 className="bs-h2" style={{marginBottom:8}}>Date & Time</h2>
-      <p className="bs-body" style={{marginBottom:32}}>Pick your session date and time for <strong>{space.name}</strong>.</p>
+      <p className="bs-body" style={{marginBottom:32}}>Pick your session date and time for <strong>{space.name}</strong>. Open daily, 7 AM–11 PM, Melbourne time. One AUD 35 + GST surcharge per booking applies on weekends or outside 9 AM–6 PM; never both.</p>
       <div className="bs-field" style={{marginBottom:20}}>
         <label className="bs-label-field">Date</label>
         <input type="date" className="bs-input"
@@ -101,7 +102,7 @@ function Step2({ space, spaces, date, setDate, startHour, setStartHour, duration
             <label className="bs-label-field">Start Time</label>
             <select className="bs-select" value={startHour??''} onChange={e=>setStartHour(Number(e.target.value))}>
               <option value="">Select start time</option>
-              {HOURS.map(h=><option key={h} value={h}>{formatTime(h)}</option>)}
+              {HOURS.filter(h => isWithinOperatingHours(h, h + duration)).map(h=><option key={h} value={h}>{formatTime(h)}</option>)}
             </select>
           </div>
           <div className="bs-field" style={{marginBottom:20}}>
@@ -124,11 +125,11 @@ function Step2({ space, spaces, date, setDate, startHour, setStartHour, duration
                 <span style={{fontWeight:500}}>{formatCurrency(pricing.base)}</span>
               </div>
               {pricing.surcharges.weekend>0&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
-                <span className="bs-small">Weekend surcharge</span><span className="bs-small">+{formatCurrency(50)}</span></div>}
+                <span className="bs-small">Weekend surcharge</span><span className="bs-small">+{formatCurrency(pricing.surcharges.weekend)}</span></div>}
               {pricing.surcharges.afterhours>0&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
-                <span className="bs-small">After-hours surcharge (from 6 PM)</span><span className="bs-small">+{formatCurrency(50)}</span></div>}
+                <span className="bs-small">Outside 9 AM–6 PM surcharge</span><span className="bs-small">+{formatCurrency(pricing.surcharges.afterhours)}</span></div>}
               {pricing.surcharges.holiday>0&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
-                <span className="bs-small">Public holiday surcharge</span><span className="bs-small">+{formatCurrency(50)}</span></div>}
+                <span className="bs-small">Public holiday surcharge</span><span className="bs-small">+{formatCurrency(pricing.surcharges.holiday)}</span></div>}
               {conflict&&<p style={{color:'var(--red-full)',fontSize:13,marginTop:8}}>⚠ This slot is already booked. Please choose another time.</p>}
               {checking&&<p className="bs-small" style={{marginTop:8}}>Checking availability…</p>}
             </div>
@@ -176,12 +177,19 @@ function Step3({ space, duration, addons, setAddons }) {
         </div>
       )}
       <div className="bs-card" style={{marginBottom:16}}>
+        <label className="bs-label-field" htmlFor="liability">Do you have public liability insurance?</label>
+        <select id="liability" className="bs-select" required value={addons.publicLiability} onChange={e => setAddons(a => ({...a, publicLiability:e.target.value}))}>
+          <option value="">Please select</option><option value="yes">Yes</option><option value="no">No — I need a studio attendant</option><option value="unsure">I am not sure — please advise</option>
+        </select><p className="bs-small">{supportPolicy}</p>
+      </div>
+      <div className="bs-card" style={{marginBottom:16}}>
         <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:12}}>
           <div style={{flex:1}}>
-            <div style={{fontWeight:500,fontSize:15,marginBottom:4}}>Gear Rentals</div>
-            <p className="bs-small">Tell us what gear you need — we'll follow up with a quote.</p>
+            <div style={{fontWeight:500,fontSize:15,marginBottom:4}}>Lighting advice & gear hire</div>
+            <p className="bs-small">{lightingPolicy}</p>
+            {addons.gear && <label className="bs-label-field">Lighting support<select className="bs-select" value={addons.lightingChoice} onChange={e => setAddons(a => ({...a, lightingChoice:e.target.value}))}>{lightingOptions.filter(x => x !== 'I will bring my own lighting').map(x => <option key={x}>{x}</option>)}</select></label>}
             {addons.gear && <textarea className="bs-textarea" style={{marginTop:10}}
-              placeholder="List the gear you need…" value={addons.gearNotes}
+              placeholder="What are you creating? Ask us which lights you need…" value={addons.gearNotes}
               onChange={e=>setAddons(a=>({...a,gearNotes:e.target.value}))} />}
           </div>
           <input type="checkbox" checked={addons.gear} style={{width:20,height:20,cursor:'pointer',marginTop:2}}
@@ -249,6 +257,7 @@ function Step5({ space, date, startHour, duration, addons, details, pricing, onC
   const surchargeTotal = pricing?.surcharges?.total || 0;
   const total = (pricing?.base || 0) + surchargeTotal + backdropPrice;
   const gstAmount = total * 0.1;
+  const needsQuote = addons.publicLiability !== 'yes' || addons.gear;
   const backdropColour = BACKDROP_COLOURS.find(c=>c.id===addons.backdropColor);
 
   return (
@@ -267,6 +276,8 @@ function Step5({ space, date, startHour, duration, addons, details, pricing, onC
           ['Phone', details.phone],
           details.company && ['Company', details.company],
           ['Shoot Type', details.shootType],
+          ['Public liability insurance', addons.publicLiability],
+          addons.gear && ['Lighting request', addons.lightingChoice],
         ].filter(Boolean).map(([k,v])=>(
           <div key={k} style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--rule)'}}>
             <span className="bs-small">{k}</span>
@@ -285,11 +296,11 @@ function Step5({ space, date, startHour, duration, addons, details, pricing, onC
           <span style={{fontWeight:500}}>{formatCurrency(backdropPrice)}</span>
         </div>}
         {pricing?.surcharges?.weekend>0&&<div style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--rule)'}}>
-          <span className="bs-small">Weekend surcharge</span><span style={{fontWeight:500}}>{formatCurrency(50)}</span></div>}
+          <span className="bs-small">Weekend surcharge</span><span style={{fontWeight:500}}>{formatCurrency(pricing.surcharges.weekend)}</span></div>}
         {pricing?.surcharges?.afterhours>0&&<div style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--rule)'}}>
-          <span className="bs-small">After-hours surcharge</span><span style={{fontWeight:500}}>{formatCurrency(50)}</span></div>}
+          <span className="bs-small">After-hours surcharge</span><span style={{fontWeight:500}}>{formatCurrency(pricing.surcharges.afterhours)}</span></div>}
         {pricing?.surcharges?.holiday>0&&<div style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--rule)'}}>
-          <span className="bs-small">Public holiday surcharge</span><span style={{fontWeight:500}}>{formatCurrency(50)}</span></div>}
+          <span className="bs-small">Public holiday surcharge</span><span style={{fontWeight:500}}>{formatCurrency(pricing.surcharges.holiday)}</span></div>}
         <div style={{display:'flex',justifyContent:'space-between',padding:'16px 0 0',marginTop:8,borderTop:'2px solid var(--ink)'}}>
           <span style={{fontWeight:500,fontSize:18}}>Total</span>
           <span style={{fontWeight:500,fontSize:22,color:'var(--terracotta)'}}>{formatCurrency(total)}</span>
@@ -305,8 +316,9 @@ function Step5({ space, date, startHour, duration, addons, details, pricing, onC
       <div style={{display:'flex',justifyContent:'space-between',fontWeight:700,fontSize:18,marginBottom:20}}>
         <span>Total incl. GST</span><span style={{color:'var(--terracotta)'}}>{formatCurrency(total + gstAmount)}</span>
       </div>
+      {needsQuote && <p className="bs-body">{addons.publicLiability === 'no' ? `Required attendant: AUD ${attendantEstimate(duration)} + GST, in addition to the studio total above. ` : ''}Assistance and equipment must be confirmed by our team. Continue to WhatsApp for a quote before payment; this does not confirm a booking.</p>}
       <button className="btn-primary full-width" onClick={onConfirm} disabled={submitting} style={{fontSize:16,padding:'16px'}}>
-        {submitting ? 'Preparing payment...' : `Continue to Payment — ${formatCurrency(total + gstAmount)}`}
+        {needsQuote ? 'Request confirmation via WhatsApp ↗' : submitting ? 'Preparing payment...' : `Continue to Payment — ${formatCurrency(total + gstAmount)}`}
       </button>
       <p className="bs-gst-note" style={{textAlign:'center',marginTop:8}}>Base prices exclude GST · GST included in total</p>
     </div>
@@ -384,7 +396,7 @@ export default function BookingPage() {
   const [date, setDate] = useState('');
   const [startHour, setStartHour] = useState(null);
   const [duration, setDuration] = useState(2);
-  const [addons, setAddons] = useState({backdrop:false,backdropColor:'',gear:false,gearNotes:'',styling:false,stylingNotes:''});
+  const [addons, setAddons] = useState({backdrop:false,backdropColor:'',gear:false,gearNotes:'',lightingChoice:'Lighting assistant',publicLiability:'',styling:false,stylingNotes:''});
   const [details, setDetails] = useState({name:'',email:'',phone:'',company:'',shootType:''});
   const [pricing, setPricing] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -407,13 +419,29 @@ export default function BookingPage() {
 
   const canNext = ()=>{
     if(step===1)return !!space;
-    if(step===2)return !dayClosed&&date&&startHour!==null&&(startHour+duration)<=21;
-    if(step===3)return true;
+    if(step===2)return !dayClosed&&date&&startHour!==null&&isWithinOperatingHours(startHour, startHour+duration);
+    if(step===3)return !!addons.publicLiability;
     if(step===4)return details.name&&details.email&&details.phone&&details.shootType;
     return true;
   };
 
   const handleConfirm = async () => {
+    if (addons.publicLiability !== 'yes' || addons.gear) {
+      const message = [
+        'Hi Ninelives Studio, I would like to enquire about a booking.',
+        `Space: ${space.name}`, `Date: ${date}`, `Time: ${formatTime(startHour)}–${formatTime(startHour + duration)} (Melbourne)`,
+        `Duration: ${duration} hours`, `Name: ${details.name}`, `Email: ${details.email}`, `Phone: ${details.phone}`, `Shoot: ${details.shootType}`,
+        `Public liability insurance: ${addons.publicLiability || 'Please help me check'}`, supportPolicy,
+        addons.publicLiability === 'no' ? `Required attendant estimate: AUD ${attendantEstimate(duration)} + GST.` : '',
+        addons.gear ? `Lighting: ${addons.lightingChoice}. ${addons.gearNotes}. ${lightingPolicy}` : '',
+        addons.backdrop ? `Backdrop requested: ${addons.backdropColor}` : '',
+        addons.styling ? `Styling request: ${addons.stylingNotes}` : '',
+        `Studio base: AUD ${pricing?.base || 0} + GST. Weekend/after-hours surcharge: AUD ${pricing?.surcharges?.total || 0} + GST.`,
+        'Please confirm availability, all additional costs and the final total before booking.'
+      ].filter(Boolean).join('\n');
+      window.location.assign(`https://wa.me/61468704268?text=${encodeURIComponent(message)}`);
+      return;
+    }
     setSubmitting(true);
     try {
       const endHour = startHour + duration;

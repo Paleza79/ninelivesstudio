@@ -314,7 +314,7 @@ function WalkinForm({ spaces, onClose, onSaved }) {
                 <label className="bs-label-field">Start Hour *</label>
                 <select className="bs-select" required value={form.startHour} onChange={upd('startHour')}>
                   <option value="">Hour…</option>
-                  {Array.from({length:13},(_,i)=>8+i).map(h => <option key={h} value={h}>{formatTime(h)}</option>)}
+                  {Array.from({length:16},(_,i)=>7+i).map(h => <option key={h} value={h}>{formatTime(h)}</option>)}
                 </select>
               </div>
             </div>
@@ -447,9 +447,9 @@ function BlockForm({ spaces, onClose, onSaved }) {
             reference_code: generateReferenceCode(),
             space_id: spaceId,
             booking_date: dateStr,
-            start_time: '08:00:00',
-            end_time:   '21:00:00',
-            duration_hours: 13,
+            start_time: '07:00:00',
+            end_time:   '23:00:00',
+            duration_hours: 16,
             base_price: 0, total_price: 0,
             booking_type: dayForm.spaceScope === 'all' ? 'day_close' : 'admin_block', status: 'confirmed',
             is_admin_block: true,
@@ -515,7 +515,7 @@ function BlockForm({ spaces, onClose, onSaved }) {
                   <label className="bs-label-field">Start *</label>
                   <select className="bs-select" required value={form.startHour} onChange={upd('startHour')}>
                     <option value="">Hour…</option>
-                    {Array.from({length:13},(_,i)=>8+i).map(h => <option key={h} value={h}>{formatTime(h)}</option>)}
+                    {Array.from({length:16},(_,i)=>7+i).map(h => <option key={h} value={h}>{formatTime(h)}</option>)}
                   </select>
                 </div>
               </div>
@@ -741,7 +741,7 @@ function StatsPanel({ bookings, spaces }) {
         map[h] = (map[h]||0)+1;
       }
     });
-    const hours = Array.from({length:13},(_,i)=>8+i);
+    const hours = Array.from({length:16},(_,i)=>7+i);
     const maxH = Math.max(...hours.map(h=>map[h]||0), 1);
     return { data: hours.map(h=>({ h, cnt: map[h]||0 })), max: maxH };
   })();
