@@ -1,0 +1,23 @@
+.whatsapp-chat {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  min-height: 48px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #365943;
+  color: #fff;
+  font: 500 14px/1.4 Poppins, sans-serif;
+  text-decoration: none;
+  box-shadow: 0 4px 18px #0e141133;
+}
+.whatsapp-chat:hover { background: #264330; color: #fff; }
+.whatsapp-chat:focus-visible { outline: 3px solid #d27055; outline-offset: 4px; }
+@media (max-width: 480px) {
+  .whatsapp-chat { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); padding: 12px 16px; }
+}
