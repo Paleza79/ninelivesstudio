@@ -9,7 +9,7 @@ const TWEAK_DEFAULTS = {
   accentColor: '#6e7b4d',
   secondaryColor: '#d27055',
   headlineFont: 'Poppins',
-  bgColor: '#f3f1e8',
+  bgColor: '#ffffff',
 };
 
 const useTweaks = (defaults) => {
@@ -82,7 +82,7 @@ const Navbar = ({ tweaks, setView }) => {
     <motion.nav
       style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-        background: scrolled ? 'rgba(243,241,232,0.97)' : '#f3f1e8',
+        background: '#e9e7de',
         borderBottom: '1px solid #d6d3c4',
         backdropFilter: 'blur(12px)',
         transition: 'background 0.3s, box-shadow 0.3s',
@@ -96,7 +96,7 @@ const Navbar = ({ tweaks, setView }) => {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
         <div onClick={() => setView('home')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-          <img src="/images/Logo_black.svg" alt="Nine Lives Studio" style={{ height: 28 }} />
+          <img src="/images/Logo_black.svg" alt="Ninelives Studio" style={{ height: 28 }} />
         </div>
         
         <div style={{ display: 'flex', gap: 32 }} className="nav-links">
@@ -140,7 +140,7 @@ const Hero = ({ tweaks }) => {
 
   return (
     <section style={{ 
-      minHeight: '100vh', display: 'flex', background: '#f3f1e8', paddingTop: 64 
+      minHeight: '100vh', display: 'flex', background: '#e9e7de', paddingTop: 64
     }}>
       <div style={{ 
         flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center',
@@ -204,9 +204,9 @@ const Hero = ({ tweaks }) => {
       >
         <video
           ref={videoRef}
-          src="/videos/hero-loop.mp4"
+          src="/videos/hero-temporary-women.mp4"
           autoPlay loop muted playsInline
-          poster="/images/hero-studio.jpg"
+          poster="/images/hero-temporary-women.jpg"
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
         <div style={{ position: 'absolute', inset: 0, background: 'rgba(233,231,222,0.06)' }} />
@@ -281,7 +281,7 @@ const ConnectedServices = ({ tweaks }) => {
   const viewBox = isMobile ? "0 0 300 760" : "0 0 1200 260";
 
   return (
-    <section ref={sectionRef} style={{ background: '#f3f1e8', borderTop: '1px solid #d6d3c4', borderBottom: '1px solid #d6d3c4', padding: isMobile ? '64px 0 80px' : '88px 0 96px', position: 'relative', overflow: 'hidden' }}>
+    <section ref={sectionRef} style={{ background: '#ffffff', borderTop: '1px solid #d6d3c4', borderBottom: '1px solid #d6d3c4', padding: isMobile ? '64px 0 80px' : '88px 0 96px', position: 'relative', overflow: 'hidden' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: isMobile ? '0 24px' : '0 48px', position: 'relative' }}>
         <div style={{ fontFamily: 'Poppins', fontSize: 11, fontWeight: 500, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#5a6159', marginBottom: isMobile ? 32 : 48 }}>What we offer</div>
         <div style={{ position: 'relative', width: '100%', height: isMobile ? 760 : 260 }}>
@@ -297,7 +297,7 @@ const ConnectedServices = ({ tweaks }) => {
               <div style={{ position: 'absolute', left: '50%', top: '50%', transform: `translate(-50%, -50%) scale(${activeIdx >= i ? 1 : 0.6})`, opacity: activeIdx >= i ? 1 : 0.25, width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.6s' }}>
                 <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><line x1="11" y1="2" x2="11" y2="20" stroke={activeIdx >= i ? tweaks.accentColor : '#5a6159'} strokeWidth="1.5" /><line x1="2" y1="11" x2="20" y2="11" stroke={activeIdx >= i ? tweaks.accentColor : '#5a6159'} strokeWidth="1.5" /></svg>
               </div>
-              <div style={{ position: 'absolute', left: isMobile ? (n.x < 150 ? 'calc(50% + 20px)' : 'auto') : '50%', right: isMobile && n.x >= 150 ? 'calc(50% + 20px)' : 'auto', top: isMobile ? -20 : (n.y <= 130 ? 28 : 'auto'), bottom: !isMobile && n.y > 130 ? 28 : 'auto', width: isMobile ? 160 : 200, textAlign: isMobile ? 'left' : 'center', opacity: activeIdx >= i ? 1 : 0, transform: `${!isMobile ? 'translateX(-50%)' : ''} translateY(${activeIdx >= i ? 0 : 12}px)`, transition: 'all 0.7s', background: isMobile ? '#f3f1e8' : 'transparent', padding: isMobile ? '8px' : 0, borderRadius: 8, zIndex: 10 }}>
+              <div style={{ position: 'absolute', left: isMobile ? (n.x < 150 ? 'calc(50% + 20px)' : 'auto') : '50%', right: isMobile && n.x >= 150 ? 'calc(50% + 20px)' : 'auto', top: isMobile ? -20 : (n.y <= 130 ? 28 : 'auto'), bottom: !isMobile && n.y > 130 ? 28 : 'auto', width: isMobile ? 160 : 200, textAlign: isMobile ? 'left' : 'center', opacity: activeIdx >= i ? 1 : 0, transform: `${!isMobile ? 'translateX(-50%)' : ''} translateY(${activeIdx >= i ? 0 : 12}px)`, transition: 'all 0.7s', background: isMobile ? '#ffffff' : 'transparent', padding: isMobile ? '8px' : 0, borderRadius: 8, zIndex: 10 }}>
                 <div style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 13, color: '#C56C5A', marginBottom: 4 }}>{services[i].title}</div>
                 <div style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 13, color: '#5a6159' }}>{services[i].desc}</div>
               </div>
@@ -335,7 +335,7 @@ const StudioCard = ({ number, name, description, category, image, tags, tweaks, 
           transform: 'translateZ(1px)' // Force layer and separate from back
         }}>
           <div style={{ position: 'absolute', inset: 0 }}>
-            <motion.img src={image} alt={`${name} at Nine Lives Studio, Epping`} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} animate={{ scale: hovered && !flipped ? 1.05 : 1 }} transition={{ duration: 0.8 }} />
+            <motion.img src={image} alt={`${name} at Ninelives Studio, Epping`} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} animate={{ scale: hovered && !flipped ? 1.05 : 1 }} transition={{ duration: 0.8 }} />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(14,20,17,0) 40%, rgba(14,20,17,0.8))' }} />
           </div>
           <div style={{ position: 'absolute', inset: 0, padding: 32, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', color: '#f3f1e8' }}>
@@ -359,7 +359,7 @@ const StudioCard = ({ number, name, description, category, image, tags, tweaks, 
         {/* BACK FACE */}
         <div style={{ 
           position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
-          transform: 'rotateY(180deg) translateZ(1px)', borderRadius: 16, overflow: 'hidden', background: '#f3f1e8', 
+          transform: 'rotateY(180deg) translateZ(1px)', borderRadius: 16, overflow: 'hidden', background: '#ffffff',
           border: '1px solid #d6d3c4', padding: 32, display: 'flex', flexDirection: 'column'
         }}>
           <div style={{ fontFamily: 'Poppins', fontSize: 10, letterSpacing: '0.15em', color: tweaks.accentColor, marginBottom: 8 }}>{number} · SPECS</div>
@@ -410,7 +410,7 @@ const StudiosGrid = ({ tweaks }) => {
   ];
 
   return (
-    <section id="studios" style={{ background: '#e9e7de', padding: '120px 0' }}>
+    <section id="studios" style={{ background: '#ffffff', padding: '120px 0' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
         <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, letterSpacing: '0.15em', color: tweaks.secondaryColor, fontWeight: 500, textTransform: 'uppercase', marginBottom: 12 }}>THE SPACES</p></FadeUp>
         <FadeUp delay={0.1}><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 52, color: '#0e1411', marginBottom: 56 }}>Our Spaces.</h2></FadeUp>
@@ -437,7 +437,7 @@ const Features = ({ tweaks }) => {
     { icon: icons.package, title: "Gear Rentals", desc: "Specialized cameras, lenses, and production gear available." },
   ];
   return (
-    <section id="features" style={{ background: '#f3f1e8', padding: '120px 0' }}>
+    <section id="features" style={{ background: '#ffffff', padding: '120px 0' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
         <div style={{ textAlign: 'center', marginBottom: 72 }}>
           <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, color: tweaks.secondaryColor, fontWeight: 500, letterSpacing: '0.15em', textTransform: 'uppercase' }}>WHAT'S INCLUDED</p></FadeUp>
@@ -445,7 +445,7 @@ const Features = ({ tweaks }) => {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, background: '#d6d3c4', border: '1px solid #d6d3c4', borderRadius: 16, overflow: 'hidden' }} className="features-grid">
           {features.map((f, i) => (
-            <div key={f.title} style={{ background: '#f3f1e8', padding: '40px 32px' }}>
+            <div key={f.title} style={{ background: '#ffffff', padding: '40px 32px' }}>
               <Icon d={f.icon} size={20} color={tweaks.secondaryColor} />
               <div style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 16, marginTop: 12, marginBottom: 8 }}>{f.title}</div>
               <div style={{ fontFamily: 'Poppins', fontWeight: 400, fontSize: 14, color: '#5a6159', lineHeight: 1.7 }}>{f.desc}</div>
@@ -469,7 +469,7 @@ const CalendarModal = ({ isOpen, onClose, tweaks }) => {
 
   return (
     <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} style={{ background: '#f3f1e8', padding: 40, borderRadius: 24, width: '100%', maxWidth: 800, maxHeight: '90vh', overflowY: 'auto', position: 'relative' }}>
+      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} style={{ background: '#ffffff', padding: 40, borderRadius: 24, width: '100%', maxWidth: 800, maxHeight: '90vh', overflowY: 'auto', position: 'relative' }}>
         <button onClick={onClose} style={{ position: 'absolute', top: 24, right: 24, background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', color: '#0e1411' }}>&times;</button>
         <h3 style={{ fontFamily: 'Poppins', fontSize: 28, fontWeight: 500, marginBottom: 8 }}>Availability Calendar</h3>
         <p style={{ fontFamily: 'Poppins', fontSize: 15, color: '#5a6159', marginBottom: 32 }}>Select a date to see available spaces. (Demo data)</p>
@@ -483,16 +483,16 @@ const CalendarModal = ({ isOpen, onClose, tweaks }) => {
                   {date.toLocaleDateString('en-AU', { weekday: 'long', month: 'short', day: 'numeric' })}
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, fontSize: 13, fontFamily: 'Poppins' }} className="calendar-grid">
-                  <div style={{ padding: 12, background: '#e9e7de', borderRadius: 6, color: i%3===0 ? '#8b0000' : tweaks.accentColor }}>
+                  <div style={{ padding: 12, background: '#ffffff', borderRadius: 6, color: i%3===0 ? '#8b0000' : tweaks.accentColor }}>
                     <strong style={{ color: '#0e1411' }}>Cyclorama</strong><br/>{i%3===0 ? 'Booked' : 'Available'}
                   </div>
-                  <div style={{ padding: 12, background: '#e9e7de', borderRadius: 6, color: i%4===0 ? '#8b0000' : tweaks.accentColor }}>
+                  <div style={{ padding: 12, background: '#ffffff', borderRadius: 6, color: i%4===0 ? '#8b0000' : tweaks.accentColor }}>
                     <strong style={{ color: '#0e1411' }}>Chroma</strong><br/>{i%4===0 ? 'Booked' : 'Available'}
                   </div>
-                  <div style={{ padding: 12, background: '#e9e7de', borderRadius: 6, color: i%5===0 ? '#8b0000' : tweaks.accentColor }}>
+                  <div style={{ padding: 12, background: '#ffffff', borderRadius: 6, color: i%5===0 ? '#8b0000' : tweaks.accentColor }}>
                     <strong style={{ color: '#0e1411' }}>Ecommerce</strong><br/>{i%5===0 ? 'Booked' : 'Available'}
                   </div>
-                  <div style={{ padding: 12, background: '#e9e7de', borderRadius: 6, color: isWeekend ? '#8b0000' : tweaks.accentColor }}>
+                  <div style={{ padding: 12, background: '#ffffff', borderRadius: 6, color: isWeekend ? '#8b0000' : tweaks.accentColor }}>
                     <strong style={{ color: '#0e1411' }}>Concrete</strong><br/>{isWeekend ? 'Booked' : 'Available'}
                   </div>
                 </div>
@@ -546,7 +546,7 @@ const HowToBook = ({ tweaks }) => {
 
   return (
     <>
-      <section id="book" style={{ background: '#e9e7de', padding: '120px 0' }}>
+      <section id="book" style={{ background: '#ffffff', padding: '120px 0' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 80, alignItems: 'center' }} className="book-grid">
           <div>
             <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, color: tweaks.secondaryColor, fontWeight: 500, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 12 }}>SIMPLE PROCESS</p></FadeUp>
@@ -601,7 +601,7 @@ const HowToBook = ({ tweaks }) => {
             </div>
           </div>
           
-          <div style={{ background: '#f3f1e8', padding: 48, borderRadius: 24, border: '1px solid #d6d3c4' }}>
+          <div style={{ background: '#ffffff', padding: 48, borderRadius: 24, border: '1px solid #d6d3c4' }}>
             {submitted ? (
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
                 <h3 style={{ fontFamily: 'Poppins', fontSize: 24, color: tweaks.accentColor, marginBottom: 12 }}>Thank you!</h3>
@@ -672,14 +672,14 @@ const GoogleReviews = ({ tweaks }) => {
     { name: 'Seth Thomson', quote: 'Laura was fantastic! Knew how to position me and get great lighting for my professional photos. Great studio and efficient service', profile: 'https://www.google.com/maps/contrib/108104916432053832208/reviews' },
   ];
   return (
-    <section id="reviews" aria-labelledby="reviews-heading" style={{ background: '#e8e8dc', padding: '88px 24px', color: '#0e1411', fontFamily: 'Poppins' }}>
+    <section id="reviews" aria-labelledby="reviews-heading" style={{ background: '#ffffff', padding: '88px 24px', color: '#0e1411', fontFamily: 'Poppins' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto' }}>
         <p style={{ fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 16 }}>Google reviews</p>
         <h2 id="reviews-heading" style={{ fontSize: 'clamp(30px, 4vw, 48px)', fontWeight: 500, lineHeight: 1.2, marginBottom: 16 }}>In our clients’ words.</h2>
-        <p style={{ fontSize: 15, lineHeight: 1.7, marginBottom: 32 }}>A few words from people who have created with us at Nine Lives Studio.</p>
+        <p style={{ fontSize: 15, lineHeight: 1.7, marginBottom: 32 }}>A few words from people who have created with us at Ninelives Studio.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 20 }}>
           {reviews.map(review => (
-            <figure key={review.name} style={{ margin: 0, padding: 28, border: '1px solid #d6d3c4', borderRadius: 16, background: '#f3f1e8', display: 'flex', flexDirection: 'column' }}>
+            <figure key={review.name} style={{ margin: 0, padding: 28, border: '1px solid #d6d3c4', borderRadius: 16, background: '#ffffff', display: 'flex', flexDirection: 'column' }}>
               <div role="img" aria-label="5 out of 5 stars" style={{ color: '#6e7b4d', letterSpacing: 4, marginBottom: 20 }}>★★★★★</div>
               <blockquote style={{ margin: '0 0 24px', fontSize: 16, lineHeight: 1.8, flex: 1 }}>“{review.quote}”</blockquote>
               <figcaption><strong style={{ display: 'block', fontWeight: 500, fontSize: 14 }}>{review.name}</strong><a href={review.profile} target="_blank" rel="noopener noreferrer" style={{ color: '#40502d', fontSize: 12, textUnderlineOffset: 3 }}>Review on Google</a></figcaption>
@@ -697,11 +697,11 @@ const GoogleReviews = ({ tweaks }) => {
 };
 
 const Location = ({ tweaks }) => (
-  <section id="location" style={{ background: '#f3f1e8', padding: '120px 0' }}>
+  <section id="location" style={{ background: '#ffffff', padding: '120px 0' }}>
     <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px', display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 80 }} className="location-grid">
       <div>
         <FadeUp><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 48, color: '#0e1411', marginBottom: 24, fontStyle: 'normal' }}>Visit our Epping studio</h2></FadeUp>
-        <p style={{ fontFamily: 'Poppins', fontSize: 16, lineHeight: 1.7, color: '#5a6159', marginBottom: 24 }}>Based on Willandra Drive, Nine Lives Studio welcomes photographers and creators from Epping, Wollert, South Morang, Mill Park, Lalor and Thomastown. Hire a space for portraits, product photography, brand content or video production, with two on-site parking spaces.</p>
+        <p style={{ fontFamily: 'Poppins', fontSize: 16, lineHeight: 1.7, color: '#5a6159', marginBottom: 24 }}>Based on Willandra Drive, Ninelives Studio welcomes photographers and creators from Epping, Wollert, South Morang, Mill Park, Lalor and Thomastown. Hire a space for portraits, product photography, brand content or video production, with two on-site parking spaces.</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <Icon d={icons.mapPin} color={tweaks.accentColor} size={16} />
@@ -724,17 +724,17 @@ const Location = ({ tweaks }) => (
         </div>
       </div>
       <div style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid #d6d3c4', height: 400 }}>
-        <iframe title="Nine Lives Studio location in Epping" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3159.2136006422315!2d145.01168431189912!3d-37.643362171891964!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad64f590c6b00c3%3A0x9a8f2f8a8b1a2a!2s12%2F30%20Willandra%20Dr%2C%20Epping%20VIC%203076%2C%20Australia!5e0!3m2!1sen!2sau!4v1715494200000" width="100%" height="100%" style={{ border: 0 }} loading="lazy" />
+        <iframe title="Ninelives Studio location in Epping" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3159.2136006422315!2d145.01168431189912!3d-37.643362171891964!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad64f590c6b00c3%3A0x9a8f2f8a8b1a2a!2s12%2F30%20Willandra%20Dr%2C%20Epping%20VIC%203076%2C%20Australia!5e0!3m2!1sen!2sau!4v1715494200000" width="100%" height="100%" style={{ border: 0 }} loading="lazy" />
       </div>
     </div>
   </section>
 );
 
 const CTABanner = ({ tweaks }) => (
-  <section style={{ background: '#0e1411', padding: '120px 32px', textAlign: 'center' }}>
-    <FadeUp><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 'clamp(40px, 6vw, 80px)', color: '#f3f1e8', marginBottom: 20 }}>Your creative space awaits.</h2></FadeUp>
-    <FadeUp delay={0.1}><p style={{ fontFamily: 'Poppins', fontWeight: 400, fontSize: 17, color: 'rgba(243,241,232,0.65)', marginBottom: 48 }}>Epping, Melbourne — book by the hour or the day.</p></FadeUp>
-    <motion.a href="/sessions#enquire" style={{ background: tweaks.accentColor, color: '#f3f1e8', padding: '16px 40px', borderRadius: 100, textDecoration: 'none', fontWeight: 500 }}>Book a Session</motion.a>
+  <section style={{ background: '#ffffff', padding: '120px 32px', textAlign: 'center' }}>
+    <FadeUp><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 'clamp(40px, 6vw, 80px)', color: '#0e1411', marginBottom: 20 }}>Your creative space awaits.</h2></FadeUp>
+    <FadeUp delay={0.1}><p style={{ fontFamily: 'Poppins', fontWeight: 400, fontSize: 17, color: '#5a6159', marginBottom: 48 }}>Epping, Melbourne — book by the hour or the day.</p></FadeUp>
+    <motion.a href="/sessions#enquire" style={{ background: tweaks.accentColor, color: '#ffffff', padding: '16px 40px', borderRadius: 100, textDecoration: 'none', fontWeight: 500 }}>Book a Session</motion.a>
   </section>
 );
 
@@ -758,21 +758,21 @@ const Footer = ({ setView }) => {
     { label: "WhatsApp", href: "https://wa.me/61468704268", external: true },
   ];
   return (
-    <footer style={{ background: '#0e1411', padding: '80px 32px 40px', color: '#f3f1e8' }}>
+    <footer style={{ background: '#ffffff', padding: '80px 32px 40px', color: '#0e1411' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 40 }} className="footer-grid">
-        <div><img src="/images/logo_white.svg" alt="Nine Lives Studio" style={{ height: 28, marginBottom: 16 }} /><div style={{ opacity: 0.5, fontSize: 12 }}>Epping, Melbourne</div></div>
+        <div><img src="/images/Logo_black.svg" alt="Ninelives Studio" style={{ height: 28, marginBottom: 16 }} /><div style={{ color: '#5a6159', fontSize: 12 }}>Epping, Melbourne</div></div>
         <div>
           <div style={{ fontWeight: 500, marginBottom: 16 }}>Explore</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{["Home", "Studios", "Amenities"].map(l => <a key={l} href={`#${l.toLowerCase()}`} onClick={() => setView('home')} style={{ color: 'rgba(243,241,232,0.6)', textDecoration: 'none', fontSize: 13 }}>{l}</a>)}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{["Home", "Studios", "Amenities"].map(l => <a key={l} href={`#${l.toLowerCase()}`} onClick={() => setView('home')} style={{ color: '#5a6159', textDecoration: 'none', fontSize: 13 }}>{l}</a>)}</div>
         </div>
         <div>
           <div style={{ fontWeight: 500, marginBottom: 16 }}>Support</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {legalLinks.map(l => (
               l.external ? (
-                <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" style={{ color: 'rgba(243,241,232,0.6)', textDecoration: 'none', fontSize: 13 }}>{l.label}</a>
+                <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" style={{ color: '#5a6159', textDecoration: 'none', fontSize: 13 }}>{l.label}</a>
               ) : (
-                <button key={l.label} onClick={() => setView(l.view)} style={{ background: 'none', border: 'none', color: 'rgba(243,241,232,0.6)', cursor: 'pointer', textAlign: 'left', fontSize: 13, padding: 0 }}>{l.label}</button>
+                <button key={l.label} onClick={() => setView(l.view)} style={{ background: 'none', border: 'none', color: '#5a6159', cursor: 'pointer', textAlign: 'left', fontSize: 13, padding: 0 }}>{l.label}</button>
               )
             ))}
           </div>
@@ -789,7 +789,7 @@ const Footer = ({ setView }) => {
                 target="_blank" rel="noopener noreferrer"
                 aria-label={s.label}
                 title={s.label}
-                whileHover={{ y: -2, borderColor: 'rgba(243,241,232,0.28)', color: '#f3f1e8' }}
+                whileHover={{ y: -2, borderColor: 'rgba(14,20,17,0.28)', color: '#0e1411' }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
                 style={{
                   width: 36,
@@ -798,9 +798,9 @@ const Footer = ({ setView }) => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderRadius: 999,
-                  border: '1px solid rgba(243,241,232,0.12)',
-                  background: 'rgba(243,241,232,0.02)',
-                  color: 'rgba(243,241,232,0.62)',
+                  border: '1px solid rgba(14,20,17,0.12)',
+                  background: 'rgba(14,20,17,0.02)',
+                  color: '#5a6159',
                   textDecoration: 'none',
                 }}
               >
@@ -811,18 +811,18 @@ const Footer = ({ setView }) => {
         </div>
       </div>
       {/* Acknowledgement of Country */}
-      <div style={{ marginTop: 60, paddingTop: 32, borderTop: '1px solid rgba(243,241,232,0.08)', maxWidth: 1280, margin: '60px auto 0' }}>
-        <div style={{ borderTop: '1px solid rgba(243,241,232,0.08)', paddingTop: 28, paddingBottom: 20 }}>
-          <div style={{ fontFamily: 'Poppins', fontSize: 10, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(243,241,232,0.35)', marginBottom: 8 }}>
+      <div style={{ marginTop: 60, paddingTop: 32, borderTop: '1px solid rgba(14,20,17,0.08)', maxWidth: 1280, margin: '60px auto 0' }}>
+        <div style={{ borderTop: '1px solid rgba(14,20,17,0.08)', paddingTop: 28, paddingBottom: 20 }}>
+          <div style={{ fontFamily: 'Poppins', fontSize: 10, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#5a6159', marginBottom: 8 }}>
             Acknowledgement of Country
           </div>
-          <p style={{ fontFamily: 'Poppins', fontSize: 11, fontWeight: 400, color: 'rgba(243,241,232,0.3)', lineHeight: 1.8, maxWidth: 820 }}>
+          <p style={{ fontFamily: 'Poppins', fontSize: 11, fontWeight: 400, color: '#5a6159', lineHeight: 1.8, maxWidth: 820 }}>
             Ninelives Studio acknowledges the Traditional Owners and ongoing Custodians of the lands on which we are privileged to live and work around Australia. We pay our respects to Elders past and present and recognise all First Nations Peoples who have cared for Country for generations.
           </p>
         </div>
       </div>
-      <div style={{ paddingTop: 20, paddingBottom: 0, borderTop: '1px solid rgba(243,241,232,0.08)', maxWidth: 1280, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, color: 'rgba(243,241,232,0.4)', fontFamily: 'Poppins', fontWeight: 400 }}>
-        <div>Copyright © Nine Lives Studio since 2024. All rights reserved.</div>
+      <div style={{ paddingTop: 20, paddingBottom: 0, borderTop: '1px solid rgba(14,20,17,0.08)', maxWidth: 1280, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, color: '#5a6159', fontFamily: 'Poppins', fontWeight: 400 }}>
+        <div>Copyright © Ninelives Studio since 2024. All rights reserved.</div>
         <div>Website by Bubble Monkey Inc.</div>
       </div>
     </footer>
@@ -839,7 +839,7 @@ const FAQPage = ({ setView }) => {
     { q: "What are your opening hours?", a: "We are flexible and operate based on bookings. Standard hours are 8 AM to 8 PM, but after-hours sessions can be arranged." },
   ];
   return (
-    <div style={{ background: '#f3f1e8', minHeight: '100vh', padding: '160px 32px' }}>
+    <div style={{ background: '#ffffff', minHeight: '100vh', padding: '160px 32px' }}>
       <div style={{ maxWidth: 800, margin: '0 auto' }}>
         <button onClick={() => setView('home')} style={{ background: 'none', border: 'none', color: '#6e7b4d', cursor: 'pointer', marginBottom: 40 }}>← Back</button>
         <h1 style={{ fontSize: 48, marginBottom: 60 }}>FAQ</h1>
@@ -862,10 +862,10 @@ const LegalPage = ({ type, setView }) => {
         { h: "Booking & Cancellation", t: "A 50% non-refundable deposit is required to secure all bookings. Cancellations made with less than 48 hours notice will forfeit the full booking fee. Rescheduling is permitted once with at least 72 hours notice." },
         { h: "Payment Terms", t: "Full payment is required prior to or on the day of the shoot. We accept bank transfers and major credit cards. All prices are in AUD." },
         { h: "Studio Rules & Usage", t: "Clients are responsible for ensuring the studio is left in its original condition. Smoking, illegal substances, and unapproved animals are strictly prohibited on the premises." },
-        { h: "Liability", t: "Nine Lives Studio is not liable for any personal injury, loss, or damage to client equipment. Clients are responsible for their own public liability insurance." },
-        { h: "Intellectual Property", t: "Clients retain full ownership of all content created during their booking. Nine Lives Studio reserves the right to use behind-the-scenes content for promotional purposes only with client consent." },
+        { h: "Liability", t: "Ninelives Studio is not liable for any personal injury, loss, or damage to client equipment. Clients are responsible for their own public liability insurance." },
+        { h: "Intellectual Property", t: "Clients retain full ownership of all content created during their booking. Ninelives Studio reserves the right to use behind-the-scenes content for promotional purposes only with client consent." },
         { h: "Right to Refuse Service", t: "We reserve the right to refuse service or terminate a booking if studio rules are violated or if conduct is deemed unprofessional or unsafe." },
-        { h: "Changes to Terms", t: "Nine Lives Studio reserves the right to update these terms at any time. Continued use of the studio implies acceptance of the current terms." }
+        { h: "Changes to Terms", t: "Ninelives Studio reserves the right to update these terms at any time. Continued use of the studio implies acceptance of the current terms." }
       ]
     },
     privacy: {
@@ -896,7 +896,7 @@ const LegalPage = ({ type, setView }) => {
   const page = content[type] || { title: "Legal", sections: [] };
 
   return (
-    <div style={{ background: '#f3f1e8', minHeight: '100vh', padding: '160px 32px' }}>
+    <div style={{ background: '#ffffff', minHeight: '100vh', padding: '160px 32px' }}>
       <div style={{ maxWidth: 800, margin: '0 auto' }}>
         <button onClick={() => setView('home')} style={{ background: 'none', border: 'none', color: '#6e7b4d', cursor: 'pointer', marginBottom: 40, fontFamily: 'Poppins', fontWeight: 500 }}>← Back to Home</button>
         <h1 style={{ fontSize: 48, marginBottom: 40, fontFamily: 'Poppins' }}>{page.title}</h1>
@@ -946,7 +946,7 @@ const App = () => {
   };
 
   return (
-    <div style={{ background: '#f3f1e8', minHeight: '100vh' }}>
+    <div style={{ background: '#ffffff', minHeight: '100vh' }}>
       <Navbar tweaks={tweaks} setView={setView} />
       {renderContent()}
       <Footer setView={setView} />

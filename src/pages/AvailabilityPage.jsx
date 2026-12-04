@@ -236,7 +236,7 @@ export default function AvailabilityPage() {
     <div className="bs-page">
       {/* Nav */}
       <nav className="bs-nav">
-        <img src="/images/Logo_black.svg" alt="Nine Lives Studio" className="bs-nav-logo"
+        <img src="/images/Logo_black.svg" alt="Ninelives Studio" className="bs-nav-logo"
           onClick={() => navigate('/')} />
         <div style={{ display: 'flex', gap: 16 }}>
           <button className="btn-secondary" style={{ padding: '10px 20px', fontSize: 13 }}

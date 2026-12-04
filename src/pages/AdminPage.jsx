@@ -18,7 +18,7 @@ function LoginScreen({ onLogin }) {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ width: 360, padding: 40, background: '#fff', borderRadius: 20, border: '1px solid var(--rule)', boxShadow: 'var(--shadow-md)' }}>
-        <img src="/images/Logo_black.svg" alt="Nine Lives Studio" style={{ height: 28, marginBottom: 32 }} />
+        <img src="/images/Logo_black.svg" alt="Ninelives Studio" style={{ height: 28, marginBottom: 32 }} />
         <h2 style={{ fontFamily: 'Poppins', fontSize: 22, fontWeight: 500, marginBottom: 24 }}>Admin Panel</h2>
         <form onSubmit={submit}>
           <div className="bs-field" style={{ marginBottom: 20 }}>
@@ -974,7 +974,7 @@ export default function AdminPage() {
       <div style={{ background: 'var(--ink)', color: '#f3f1e8', padding: '0 16px', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 100 }}>
         {/* Logo — left on desktop, centered on mobile via CSS */}
         <div className="admin-nav-logo-wrap" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <img src="/images/logo_white.svg" alt="Nine Lives Studio" style={{ height: 20 }} />
+          <img src="/images/logo_white.svg" alt="Ninelives Studio" style={{ height: 20 }} />
           <span className="admin-panel-label" style={{ fontSize: 12, opacity: 0.6, borderLeft: '1px solid rgba(255,255,255,0.2)', paddingLeft: 12 }}>Admin Panel</span>
         </div>
         {/* Desktop buttons */}

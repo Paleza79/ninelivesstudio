@@ -320,9 +320,9 @@ function buildGoogleCalendarUrl(booking, spaceName) {
   const [eh] = booking.end_time.split(':').map(Number);
   const start = `${date}T${String(sh).padStart(2,'0')}0000`;
   const end   = `${date}T${String(eh).padStart(2,'0')}0000`;
-  const text  = encodeURIComponent(`Nine Lives Studio — ${spaceName}`);
+  const text  = encodeURIComponent(`Ninelives Studio — ${spaceName}`);
   const loc   = encodeURIComponent('Unit 12/30 Willandra Dr, Epping VIC 3076');
-  const detail= encodeURIComponent(`Booking ref: ${booking.reference_code}\nNine Lives Studio\nninelivesstudio.com.au`);
+  const detail= encodeURIComponent(`Booking ref: ${booking.reference_code}\nNinelives Studio\nninelivesstudio.com.au`);
   return `https://calendar.google.com/calendar/r/eventedit?text=${text}&dates=${start}/${end}&details=${detail}&location=${loc}`;
 }
 
@@ -449,7 +449,7 @@ export default function BookingPage() {
           amount_aud: totalWithGST,
           booking_id: data.id,
           reference_code: ref,
-          description: `Nine Lives Studio — ${space.name} — ${ref}`,
+          description: `Ninelives Studio — ${space.name} — ${ref}`,
         }),
       });
       const piData = await piRes.json();
@@ -502,7 +502,7 @@ export default function BookingPage() {
 
   if (confirmed) return (
     <div className="bs-page">
-      <nav className="bs-nav"><img src="/images/Logo_black.svg" alt="Nine Lives Studio" className="bs-nav-logo" onClick={()=>navigate('/')} /></nav>
+      <nav className="bs-nav"><img src="/images/Logo_black.svg" alt="Ninelives Studio" className="bs-nav-logo" onClick={()=>navigate('/')} /></nav>
       <div className="bs-container-sm"><Confirmation booking={confirmed} space={space} /></div>
     </div>
   );
@@ -514,7 +514,7 @@ export default function BookingPage() {
     return (
       <div className="bs-page">
         <nav className="bs-nav">
-          <img src="/images/Logo_black.svg" alt="Nine Lives Studio" className="bs-nav-logo" onClick={()=>navigate('/')} />
+          <img src="/images/Logo_black.svg" alt="Ninelives Studio" className="bs-nav-logo" onClick={()=>navigate('/')} />
         </nav>
         <div className="bs-container-sm" style={{paddingTop:40,paddingBottom:80}}>
           <div style={{textAlign:'center',marginBottom:32}}>
@@ -564,7 +564,7 @@ export default function BookingPage() {
   return(
     <div className="bs-page">
       <nav className="bs-nav">
-        <img src="/images/Logo_black.svg" alt="Nine Lives Studio" className="bs-nav-logo" onClick={()=>navigate('/')} />
+        <img src="/images/Logo_black.svg" alt="Ninelives Studio" className="bs-nav-logo" onClick={()=>navigate('/')} />
         <button className="btn-ghost" onClick={()=>navigate('/availability')}>View Availability</button>
       </nav>
       <div className="bs-container" style={{paddingTop:40,paddingBottom:80}}>

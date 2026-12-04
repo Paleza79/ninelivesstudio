@@ -17,7 +17,7 @@
 html { scroll-behavior: smooth; }
 
 body {
-  background: #f3f1e8;
+  background: #ffffff;
   font-family: 'Poppins', sans-serif;
   font-weight: 400;
   color: #0e1411;
@@ -25,7 +25,7 @@ body {
 }
 
 :root {
-  --bg: #f3f1e8;
+  --bg: #ffffff;
   --white: #ffffff;
   --ink: #0e1411;
   --muted: #5a6159;
