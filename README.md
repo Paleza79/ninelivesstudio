@@ -56,3 +56,47 @@ git diff --check
 ```
 
 Comprueba el estado del despliegue en GitHub/Vercel y la página real después del push. No es necesario iniciar sesión en Vercel en cada computadora para publicar mediante GitHub. No hacen falta las carpetas locales de la Mac original ni el ZIP original para ejecutar el sitio publicado.
+
+## Carrusel de Instagram (activación pendiente)
+
+El componente bajo Google Reviews lee `/api/instagram`, una función de Vercel
+que consulta las últimas 12 publicaciones con Instagram API with Instagram Login.
+La respuesta se almacena en caché durante 15 minutos. Fotos y portadas de reels
+enlazan a la publicación original. Si la conexión falla o está sin configurar,
+se muestra un enlace al perfil, sin imágenes ficticias.
+
+Antes de activar en producción:
+
+1. En una app de Meta de la empresa, conectar la cuenta profesional
+   `ninelivesstudio.au` con el permiso de lectura `instagram_business_basic`.
+2. Verificar que el ID obtenido corresponde a esa cuenta y configurar
+   `INSTAGRAM_USER_ID` e `INSTAGRAM_ACCESS_TOKEN` como variables **del servidor**
+   en Vercel, proyecto `ninelivesstudio`, equipo `savethedatesmx-3436s-projects`.
+   No pegar tokens en el chat, el repositorio ni variables `VITE_`.
+3. Completar la renovación de tokens antes de dar por terminada la integración:
+   los tokens de larga duración caducan a los 60 días. La renovación y su
+   almacenamiento persistente todavía no están implementados; no prometer una
+   conexión permanente con solo estas dos variables.
+4. Probar con la cuenta real, verificar fotos y enlaces en móvil/escritorio,
+   comprobar el fallback ante revocación y desplegar cuando esté autorizado.
+
+`npm run dev` sirve el frontend; para ejecutar también la función local utilizar
+`vercel dev` con las variables del servidor configuradas localmente. La ruta API
+no se sirve con Vite solo. Las pruebas del endpoint usan respuestas simuladas:
+`node --test tests/instagram.test.js`.
+
+Documentación oficial:
+https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/get-started
+https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login
+
+## Vídeo temporal de portada
+
+Desde el 4 de diciembre de 2026, la vista previa usa
+`public/videos/hero-temporary-women.mp4` (8 segundos, generado con IA y aprobado
+por Laura), con `public/images/hero-temporary-women.jpg` como imagen de carga.
+Se reemplazará por un vídeo propio de Laura de 12 segundos cuando esté disponible.
+Las rutas se configuran en el componente `Hero` de `src/App.jsx`.
+
+## Estado de integraciones
+
+La disponibilidad actual consulta reservas de Supabase; no lee eventos de Google Calendar. La sincronización de Google Calendar queda pendiente. Instagram sigue sin activar: validar el flujo de autenticación compatible con la app de Meta antes de configurar credenciales; la sección muestra un enlace al perfil cuando no hay publicaciones disponibles.

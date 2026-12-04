@@ -4,6 +4,8 @@ import { FaFacebookF, FaInstagram, FaPinterestP, FaThreads, FaTiktok, FaWhatsapp
 import { useNavigate } from 'react-router-dom';
 import { TweaksPanel, TweakSection, TweakColor, TweakSelect } from './components/Tweaks';
 
+import InstagramCarousel from './components/InstagramCarousel';
+
 // --- TWEAKS SYSTEM ---
 const TWEAK_DEFAULTS = {
   accentColor: '#6e7b4d',
@@ -373,7 +375,7 @@ const StudioCard = ({ number, name, description, category, image, tags, tweaks, 
               </div>
               <div>
                 <div style={{ fontSize: 9, color: '#5a6159', textTransform: 'uppercase', marginBottom: 4 }}>Access</div>
-                <div style={{ fontSize: 13, fontWeight: 500 }}>{details.access || '24/7 Bookings'}</div>
+                <div style={{ fontSize: 13, fontWeight: 500 }}>{details.access || 'Daily, 7 AM–11 PM'}</div>
               </div>
             </div>
             
@@ -433,7 +435,7 @@ const Features = ({ tweaks }) => {
     { icon: icons.sparkles, title: "Hair & Make up station", desc: "Dedicated Hollywood mirror station for talent prep and touch-ups." },
     { icon: icons.wifi, title: "Lounge Area, WI-FI & Tethering", desc: "Comfortable production space with high-speed fiber internet." },
     { icon: icons.hanger, title: "Clothing Rack, Steamer & Change Area", desc: "Professional garment care and private changing facilities." },
-    { icon: icons.mic, title: "Podcasts & Lighting Equipment", desc: "Full audio setup and pro lighting kits for any production." },
+    { icon: icons.mic, title: "Podcasts & Lighting Equipment", desc: "Assistant, lighting equipment or both: AUD 30–50/hour + GST, subject to availability." },
     { icon: icons.car, title: "2 Parking Spaces", desc: "Convenient on-site parking for easy crew and gear access." },
     { icon: icons.package, title: "Gear Rentals", desc: "Specialized cameras, lenses, and production gear available." },
   ];
@@ -441,7 +443,7 @@ const Features = ({ tweaks }) => {
     <section id="features" style={{ background: '#ffffff', padding: '120px 0' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
         <div style={{ textAlign: 'center', marginBottom: 72 }}>
-          <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, color: tweaks.secondaryColor, fontWeight: 500, letterSpacing: '0.15em', textTransform: 'uppercase' }}>WHAT'S INCLUDED</p></FadeUp>
+          <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, color: tweaks.secondaryColor, fontWeight: 500, letterSpacing: '0.15em', textTransform: 'uppercase' }}>AMENITIES & OPTIONAL EXTRAS</p></FadeUp>
           <FadeUp delay={0.1}><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 48, color: '#0e1411', fontStyle: 'normal' }}>Amenities</h2></FadeUp>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, background: '#d6d3c4', border: '1px solid #d6d3c4', borderRadius: 16, overflow: 'hidden' }} className="features-grid">
@@ -541,7 +543,7 @@ const HowToBook = ({ tweaks }) => {
 
   const steps = [
     { n: "01", title: "Choose your space", body: "Select the studio that best fits your creative vision." },
-    { n: "02", title: "Check availability", body: "View our real-time calendar to find an open slot." },
+    { n: "02", title: "Check availability", body: "Choose a space and check your preferred date with our team." },
     { n: "03", title: "Complete booking", body: "Secure your session and join our creative community." },
   ];
 
@@ -663,7 +665,7 @@ const HowToBook = ({ tweaks }) => {
   );
 };
 
-// Public Google Business Profile links and review excerpts checked on 16 October 2026.
+// Original three excerpts checked on 16 October 2026; three additional Google reviews checked on 4 December 2026.
 const GOOGLE_REVIEW_URL = 'https://g.page/r/CSfKccOGd3XrEAE/review';
 const GOOGLE_REVIEWS_URL = 'https://www.google.com/maps/place/ninelivesstudioau/@-37.6480384,145.0071436,17z/data=!4m8!3m7!1s0x6ad64fe02b7f5b6f:0xeb757786c371ca27!8m2!3d-37.6480427!4d145.0097239!9m1!1b1!16s%2Fg%2F11njgbdk72';
 const GoogleReviews = ({ tweaks }) => {
@@ -671,6 +673,9 @@ const GoogleReviews = ({ tweaks }) => {
     { name: 'Ansh Shah', quote: 'Excellent service, very friendly, and Lauren is an amazing human to work with too.', profile: 'https://www.google.com/maps/contrib/112462559566362004710/reviews' },
     { name: 'Javier Cataño-Gonzalez', quote: 'Ninelives Studio is very well equiped and professional, perfect for professional photo sessions.', profile: 'https://www.google.com/maps/contrib/110204451169997530002/reviews' },
     { name: 'Seth Thomson', quote: 'Laura was fantastic! Knew how to position me and get great lighting for my professional photos. Great studio and efficient service', profile: 'https://www.google.com/maps/contrib/108104916432053832208/reviews' },
+    { name: 'Susana Zapata Arango', quote: 'We had an amazing maternity photoshoot with Laura! She made us feel comfortable and relaxed throughout the entire session.', profile: 'https://www.google.com/maps/contrib/109404837095695651685/reviews' },
+    { name: 'Alejandra Angeles', quote: 'Such a wonderful experience! Laura was incredibly professional, friendly, and made us feel comfortable throughout the entire session.', profile: 'https://www.google.com/maps/contrib/115984825600086587578/reviews' },
+    { name: 'Monica Blanco', quote: 'The space is immaculate, beautifully designed and thoughtfully equipped with everything you need for a seamless photoshoot.', profile: 'https://www.google.com/maps/contrib/117469777613246190901/reviews' },
   ];
   return (
     <section id="reviews" aria-labelledby="reviews-heading" style={{ background: '#ffffff', padding: '88px 24px', color: '#0e1411', fontFamily: 'Poppins' }}>
@@ -837,7 +842,9 @@ const FAQPage = ({ setView }) => {
     { q: "How do I make a booking?", a: "You can book directly via WhatsApp using the buttons on our site, or by sending us an email at info@ninelivesstudio.com.au. We require a 50% deposit to secure your date." },
     { q: "Where are you located?", a: "We are at Unit 12/30 Willandra Dr, Epping VIC 3076. We are about 25 minutes from Melbourne CBD by car." },
     { q: "Is there parking available?", a: "Yes, we have 2 free dedicated car spaces for our clients on-site." },
-    { q: "What are your opening hours?", a: "We are flexible and operate based on bookings. Standard hours are 8 AM to 8 PM, but after-hours sessions can be arranged." },
+    { q: "Do I need public liability insurance?", a: "If you do not have public liability insurance, a studio attendant must be present to guide and assist you. This costs AUD 20/hour + GST, with a minimum of 2 hours (AUD 40 + GST). Please confirm arrangements with our team." },
+    { q: "Is lighting included?", a: "Lighting is not included in studio hire. Choose a lighting assistant, lighting equipment, or both: AUD 30–50/hour + GST, subject to availability and a confirmed quote. We can help you choose what you need." },
+    { q: "What are your opening hours?", a: "Open Monday–Sunday, 7 AM–11 PM (Melbourne time). One AUD 35 + GST surcharge per booking applies on weekends or outside 9 AM–6 PM. Charged once even when both apply." },
   ];
   return (
     <div style={{ background: '#ffffff', minHeight: '100vh', padding: '160px 32px' }}>
@@ -863,7 +870,7 @@ const LegalPage = ({ type, setView }) => {
         { h: "Booking & Cancellation", t: "A 50% non-refundable deposit is required to secure all bookings. Cancellations made with less than 48 hours notice will forfeit the full booking fee. Rescheduling is permitted once with at least 72 hours notice." },
         { h: "Payment Terms", t: "Full payment is required prior to or on the day of the shoot. We accept bank transfers and major credit cards. All prices are in AUD." },
         { h: "Studio Rules & Usage", t: "Clients are responsible for ensuring the studio is left in its original condition. Smoking, illegal substances, and unapproved animals are strictly prohibited on the premises." },
-        { h: "Liability", t: "Ninelives Studio is not liable for any personal injury, loss, or damage to client equipment. Clients are responsible for their own public liability insurance." },
+        { h: "Liability", t: "Ninelives Studio is not liable for any personal injury, loss, or damage to client equipment. If you do not have public liability insurance, a studio attendant must be present: AUD 20/hour + GST, minimum 2 hours (AUD 40 + GST)." },
         { h: "Intellectual Property", t: "Clients retain full ownership of all content created during their booking. Ninelives Studio reserves the right to use behind-the-scenes content for promotional purposes only with client consent." },
         { h: "Right to Refuse Service", t: "We reserve the right to refuse service or terminate a booking if studio rules are violated or if conduct is deemed unprofessional or unsafe." },
         { h: "Changes to Terms", t: "Ninelives Studio reserves the right to update these terms at any time. Continued use of the studio implies acceptance of the current terms." }
@@ -881,7 +888,7 @@ const LegalPage = ({ type, setView }) => {
     equipment: {
       title: "Equipment List",
       sections: [
-        { h: "Lighting", t: "Godox AD600Pro, AD200, softboxes (Octa, Strip, Lantern), and C-Stands. Ask our team about availability, inclusions and costs for your booking." },
+        { h: "Lighting", t: "Godox AD600Pro, AD200, softboxes (Octa, Strip, Lantern), and C-Stands. Lighting is not included in studio hire. Ask our team which lights suit your shoot and request a separate quote." },
         { h: "Grip & Power", t: "V-Flats, polyboards, heavy-duty stands, and high-capacity extension leads available." }
       ]
     },
@@ -938,6 +945,7 @@ const App = () => {
             <a href="/sessions" className="sessions-button">Explore sessions & book via WhatsApp ↗</a>
           </section>
           <GoogleReviews tweaks={tweaks} />
+          <InstagramCarousel />
           <HowToBook tweaks={tweaks} />
           <Location tweaks={tweaks} />
           <CTABanner tweaks={tweaks} />

@@ -4,3 +4,10 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sessions-page *{scroll-behavior:auto!important;transition:none!important}}
 
 .sessions-nav, .sessions-hero { background: #e9e7de; }
+
+/* Olive enquiry section with a white, readable form. */
+.sessions-enquiry { background: #6e7b4d; }
+.sessions-enquiry .sessions-form-layout > div { color: #fff; }
+.sessions-enquiry .sessions-form-layout > div .sessions-eyebrow,
+.sessions-enquiry .sessions-form-layout > div .sessions-note { color: #fff; }
+.sessions-enquiry .sessions-form { color: #242b23; background: #fff; }

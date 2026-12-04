@@ -3,6 +3,8 @@ import { getMonthBookings, getDayBookings, getSpaces } from '../lib/availability
 import { formatTime, formatDate } from '../lib/booking';
 import { useNavigate } from 'react-router-dom';
 import '../booking.css';
+import { studioOptions, findStudio } from '../lib/studioOptions';
+import { FULL_STUDIO_BLOCKS } from '../lib/booking';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -12,11 +14,11 @@ function getDayStatus(dateStr, bookings, spaces) {
   const dayBookings = bookings.filter(b => b.booking_date === dateStr);
   if (dayBookings.length === 0) return 'available';
 
-  // Check if every space has a full-day block (08:00 – 21:00)
+  // Check if every space has a full-day block (07:00 – 23:00)
   const isFullDayBlock = b => {
     const sh = parseInt(b.start_time);
     const eh = parseInt(b.end_time);
-    return sh <= 8 && eh >= 21;
+    return sh <= 7 && eh >= 23;
   };
 
   const fullDayBlocks = dayBookings.filter(isFullDayBlock);
@@ -54,8 +56,8 @@ function CalendarDay({ date, status, isSelected, isToday, isPast, isOtherMonth, 
 }
 
 function GanttBar({ bookings, spaceId, spaceColor, spaces }) {
-  const START_HOUR = 8;
-  const END_HOUR = 21;
+  const START_HOUR = 7;
+  const END_HOUR = 23;
   const TOTAL = END_HOUR - START_HOUR;
 
   const fullStudio = spaces.find(s => s.slug === 'full-studio');
@@ -76,7 +78,7 @@ function GanttBar({ bookings, spaceId, spaceColor, spaces }) {
         const startFrac = (sh + sm/60 - START_HOUR) / TOTAL;
         const endFrac = (eh + em/60 - START_HOUR) / TOTAL;
         const left = Math.max(0, startFrac) * 100;
-        const width = Math.max(2, (endFrac - startFrac)) * 100;
+        const width = Math.max(0, Math.min(1, endFrac) - Math.max(0, startFrac)) * 100;
         const color = b.space_id !== spaceId ? '#9CA3AF' : spaceColor;
         return (
           <div
@@ -111,13 +113,13 @@ function SpaceAvailability({ space, bookings, spaces, selectedDate, navigate }) 
   const isFullyClosed = spaceBookings.some(b => {
     const sh = parseInt(b.start_time);
     const eh = parseInt(b.end_time);
-    return sh <= 8 && eh >= 21 && b.is_admin_block;
+    return sh <= 7 && eh >= 23 && b.is_admin_block;
   });
 
   const isFullyBooked = !isFullyClosed && spaceBookings.some(b => {
     const sh = parseInt(b.start_time);
     const eh = parseInt(b.end_time);
-    return sh <= 8 && eh >= 21;
+    return sh <= 7 && eh >= 23;
   });
 
   const status = isFullyClosed ? 'closed' : spaceBookings.length === 0 ? 'available' : isFullyBooked ? 'full' : 'partial';
@@ -150,9 +152,9 @@ function SpaceAvailability({ space, bookings, spaces, selectedDate, navigate }) 
         <GanttBar bookings={bookings} spaceId={space.id} spaceColor={space.color_hex} spaces={spaces} />
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <span className="bs-small">8 AM</span>
-        <span className="bs-small">1 PM</span>
-        <span className="bs-small">9 PM</span>
+        <span className="bs-small">7 AM</span>
+        <span className="bs-small">3 PM</span>
+        <span className="bs-small">11 PM</span>
       </div>
     </div>
   );
@@ -166,7 +168,14 @@ export default function AvailabilityPage() {
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth() + 1);
   const [spaces, setSpaces] = useState([]);
+  const [selectedStudio, setSelectedStudio] = useState('cyclorama');
+  const [loadError, setLoadError] = useState(false);
+  const option = studioOptions.find(item => item.id === selectedStudio);
+  const selectedSpace = findStudio(option, spaces);
+  const visibleSpaces = selectedSpace ? [{ ...selectedSpace, name: option.name }] : [];
+  const relatedIds = new Set(selectedSpace ? [selectedSpace.id, ...spaces.filter(s => selectedSpace.slug === 'full-studio' ? FULL_STUDIO_BLOCKS.includes(s.slug) : FULL_STUDIO_BLOCKS.includes(selectedSpace.slug) && s.slug === 'full-studio').map(s => s.id)] : []);
   const [monthBookings, setMonthBookings] = useState([]);
+  const calendarBookings = monthBookings.filter(b => relatedIds.has(b.space_id)).map(b => ({ ...b, space_id: selectedSpace?.id }));
   const [selectedDate, setSelectedDate] = useState(null);
   const [dayBookings, setDayBookings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -174,7 +183,7 @@ export default function AvailabilityPage() {
 
   // Load spaces once
   useEffect(() => {
-    getSpaces().then(setSpaces).catch(console.error);
+    getSpaces().then(setSpaces).catch(() => setLoadError(true));
   }, []);
 
   // Load month bookings
@@ -182,7 +191,7 @@ export default function AvailabilityPage() {
     setLoading(true);
     getMonthBookings(year, month)
       .then(setMonthBookings)
-      .catch(console.error)
+      .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
   }, [year, month]);
 
@@ -192,7 +201,7 @@ export default function AvailabilityPage() {
     setDayLoading(true);
     getDayBookings(selectedDate)
       .then(setDayBookings)
-      .catch(console.error)
+      .catch(() => setLoadError(true))
       .finally(() => setDayLoading(false));
   }, [selectedDate]);
 
@@ -251,9 +260,25 @@ export default function AvailabilityPage() {
         <div style={{ marginBottom: 40 }}>
           <p className="bs-label" style={{ marginBottom: 8 }}>Studio Availability</p>
           <h1 className="bs-h1" style={{ marginBottom: 12 }}>Check Availability</h1>
-          <p className="bs-body">Browse open time slots across all five spaces. Click any date for a detailed view.</p>
+          <p className="bs-body">Open Monday–Sunday, 7 AM–11 PM (Melbourne time).</p>
+          <p className="bs-small" style={{ margin: '12px 0' }}>One AUD 35 + GST surcharge per booking (AUD 38.50 including GST) applies on weekends or when any part of your session falls before 9 AM or after 6 PM. These surcharges do not stack.</p>
+          <p className="bs-body">Choose your space to enquire about your preferred date. Please confirm final availability with our team.</p>
         </div>
 
+        <fieldset style={{ border: 0, padding: 0, margin: '0 0 28px' }}>
+          <legend className="bs-h3" style={{ marginBottom: 12 }}>Choose your space</legend>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            {studioOptions.map(item => <label key={item.id} className={selectedStudio === item.id ? 'btn-primary' : 'btn-secondary'} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <input type="radio" name="studio" value={item.id} checked={selectedStudio === item.id} onChange={() => setSelectedStudio(item.id)} />{item.name}
+            </label>)}
+          </div>
+        </fieldset>
+        <p className="bs-body" style={{ marginBottom: 24 }}>Lighting is not included. Ask for a lighting assistant, equipment, or both: AUD 30–50/hour + GST, subject to availability and quote. Without public liability insurance, a studio attendant is mandatory: AUD 20/hour + GST, minimum 2 hours (AUD 40 + GST).</p>
+        {(!selectedSpace || loadError) ? <div role="status" className="bs-card">
+          <h2 className="bs-h3">Enquire about {option.name}</h2>
+          <p className="bs-body">Online availability for this space cannot be confirmed right now. Contact us to check your preferred date and time.</p>
+          <a className="btn-primary" href={`https://wa.me/61468704268?text=${encodeURIComponent(`Hi Ninelives Studio, I would like to enquire about ${option.name}. Please help me check availability and advise on lighting options and costs.`)}`} target="_blank" rel="noopener noreferrer">Check with our team ↗</a>
+        </div> : <>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 48, alignItems: 'start' }} className="avail-layout">
           {/* Calendar */}
           <div>
@@ -277,11 +302,11 @@ export default function AvailabilityPage() {
             ) : (
               <div className="cal-grid">
                 {days.map((dayObj, i) => {
-                  const dateStr = dayObj.date.toISOString().slice(0,10);
+                  const dateStr = `${dayObj.date.getFullYear()}-${String(dayObj.date.getMonth()+1).padStart(2,'0')}-${String(dayObj.date.getDate()).padStart(2,'0')}`;
                   const isPast = dayObj.date < today;
                   const isToday = dayObj.date.getTime() === today.getTime();
                   const status = !dayObj.otherMonth && !isPast
-                    ? getDayStatus(dateStr, monthBookings, spaces)
+                    ? getDayStatus(dateStr, calendarBookings, visibleSpaces)
                     : 'available';
                   return (
                     <CalendarDay
@@ -305,15 +330,15 @@ export default function AvailabilityPage() {
             <div className="legend" style={{ marginTop: 20 }}>
               <div className="legend-item">
                 <div className="legend-dot" style={{ background: 'rgba(76,175,80,0.4)' }} />
-                <span className="bs-small">All spaces open</span>
+                <span className="bs-small">Available</span>
               </div>
               <div className="legend-item">
                 <div className="legend-dot" style={{ background: 'rgba(245,158,11,0.4)' }} />
-                <span className="bs-small">Some spaces taken</span>
+                <span className="bs-small">Partially booked</span>
               </div>
               <div className="legend-item">
                 <div className="legend-dot" style={{ background: 'rgba(229,57,53,0.3)' }} />
-                <span className="bs-small">All spaces booked</span>
+                <span className="bs-small">Fully booked</span>
               </div>
               <div className="legend-item">
                 <div className="legend-dot" style={{ background: '#d6d3c4' }} />
@@ -341,7 +366,7 @@ export default function AvailabilityPage() {
                 {dayLoading ? (
                   <div style={{ textAlign: 'center', padding: 40, color: 'var(--ink-muted)' }}>Loading…</div>
                 ) : (
-                  spaces.map(space => (
+                  visibleSpaces.map(space => (
                     <SpaceAvailability
                       key={space.id}
                       space={space}
@@ -357,6 +382,7 @@ export default function AvailabilityPage() {
             )}
           </div>
         </div>
+        </>}
       </div>
 
       <style>{`

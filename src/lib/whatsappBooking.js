@@ -1,3 +1,4 @@
+import { supportPolicy, lightingPolicy, attendantEstimate } from './studioSupport.js';
 export const packages = [
   { id: 'mini', name: 'Pocket & Mini Session', price: 300, image: 'portrait', details: '30 minutes · Unlimited photos', description: 'A little time. A fresh perspective. Portraits with Fotografa AU at Ninelives Studio.' },
   { id: 'lifestyle', name: 'Lifestyle Studio Hire & Branding', price: 500, image: 'lifestyle', details: '1 hour · Studio hire · Unlimited photos', description: 'Space to create your next chapter, with photography by Fotografa AU.' },
@@ -17,7 +18,12 @@ export function buildBookingMessage(data) {
   if (photo) lines.push(`Brand / session idea: ${data.idea.trim()}`);
   if (passport) lines.push('Price: AUD 50 per person + GST (digital photos only; printing not included)', `People: ${data.people}`, `Passport country: ${data.country.trim()}`);
   if (!photo && !passport) lines.push(`Duration: ${data.hours} hours`, `Group size: ${data.people}`, `Lighting: ${data.lighting}`, `Planned use: ${data.idea.trim()}`);
-  if (photo || passport) lines.push('Weekend bookings: +AUD 35.');
+  lines.push('Opening hours: Monday–Sunday, 7 AM–11 PM (Melbourne time).', 'One AUD 35 + GST surcharge per booking applies on weekends or outside 9 AM–6 PM. Charged once even when both apply.');
+  if (!photo && !passport) lines.push('I understand lighting is not included in studio hire. Please confirm any lighting costs separately.');
+  if (!photo && !passport) {
+    lines.push(`Public liability insurance: ${data.publicLiability === 'yes' ? 'Yes' : data.publicLiability === 'no' ? 'No' : 'Please help me check'}`, supportPolicy, lightingPolicy);
+    if (data.publicLiability === 'no') lines.push(`Required studio attendant: AUD ${attendantEstimate(data.hours)} + GST for ${Math.max(2, Number(data.hours))} hours. Please confirm availability.`);
+  }
   if (data.notes.trim()) lines.push(`Additional details: ${data.notes.trim()}`);
   lines.push('', 'Please confirm availability, the final price and the next steps to secure my booking.');
   return lines.join('\n');

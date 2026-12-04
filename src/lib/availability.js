@@ -9,7 +9,7 @@ import { FULL_STUDIO_BLOCKS } from './booking';
  */
 export async function getMonthBookings(year, month) {
   const startDate = `${year}-${String(month).padStart(2,'0')}-01`;
-  const endDate = new Date(year, month, 0).toISOString().slice(0,10);
+  const endDate = `${year}-${String(month).padStart(2,'0')}-${new Date(year, month, 0).getDate()}`;
 
   const { data, error } = await supabase
     .from('bookings')

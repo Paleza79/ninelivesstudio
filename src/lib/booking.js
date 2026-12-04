@@ -32,18 +32,15 @@ export function calculatePrice(space, durationHours) {
 
 // ─── Surcharge calculation ───────────────────────────────────────────────────
 export function calculateSurcharges(dateStr, startHour, endHour) {
-  const date = new Date(dateStr + 'T00:00:00');
-  const dayOfWeek = date.getDay(); // 0=Sun, 6=Sat
-
+  // The selected date/time is the studio's Melbourne local date/time.
+  const dayOfWeek = new Date(dateStr + 'T00:00:00Z').getUTCDay();
   const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-  const isHoliday = VIC_HOLIDAYS.includes(dateStr);
-  const isAfterHours = startHour >= 18 || endHour > 18;
-
+  const isAfterHours = startHour < 9 || endHour > 18;
   return {
-    weekend: isWeekend ? 50 : 0,
-    afterhours: isAfterHours ? 50 : 0,
-    holiday: isHoliday ? 50 : 0,
-    total: (isWeekend ? 50 : 0) + (isAfterHours ? 50 : 0) + (isHoliday ? 50 : 0),
+    weekend: isWeekend ? 35 : 0,
+    afterhours: !isWeekend && isAfterHours ? 35 : 0,
+    holiday: 0,
+    total: isWeekend || isAfterHours ? 35 : 0,
   };
 }
 
@@ -54,7 +51,7 @@ export function calculateBackdropPrice(durationHours) {
 
 // ─── Operating hours check ───────────────────────────────────────────────────
 export function isWithinOperatingHours(startHour, endHour) {
-  return startHour >= 8 && endHour <= 21;
+  return Number.isFinite(startHour) && Number.isFinite(endHour) && startHour >= 7 && endHour <= 23 && endHour > startHour;
 }
 
 // ─── Generate reference code ─────────────────────────────────────────────────
