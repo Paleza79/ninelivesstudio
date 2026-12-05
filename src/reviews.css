@@ -1,0 +1,75 @@
+.reviews-toggle {
+  display: block;
+  margin: 0 0 16px auto;
+  padding: 8px 16px;
+  border: 1px solid #6e7b4d;
+  border-radius: 100px;
+  background: #fff;
+  color: #40502d;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.reviews-toggle:focus-visible,
+.review-card a:focus-visible {
+  outline: 2px solid #40502d;
+  outline-offset: 4px;
+}
+
+.reviews-carousel {
+  overflow: hidden;
+}
+
+.reviews-track {
+  display: flex;
+  width: max-content;
+  animation: reviews-scroll 80s linear infinite;
+}
+
+.reviews-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: 20px;
+  padding-right: 20px;
+}
+
+.review-card {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: min(360px, calc(100vw - 64px));
+}
+
+.reviews-carousel[data-paused="true"] .reviews-track {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .reviews-carousel:hover .reviews-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Keyboard navigation uses the original, scrollable row. */
+.reviews-carousel:focus-within {
+  overflow-x: auto;
+}
+
+.reviews-carousel:focus-within .reviews-track {
+  animation: none;
+}
+
+.reviews-carousel:focus-within .reviews-group[aria-hidden="true"] {
+  display: none;
+}
+
+@keyframes reviews-scroll {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reviews-carousel { overflow-x: auto; }
+  .reviews-track { animation: none; }
+  .reviews-group[aria-hidden="true"],
+  .reviews-toggle { display: none; }
+}

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { TweaksPanel, TweakSection, TweakColor, TweakSelect } from './components/Tweaks';
 
 import InstagramCarousel from './components/InstagramCarousel';
+import './reviews.css';
 
 // --- TWEAKS SYSTEM ---
 const TWEAK_DEFAULTS = {
@@ -674,6 +675,7 @@ const HowToBook = ({ tweaks }) => {
 const GOOGLE_REVIEW_URL = 'https://g.page/r/CSfKccOGd3XrEAE/review';
 const GOOGLE_REVIEWS_URL = 'https://www.google.com/maps/place/ninelivesstudioau/@-37.6480384,145.0071436,17z/data=!4m8!3m7!1s0x6ad64fe02b7f5b6f:0xeb757786c371ca27!8m2!3d-37.6480427!4d145.0097239!9m1!1b1!16s%2Fg%2F11njgbdk72';
 const GoogleReviews = ({ tweaks }) => {
+  const [reviewsPaused, setReviewsPaused] = useState(false);
   const reviews = [
     { name: 'Ansh Shah', quote: 'Excellent service, very friendly, and Lauren is an amazing human to work with too.', profile: 'https://www.google.com/maps/contrib/112462559566362004710/reviews' },
     { name: 'Javier Cataño-Gonzalez', quote: 'Ninelives Studio is very well equiped and professional, perfect for professional photo sessions.', profile: 'https://www.google.com/maps/contrib/110204451169997530002/reviews' },
@@ -688,14 +690,25 @@ const GoogleReviews = ({ tweaks }) => {
         <p style={{ fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 16 }}>Google reviews</p>
         <h2 id="reviews-heading" style={{ fontSize: 'clamp(30px, 4vw, 48px)', fontWeight: 500, lineHeight: 1.2, marginBottom: 16 }}>In our clients’ words.</h2>
         <p style={{ fontSize: 15, lineHeight: 1.7, marginBottom: 32 }}>A few words from people who have created with us at Ninelives Studio.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 20 }}>
-          {reviews.map(review => (
-            <figure key={review.name} style={{ margin: 0, padding: 28, border: '1px solid #d6d3c4', borderRadius: 16, background: '#ffffff', display: 'flex', flexDirection: 'column' }}>
-              <div role="img" aria-label="5 out of 5 stars" style={{ color: '#6e7b4d', letterSpacing: 4, marginBottom: 20 }}>★★★★★</div>
-              <blockquote style={{ margin: '0 0 24px', fontSize: 16, lineHeight: 1.8, flex: 1 }}>“{review.quote}”</blockquote>
-              <figcaption><strong style={{ display: 'block', fontWeight: 500, fontSize: 14 }}>{review.name}</strong><a href={review.profile} target="_blank" rel="noopener noreferrer" style={{ color: '#40502d', fontSize: 12, textUnderlineOffset: 3 }}>Review on Google</a></figcaption>
-            </figure>
-          ))}
+        <button type="button" className="reviews-toggle" aria-controls="reviews-carousel" aria-pressed={reviewsPaused} onClick={() => setReviewsPaused(paused => !paused)}>
+          {reviewsPaused ? 'Resume reviews' : 'Pause reviews'}
+        </button>
+        <div id="reviews-carousel" className="reviews-carousel" data-paused={reviewsPaused} onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.scrollLeft = 0;
+        }}>
+          <div className="reviews-track">
+            {[false, true].map(duplicate => (
+              <div className="reviews-group" key={String(duplicate)} aria-hidden={duplicate || undefined}>
+                {reviews.map(review => (
+                  <figure className="review-card" key={review.name} style={{ margin: 0, padding: 28, border: '1px solid #d6d3c4', borderRadius: 16, background: '#ffffff', display: 'flex', flexDirection: 'column' }}>
+                    <div role="img" aria-label="5 out of 5 stars" style={{ color: '#6e7b4d', letterSpacing: 4, marginBottom: 20 }}>★★★★★</div>
+                    <blockquote style={{ margin: '0 0 24px', fontSize: 16, lineHeight: 1.8, flex: 1 }}>“{review.quote}”</blockquote>
+                    <figcaption><strong style={{ display: 'block', fontWeight: 500, fontSize: 14 }}>{review.name}</strong><a href={review.profile} tabIndex={duplicate ? -1 : undefined} target="_blank" rel="noopener noreferrer" style={{ color: '#40502d', fontSize: 12, textUnderlineOffset: 3 }}>Review on Google</a></figcaption>
+                  </figure>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
         <p style={{ fontSize: 12, color: '#526047', marginTop: 16 }}>Selected excerpts from Google reviews.</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16, marginTop: 32 }}>
