@@ -32,6 +32,9 @@ const icons = {
   play: "M5 3l14 9-14 9V3z",
   sparkles: "M12 3l1.912 5.813L21 10.725l-5.176 3.862L17.738 21 12 17.275 6.262 21l1.914-6.413L3 10.725l7.088-1.912L12 3z",
   wifi: "M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.59 16.11a6 6 0 0 1 6.82 0M12 20h.01",
+  coffee: "M3 8h14v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8z M17 8h2a3 3 0 0 1 0 6h-2 M2 23h18 M6 2v3 M10 2v3 M14 2v3",
+  accessible: "M13 4a2 2 0 1 0-4 0 2 2 0 0 0 4 0z M11 6v7h6l3 7 2-1 M11 9h6 M8 10a6 6 0 1 0 6 9",
+  lighting: "M13 2 4 14h7l-1 8 10-13h-7l1-7z",
   hanger: "M20 19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m4-2a2 2 0 0 1 2 2m-6 0a2 2 0 0 1 2-2h2", // simplified
   mic: "M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v4 M8 23h8",
   car: "M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2 M7 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M17 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
@@ -432,12 +435,14 @@ const StudiosGrid = ({ tweaks }) => {
 
 const Features = ({ tweaks }) => {
   const features = [
-    { icon: icons.sparkles, title: "Hair & Make up station", desc: "Dedicated Hollywood mirror station for talent prep and touch-ups." },
-    { icon: icons.wifi, title: "Lounge Area, WI-FI & Tethering", desc: "Comfortable production space with high-speed fiber internet." },
-    { icon: icons.hanger, title: "Clothing Rack, Steamer & Change Area", desc: "Professional garment care and private changing facilities." },
-    { icon: icons.mic, title: "Podcasts & Lighting Equipment", desc: "Assistant, lighting equipment or both: AUD 30–50/hour + GST, subject to availability." },
-    { icon: icons.car, title: "2 Parking Spaces", desc: "Convenient on-site parking for easy crew and gear access." },
-    { icon: icons.package, title: "Gear Rentals", desc: "Specialized cameras, lenses, and production gear available." },
+    { icon: icons.sparkles, title: "Hair & Makeup Station", desc: "Dedicated Hollywood mirror station for preparation and touch-ups." },
+    { icon: icons.wifi, title: "Lounge Area, Wi-Fi & Tethering", desc: "A comfortable lounge area, Wi-Fi and tethering for your shoot." },
+    { icon: icons.hanger, title: "Clothing Rack & Changing Area", desc: "A clothing rack to organise your wardrobe and a private area to get changed." },
+    { icon: icons.car, title: "3 Parking Spaces", desc: "Three on-site parking spaces for convenient crew and equipment access." },
+    { icon: icons.coffee, title: "Kitchenette", desc: "Microwave, coffee machine, kettle and mini fridge for your shoot day." },
+    { icon: icons.accessible, title: "Accessible Toilet", desc: "One accessible toilet located within the studio." },
+    { icon: icons.lighting, title: "Lighting Assistant & Equipment", desc: "Available on request from AUD 30/hour + GST. Lighting equipment, softboxes and C-stands are currently included only when you hire our lighting assistant." },
+    { icon: icons.package, title: "Gear Rentals", desc: "Cameras, lenses and other production equipment available to hire separately." },
   ];
   return (
     <section id="features" style={{ background: '#ffffff', padding: '120px 0' }}>
@@ -446,7 +451,7 @@ const Features = ({ tweaks }) => {
           <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, color: tweaks.secondaryColor, fontWeight: 500, letterSpacing: '0.15em', textTransform: 'uppercase' }}>AMENITIES & OPTIONAL EXTRAS</p></FadeUp>
           <FadeUp delay={0.1}><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 48, color: '#0e1411', fontStyle: 'normal' }}>Amenities</h2></FadeUp>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, background: '#d6d3c4', border: '1px solid #d6d3c4', borderRadius: 16, overflow: 'hidden' }} className="features-grid">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1, background: '#d6d3c4', border: '1px solid #d6d3c4', borderRadius: 16, overflow: 'hidden' }} className="features-grid">
           {features.map((f, i) => (
             <div key={f.title} style={{ background: '#ffffff', padding: '40px 32px' }}>
               <Icon d={f.icon} size={20} color={tweaks.secondaryColor} />
@@ -456,7 +461,7 @@ const Features = ({ tweaks }) => {
           ))}
         </div>
       </div>
-      <style>{`@media (max-width: 768px) { .features-grid { grid-template-columns: 1fr !important; } }`}</style>
+      <style>{`@media (max-width: 1100px) { .features-grid { grid-template-columns: repeat(2, 1fr) !important; } } @media (max-width: 768px) { .features-grid { grid-template-columns: 1fr !important; } }`}</style>
     </section>
   );
 };
@@ -707,7 +712,7 @@ const Location = ({ tweaks }) => (
     <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px', display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 80 }} className="location-grid">
       <div>
         <FadeUp><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 48, color: '#0e1411', marginBottom: 24, fontStyle: 'normal' }}>Visit our Epping studio</h2></FadeUp>
-        <p style={{ fontFamily: 'Poppins', fontSize: 16, lineHeight: 1.7, color: '#5a6159', marginBottom: 24 }}>Based on Willandra Drive, Ninelives Studio welcomes photographers and creators from Epping, Wollert, South Morang, Mill Park, Lalor and Thomastown. Hire a space for portraits, product photography, brand content or video production, with two on-site parking spaces.</p>
+        <p style={{ fontFamily: 'Poppins', fontSize: 16, lineHeight: 1.7, color: '#5a6159', marginBottom: 24 }}>Based on Willandra Drive, Ninelives Studio welcomes photographers and creators from Epping, Wollert, South Morang, Mill Park, Lalor and Thomastown. Hire a space for portraits, product photography, brand content or video production, with three on-site parking spaces.</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <Icon d={icons.mapPin} color={tweaks.accentColor} size={16} />
@@ -716,7 +721,7 @@ const Location = ({ tweaks }) => (
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
             <Icon d={icons.car} color={tweaks.accentColor} size={16} />
             <span style={{ fontFamily: 'Poppins', fontSize: 15, lineHeight: 1.5 }}>
-              25 min from Melbourne CBD by car, 10 min from Epping Train Station by car and 2 Free Car Space
+              25 min from Melbourne CBD by car, 10 min from Epping Train Station by car and 3 free parking spaces
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
