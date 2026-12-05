@@ -857,12 +857,13 @@ const Footer = ({ setView }) => {
 const FAQPage = ({ setView }) => {
   const [openIndex, setOpenIndex] = useState(null);
   const faqs = [
-    { q: "How do I make a booking?", a: "You can book directly via WhatsApp using the buttons on our site, or by sending us an email at info@ninelivesstudio.com.au. We require a 50% deposit to secure your date." },
-    { q: "Where are you located?", a: "We are at Unit 12/30 Willandra Dr, Epping VIC 3076. We are about 25 minutes from Melbourne CBD by car." },
-    { q: "Is there parking available?", a: "Yes, we have 2 free dedicated car spaces for our clients on-site." },
-    { q: "Do I need public liability insurance?", a: "If you do not have public liability insurance, a studio attendant must be present to guide and assist you. This costs AUD 20/hour + GST, with a minimum of 2 hours (AUD 40 + GST). Please confirm arrangements with our team." },
-    { q: "Is lighting included?", a: "Lighting is not included in studio hire. Choose a lighting assistant, lighting equipment, or both: AUD 30–50/hour + GST, subject to availability and a confirmed quote. We can help you choose what you need." },
+    { q: "How do I make a booking?", a: "To book, email ninelivesstudioau@gmail.com with your preferred date, time and studio requirements. A 50% deposit is required to secure your booking. The remaining balance must be paid in full before entering the studio." },
+    { q: "What is the minimum booking duration?", a: "The minimum booking is 2 hours. For a 4-hour booking, our half-day rate offers better value than booking by the hour." },
+    { q: "Where is the studio, and is parking available?", a: "We’re located at Unit 12, 30 Willandra Drive, Epping VIC 3076. Free on-site parking is available, with 3 parking spaces." },
     { q: "What are your opening hours?", a: "Open Monday–Sunday, 7 AM–11 PM (Melbourne time). One AUD 35 + GST surcharge per booking applies on weekends or outside 9 AM–6 PM. Charged once even when both apply." },
+    { q: "Can I bring my own lighting and crew?", a: "Yes. You’re welcome to bring your own lighting, hair and makeup artists, stylists and assistants. Please let us know how many people will be attending when you book." },
+    { q: "Does set-up and pack-down time count towards my booking?", a: "Yes. Set-up and pack-down are included in your booked time. Please allow enough time to set up, pack away your equipment and leave the studio ready before your booking ends." },
+    { q: "Do I need public liability insurance?", a: "If you do not have public liability insurance, a studio attendant must be present to guide and assist you. This service starts from AUD 30/hour + GST, with a minimum of 2 hours. Please confirm arrangements with our team when booking." },
   ];
   return (
     <div style={{ background: '#ffffff', minHeight: '100vh', padding: '160px 32px' }}>
