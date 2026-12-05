@@ -608,6 +608,7 @@ const HowToBook = ({ tweaks }) => {
                 Pricing List
               </motion.a>
             </div>
+            <p style={{ fontFamily: 'Poppins', fontSize: 13, lineHeight: 1.6, color: '#40502d', marginTop: 16 }}>All prices are in AUD and exclude GST. 10% GST will be added.</p>
           </div>
           
           <div style={{ background: '#ffffff', padding: 48, borderRadius: 24, border: '1px solid #d6d3c4' }}>
@@ -859,6 +860,7 @@ const FAQPage = ({ setView }) => {
   const faqs = [
     { q: "How do I make a booking?", a: "To book, email ninelivesstudioau@gmail.com with your preferred date, time and studio requirements. A 50% deposit is required to secure your booking. The remaining balance must be paid in full before entering the studio." },
     { q: "What is the minimum booking duration?", a: "The minimum booking is 2 hours. For a 4-hour booking, our half-day rate offers better value than booking by the hour." },
+    { q: "Do your prices include GST?", a: "All prices are in AUD and exclude GST. 10% GST will be added. Where a booking total is labelled 'incl. GST', the tax has already been included in that total." },
     { q: "Where is the studio, and is parking available?", a: "We’re located at Unit 12, 30 Willandra Drive, Epping VIC 3076. Free on-site parking is available, with 3 parking spaces." },
     { q: "What are your opening hours?", a: "Open Monday–Sunday, 7 AM–11 PM (Melbourne time). One AUD 35 + GST surcharge per booking applies on weekends or outside 9 AM–6 PM. Charged once even when both apply." },
     { q: "Can I bring my own lighting and crew?", a: "Yes. You’re welcome to bring your own lighting, hair and makeup artists, stylists and assistants. Please let us know how many people will be attending when you book." },
@@ -887,7 +889,7 @@ const LegalPage = ({ type, setView }) => {
       title: "Terms & Conditions",
       sections: [
         { h: "Booking & Cancellation", t: "A 50% non-refundable deposit is required to secure all bookings. Cancellations made with less than 48 hours notice will forfeit the full booking fee. Rescheduling is permitted once with at least 72 hours notice." },
-        { h: "Payment Terms", t: "Full payment is required prior to or on the day of the shoot. We accept bank transfers and major credit cards. All prices are in AUD." },
+        { h: "Payment Terms", t: "Full payment is required prior to or on the day of the shoot. We accept bank transfers and major credit cards. All prices are in AUD and exclude GST. 10% GST will be added. Totals labelled 'incl. GST' already include the tax." },
         { h: "Studio Rules & Usage", t: "Clients are responsible for ensuring the studio is left in its original condition. Smoking, illegal substances, and unapproved animals are strictly prohibited on the premises." },
         { h: "Liability", t: "Ninelives Studio is not liable for any personal injury, loss, or damage to client equipment. If you do not have public liability insurance, a studio attendant must be present to guide and assist you. This service starts from AUD 30/hour + GST, with a minimum of 2 hours. Please confirm arrangements with our team when booking." },
         { h: "Intellectual Property", t: "Clients retain full ownership of all content created during their booking. Ninelives Studio reserves the right to use behind-the-scenes content for promotional purposes only with client consent." },
