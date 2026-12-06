@@ -609,6 +609,12 @@ const HowToBook = ({ tweaks }) => {
               </motion.a>
             </div>
             <p style={{ fontFamily: 'Poppins', fontSize: 13, lineHeight: 1.6, color: '#40502d', marginTop: 16 }}>All prices are in AUD and exclude GST. 10% GST will be added.</p>
+            <div style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid #d6d3c4' }}>
+              <h3 style={{ fontFamily: 'Poppins', fontSize: 20, color: '#0e1411', marginBottom: 12 }}>Already arranged your booking?</h3>
+              <p style={{ fontFamily: 'Poppins', fontSize: 14, lineHeight: 1.7, color: '#40502d', marginBottom: 20 }}>Pay your agreed deposit or invoice online. Enter the amount in AUD, including GST, and add your name and invoice or booking reference. Please confirm availability with our team before paying.</p>
+              <a href="https://www.paypal.com/ncp/payment/LSF564EQ76GZA" target="_blank" rel="noopener noreferrer" style={{ background: '#0e1411', color: '#fff', padding: '16px 24px', borderRadius: 100, fontWeight: 500, fontSize: 15, fontFamily: 'Poppins', textDecoration: 'none', display: 'inline-block' }}>Pay by card or PayPal</a>
+              <p style={{ fontFamily: 'Poppins', fontSize: 12, lineHeight: 1.6, color: '#40502d', marginTop: 12 }}>Secure checkout via PayPal. Available payment methods may vary by device and location.</p>
+            </div>
           </div>
           
           <div style={{ background: '#ffffff', padding: 48, borderRadius: 24, border: '1px solid #d6d3c4' }}>
