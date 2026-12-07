@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { TweaksPanel, TweakSection, TweakColor, TweakSelect } from './components/Tweaks';
 
 import InstagramCarousel from './components/InstagramCarousel';
+import InstallApp from './components/InstallApp';
 import './reviews.css';
 
 // --- TWEAKS SYSTEM ---
@@ -790,6 +791,7 @@ const Footer = ({ setView }) => {
   ];
   return (
     <footer style={{ background: '#ffffff', padding: '80px 32px 40px', color: '#0e1411' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto 40px' }}><InstallApp /></div>
       <div style={{ maxWidth: 1280, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 40 }} className="footer-grid">
         <div><img src="/images/Logo_black.svg" alt="Ninelives Studio" style={{ height: 28, marginBottom: 16 }} /><div style={{ color: '#5a6159', fontSize: 12 }}>Epping, Melbourne</div></div>
         <div>

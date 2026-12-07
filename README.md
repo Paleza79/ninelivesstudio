@@ -46,7 +46,19 @@ Para trabajo nuevo sin publicar todavía:
 git switch -c codex/nombre-del-cambio
 ```
 
-## Publicación
+## App instalable
+
+La web incluye `public/manifest.webmanifest`, iconos PNG derivados del favicon,
+y un control de instalación al pie de la página. En iOS se instala desde
+Compartir → Añadir a pantalla de inicio. En Chrome compatible aparece el botón
+cuando el navegador ofrece la instalación. No requiere una cuenta de tienda.
+
+El service worker se registra solo en producción y almacena únicamente la
+página de desconexión y su icono. No guarda precios, formularios, respuestas de
+API ni pagos. Para probarlo localmente: `npm run build` y `npm run preview`.
+La app necesita conexión para sus funciones normales.
+
+## Despliegue
 
 Los commits enviados a `production-9lives` disparan el despliegue automático de producción en nuestro Vercel. La rama histórica `main` se conserva, pero no es el sitio actual. Integra cambios revisados en `production-9lives` solo cuando el usuario autorice publicarlos.
 
