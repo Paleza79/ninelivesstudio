@@ -6,6 +6,7 @@ import { TweaksPanel, TweakSection, TweakColor, TweakSelect } from './components
 
 import InstagramCarousel from './components/InstagramCarousel';
 import InstallApp from './components/InstallApp';
+import ChristmasPromo from './components/ChristmasPromo';
 import './reviews.css';
 
 // --- TWEAKS SYSTEM ---
@@ -986,6 +987,7 @@ const App = () => {
   return (
     <div style={{ background: '#ffffff', minHeight: '100vh' }}>
       <Navbar tweaks={tweaks} setView={setView} />
+      {view === 'home' && <ChristmasPromo />}
       {renderContent()}
       <Footer setView={setView} />
     </div>
