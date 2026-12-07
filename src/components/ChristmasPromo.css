@@ -1,15 +1,15 @@
-.christmas-promo { border: 1px solid #bba775; padding: 0; border-radius: 22px; width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; background: #193c32; color: #faf5e9; box-shadow: 0 24px 90px #0005; overflow-y: auto; }
-.christmas-promo::backdrop { background: #091b16aa; }
+.christmas-promo { border: 1px solid #6e7b4d; padding: 0; border-radius: 22px; width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; background: #e9e7de; color: #0e1411; box-shadow: 0 24px 90px #0e141155; overflow-y: auto; }
+.christmas-promo::backdrop { background: #0e1411aa; }
 .christmas-promo-content { position: relative; padding: 46px 32px 28px; text-align: center; font-family: Poppins, sans-serif; }
-.christmas-close { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; background: transparent; color: #faf5e9; font-size: 30px; cursor: pointer; }
-.christmas-stars { color: #dbc28b; font-size: 32px; letter-spacing: 12px; margin-bottom: 18px; }
-.christmas-eyebrow { font-size: 10px; letter-spacing: 3px; color: #dbc28b; margin: 0 0 20px; }
-.christmas-promo h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: clamp(28px, 5vw, 39px); line-height: 1.2; margin: 0 0 20px; color: #faf5e9; }
-.christmas-promo #christmas-description { font-size: 14px; line-height: 1.7; max-width: 330px; margin: 0 auto; color: #e5e6d9; }
+.christmas-close { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; background: transparent; color: #0e1411; font-size: 30px; cursor: pointer; }
+.christmas-stars { color: #d27055; font-size: 32px; letter-spacing: 12px; margin-bottom: 18px; }
+.christmas-eyebrow { font-size: 10px; letter-spacing: 3px; color: #0e1411; margin: 0 0 20px; }
+.christmas-promo h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: clamp(28px, 5vw, 39px); line-height: 1.2; margin: 0 0 20px; color: #0e1411; }
+.christmas-promo #christmas-description { font-size: 14px; line-height: 1.7; max-width: 330px; margin: 0 auto; color: #0e1411; }
 .christmas-price { font-size: 26px; font-weight: 500; margin: 26px 0; }
 .christmas-price span { font-size: 14px; font-weight: 400; white-space: nowrap; }
-.christmas-enquire { display: block; background: #f4e7ca; color: #193c32; text-decoration: none; border-radius: 40px; padding: 16px 20px; font-size: 14px; font-weight: 600; }
-.christmas-enquire:hover { background: #fff5df; }
-.christmas-later { display: block; margin: 12px auto 0; padding: 12px 20px; background: transparent; border: 0; color: #e5e6d9; text-decoration: underline; font: inherit; font-size: 12px; cursor: pointer; }
-.christmas-promo :focus-visible { outline: 2px solid #dbc28b; outline-offset: 3px; }
+.christmas-enquire { display: block; background: #6e7b4d; color: #ffffff; text-decoration: none; border-radius: 40px; padding: 16px 20px; font-size: 14px; font-weight: 600; }
+.christmas-enquire:hover { background: #0e1411; }
+.christmas-later { display: block; margin: 12px auto 0; padding: 12px 20px; background: transparent; border: 0; color: #0e1411; text-decoration: underline; font: inherit; font-size: 12px; cursor: pointer; }
+.christmas-promo :focus-visible { outline: 2px solid #0e1411; outline-offset: 3px; }
 @media (max-width: 380px) { .christmas-promo-content { padding: 48px 20px 20px; } }
