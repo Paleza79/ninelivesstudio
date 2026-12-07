@@ -7,6 +7,7 @@ import { TweaksPanel, TweakSection, TweakColor, TweakSelect } from './components
 import InstagramCarousel from './components/InstagramCarousel';
 import InstallApp from './components/InstallApp';
 import ChristmasPromo from './components/ChristmasPromo';
+import { houseRules } from './data/houseRules';
 import './reviews.css';
 
 // --- TWEAKS SYSTEM ---
@@ -874,6 +875,12 @@ const FAQPage = ({ setView }) => {
     { q: "What are your opening hours?", a: "Open Monday–Sunday, 7 AM–11 PM (Melbourne time). One AUD 35 + GST surcharge per booking applies on weekends or outside 9 AM–6 PM. Charged once even when both apply." },
     { q: "Can I bring my own lighting and crew?", a: "Yes. You’re welcome to bring your own lighting, hair and makeup artists, stylists and assistants. Please let us know how many people will be attending when you book." },
     { q: "Does set-up and pack-down time count towards my booking?", a: "Yes. Set-up and pack-down are included in your booked time. Please allow enough time to set up, pack away your equipment and leave the studio ready before your booking ends." },
+    { q: "Can I extend my booking if I need more time?", a: "Overtime is subject to availability. It is billed in 30-minute blocks, with any partial block charged as a full block. Please allow time to get changed, pack up and leave by the end of your booking." },
+    { q: "Can I bring children to my session?", a: "Yes, children are welcome. A parent or carer must supervise them throughout the visit, including while you are in front of the camera. Please remind children not to touch the cyclorama walls or handle equipment. Parents or guardians are responsible for repair costs if their child causes damage." },
+    { q: "Can you arrange help supervising my child?", a: "For photography sessions with Laura, please ask in advance. Subject to availability, we can arrange someone to help supervise your child: AUD 45 + GST for 1 hour, or AUD 30/hour + GST for 2 hours or more (AUD 60 + GST minimum). A parent or carer must remain at the studio throughout the session." },
+    { q: "Are pets welcome?", a: "Yes, well-behaved pets are welcome, and a water bowl is available. Their owner must supervise them, keep them under control and cover any damage they cause. Please report and clean up any pet accidents straight away. A fee of AUD 30 + GST applies if the mess is left uncleaned." },
+    { q: "Do I need to clean the studio after my session?", a: "Routine cleaning is not required. Additional cleaning costs AUD 20–30 + GST, depending on the work needed. If the studio is left excessively dirty and requires extensive cleaning, a fee of AUD 150 + GST applies." },
+    { q: "How do I care for the cyclorama and paper backdrops?", a: "Make sure your shoe soles are completely clean before stepping onto the white cyclorama. Paper backdrops are delicate; torn paper is charged separately for the damaged section. Please report any damage straight away." },
     { q: "Do I need public liability insurance?", a: "If you do not have public liability insurance, a studio attendant must be present to guide and assist you. This service starts from AUD 30/hour + GST, with a minimum of 2 hours. Please confirm arrangements with our team when booking." },
   ];
   return (
@@ -881,6 +888,7 @@ const FAQPage = ({ setView }) => {
       <div style={{ maxWidth: 800, margin: '0 auto' }}>
         <button onClick={() => setView('home')} style={{ background: 'none', border: 'none', color: '#6e7b4d', cursor: 'pointer', marginBottom: 40 }}>← Back</button>
         <h1 style={{ fontSize: 48, marginBottom: 60 }}>FAQ</h1>
+        <button onClick={() => setView('rules')} style={{ background: 'none', border: 'none', padding: 0, marginBottom: 24, color: '#6e7b4d', textDecoration: 'underline', cursor: 'pointer', fontSize: 16 }}>Read the full Studio House Rules →</button>
         {faqs.map((f, i) => (
           <div key={i} style={{ borderBottom: '1px solid #d6d3c4' }}>
             <button onClick={() => setOpenIndex(openIndex === i ? null : i)} style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: '24px 0', fontSize: 18, fontWeight: 500, cursor: 'pointer' }}>{f.q}</button>
@@ -899,7 +907,7 @@ const LegalPage = ({ type, setView }) => {
       sections: [
         { h: "Booking & Cancellation", t: "A 50% non-refundable deposit is required to secure all bookings. Cancellations made with less than 48 hours notice will forfeit the full booking fee. Rescheduling is permitted once with at least 72 hours notice." },
         { h: "Payment Terms", t: "Full payment is required prior to or on the day of the shoot. We accept bank transfers and major credit cards. All prices are in AUD and exclude GST. 10% GST will be added. Totals labelled 'incl. GST' already include the tax." },
-        { h: "Studio Rules & Usage", t: "Clients are responsible for ensuring the studio is left in its original condition. Smoking, illegal substances, and unapproved animals are strictly prohibited on the premises." },
+        { h: "Studio Rules & Usage", t: "Please follow our Studio House Rules on supervision, equipment, backdrops and cleaning. Well-behaved pets are welcome and must be supervised throughout the visit. Smoking and illegal substances are strictly prohibited on the premises." },
         { h: "Liability", t: "Ninelives Studio is not liable for any personal injury, loss, or damage to client equipment. If you do not have public liability insurance, a studio attendant must be present to guide and assist you. This service starts from AUD 30/hour + GST, with a minimum of 2 hours. Please confirm arrangements with our team when booking." },
         { h: "Intellectual Property", t: "Clients retain full ownership of all content created during their booking. Ninelives Studio reserves the right to use behind-the-scenes content for promotional purposes only with client consent." },
         { h: "Right to Refuse Service", t: "We reserve the right to refuse service or terminate a booking if studio rules are violated or if conduct is deemed unprofessional or unsafe." },
@@ -922,13 +930,7 @@ const LegalPage = ({ type, setView }) => {
         { h: "Grip & Power", t: "V-Flats, polyboards, heavy-duty stands, and high-capacity extension leads available." }
       ]
     },
-    rules: {
-      title: "Studio Rules",
-      sections: [
-        { h: "Conduct", t: "Professional and respectful behavior is expected at all times. Excessive noise that disturbs other tenants is not permitted." },
-        { h: "Cleanliness", t: "The studio must be returned to its original state. A cleaning fee of $150 applies if the space is left in poor condition." }
-      ]
-    }
+    rules: houseRules
   };
 
   const page = content[type] || { title: "Legal", sections: [] };
@@ -938,11 +940,20 @@ const LegalPage = ({ type, setView }) => {
       <div style={{ maxWidth: 800, margin: '0 auto' }}>
         <button onClick={() => setView('home')} style={{ background: 'none', border: 'none', color: '#6e7b4d', cursor: 'pointer', marginBottom: 40, fontFamily: 'Poppins', fontWeight: 500 }}>← Back to Home</button>
         <h1 style={{ fontSize: 48, marginBottom: 40, fontFamily: 'Poppins' }}>{page.title}</h1>
+        {page.pdfUrl && (
+          <div style={{ marginBottom: 40, padding: 24, background: '#e9e7de', borderRadius: 12, fontFamily: 'Poppins', lineHeight: 1.8 }}>
+            <a href={page.pdfUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#0e1411', fontWeight: 600 }}>Open House Rules PDF ↗</a>
+            <p>All fees are in AUD and exclude GST. 10% GST will be added.</p>
+            <p style={{ fontSize: 14 }}>The rules below include the additional A$150 + GST fee for excessive cleaning, which is not listed in the PDF.</p>
+          </div>
+        )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
           {page.sections.map((s, i) => (
             <div key={i}>
               <h3 style={{ fontFamily: 'Poppins', color: '#d27055', marginBottom: 12 }}>{s.h}</h3>
-              <p style={{ fontFamily: 'Poppins', lineHeight: 1.8, color: '#333', fontWeight: 400 }}>{s.t}</p>
+              {(s.paragraphs || [s.t]).map((paragraph, index) => (
+                <p key={index} style={{ fontFamily: 'Poppins', lineHeight: 1.8, color: '#333', fontWeight: 400, marginBottom: 12 }}>{paragraph}</p>
+              ))}
             </div>
           ))}
         </div>
