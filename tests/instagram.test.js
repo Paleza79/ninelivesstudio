@@ -24,7 +24,7 @@ test('Instagram endpoint protects credentials and handles unavailable feeds', as
   process.env.INSTAGRAM_ACCESS_TOKEN = 'private-test-token';
   process.env.INSTAGRAM_USER_ID = '123';
   globalThis.fetch = async (url, options) => {
-    assert.equal(url.hostname, 'graph.instagram.com');
+    assert.equal(url.hostname, 'graph.facebook.com');
     assert.equal(url.searchParams.has('access_token'), false);
     assert.equal(options.headers.Authorization, 'Bearer private-test-token');
     return { ok: true, json: async () => ({ data: [

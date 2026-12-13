@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   const userId = process.env.INSTAGRAM_USER_ID;
   if (!token || !/^\d+$/.test(userId || '')) return res.status(503).json({ posts: [] });
   try {
-    const url = new URL(`https://graph.instagram.com/v27.0/${userId}/media`);
+    const url = new URL(`https://graph.facebook.com/v27.0/${userId}/media`);
     url.searchParams.set('fields', 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp');
     url.searchParams.set('limit', '12');
     const response = await fetch(url, {
