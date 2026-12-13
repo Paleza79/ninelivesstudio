@@ -1,3 +1,4 @@
+import { spaces } from '../studioPages.js'
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaFacebookF, FaInstagram, FaPinterestP, FaThreads, FaTiktok, FaWhatsapp } from 'react-icons/fa6';
@@ -423,7 +424,11 @@ const StudiosGrid = ({ tweaks }) => {
     <section id="studios" style={{ background: '#ffffff', padding: '120px 0' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
         <FadeUp><p style={{ fontFamily: 'Poppins', fontSize: 11, letterSpacing: '0.15em', color: tweaks.secondaryColor, fontWeight: 500, textTransform: 'uppercase', marginBottom: 12 }}>THE SPACES</p></FadeUp>
-        <FadeUp delay={0.1}><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 52, color: '#0e1411', marginBottom: 56 }}>Our Spaces.</h2></FadeUp>
+        <FadeUp delay={0.1}><h2 style={{ fontFamily: 'Poppins', fontWeight: 500, fontSize: 52, color: '#0e1411', marginBottom: 16 }}>Our Spaces.</h2></FadeUp>
+        <p>Photography studio hire in Epping, in Melbourne’s northern suburbs. Explore each space and plan your visit.</p>
+        <nav aria-label="Studio guides" style={{display:'flex',flexWrap:'wrap',gap:'12px 24px',margin:'20px 0 40px'}}>
+          {studios.map((studio,i) => <a key={studio.number} style={{color:'#344428',textUnderlineOffset:4}} href={`/studios/${spaces[i][0]}.html`}>{studio.name} ↗</a>)}
+        </nav>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }} className="studios-grid">
           {studios.map((s, i) => (
             <motion.div key={s.name} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }} style={{ height: 520 }}>

@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+*{box-sizing:border-box}
+body{margin:auto;max-width:1360px;padding:0 5%;color:#0e1411;font:16px/1.7 Poppins,sans-serif}
+header,nav,section,main>div{display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+header,nav{padding:2rem 0}
+header a:first-child{font-size:1.3rem;font-weight:600;text-decoration:none}
+a{color:inherit;text-underline-offset:4px;overflow-wrap:anywhere}
+section{background:#e9e7de;border-radius:20px;overflow:hidden;gap:0}
+section article{padding:5%;font-size:1.1rem}
+article{flex:1 1 310px;min-width:0}
+img{width:48%;align-self:stretch;object-fit:cover;max-height:640px}
+small{text-transform:uppercase;letter-spacing:.15em;font-size:.75rem}
+h1,h2{font-weight:500;line-height:1.1;letter-spacing:-.045em}
+h1{font-size:clamp(2rem,4.4vw,4.2rem);margin:.45em 0}
+h2{font-size:2rem}
+.cta{display:inline-block;background:#0e1411;color:white;text-decoration:none;padding:14px 22px;border-radius:40px;font-size:.95rem;margin-top:12px}
+main>div{align-items:flex-start;padding:3vw 0 4vw;gap:6vw}
+nav{border-top:1px solid #ccc;font-size:.9rem}
+@media(max-width:750px){img{width:100%;max-height:360px}section article{padding:32px 6%}header,nav{gap:12px;font-size:.85rem}main>div{display:block;padding:12px 0 32px}}

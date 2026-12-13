@@ -1,0 +1,22 @@
+export const spaces = [
+  ['cyclorama-studio-hire-melbourne', 'Cyclorama studio hire', 'sessions/cyclorama',
+    'Hire a 4 m × 4 m white cyclorama in Epping, Melbourne, for fashion, headshots and full-length portraits.',
+    'The curved white sweep removes the horizon line between wall and floor. Choose it for a consistent background across a clothing collection or a series of team portraits.',
+    'Bring clean shoes for the sweep. If you need a second look on coloured paper, ask about full downstairs hire.'],
+  ['green-screen-hire-epping', 'Green screen studio hire', 'sessions/chroma',
+    'Film interviews, live streams and video projects in a 5 m × 5 m green screen room in Epping, Melbourne.',
+    'Choose Studio 02 when you plan to replace the background in editing. For a talking head, leave space between your presenter and the green surface to reduce shadows and green reflections.',
+    'Avoid green clothing and props. Tell us how many people will be on camera and whether you need lighting assistance.'],
+  ['coloured-backdrops-epping', 'Coloured backdrop studio hire', 'studio-ecommerce',
+    'Choose from seven paper backdrops in two sizes for portraits, product photography and brand campaigns in Epping.',
+    'Large rolls come in Pure White, True Blue, Egg Nog, Black and Dark Green. The smaller rolls come in Primary Red and Tangelo.',
+    'Send your preferred colour and framing when you enquire so we can check the roll size and availability. Torn paper is charged by the damaged section.'],
+  ['full-studio-hire-epping', 'Full photography studio hire', 'studio-concrete',
+    'Hire the downstairs photography studio in Epping, in Melbourne’s northern suburbs, for shoots with multiple setups.',
+    'Move between the U-shaped cyclorama and the paper backdrop setup without changing venues. Available props and styling pieces are included. The upstairs room is booked separately.',
+    'Share your shot list, crew size and preferred backdrops. Allow time to reset each scene and pack up before your booking ends.'],
+  ['podcast-workshop-room-epping', 'Podcast and workshop room hire', null,
+    'Enquire about a private upstairs room for podcasts and workshops at Ninelives Studio in Epping, Melbourne.',
+    'Studio 05 is booked separately from the downstairs photography studio. If you are planning a workshop followed by portraits, ask us to check both spaces for the same day.',
+    'Send your guest count, seating needs and recording equipment list. Please confirm equipment availability and upstairs access with us before booking.']
+]
